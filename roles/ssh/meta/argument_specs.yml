@@ -320,7 +320,7 @@ argument_specs:
         type: "int"
         default: 521
       sshd_required_rsa_size:
-        description: "Required RSA key size when generating new host keys."
+        description: "Required RSA key size when generating new host keys. Must be at least C(sshd_required_rsa_size_auth)."
         type: "int"
         default: 4096
       sshd_required_rsa_size_auth:

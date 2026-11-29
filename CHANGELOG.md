@@ -23,7 +23,9 @@
   `sshd_kex_algorithms`, `sshd_host_key_algorithms`, `sshd_macs` and
   `sshd_ca_signature_algorithms`. These are now written on Debian and Ubuntu, which drops some
   algorithms OpenSSH enables by default, for example `ecdsa-sha2-nistp256` host keys and
-  `hmac-sha1` MACs. Clients that only support those algorithms can no longer connect. Set
+  `hmac-sha1` MACs. Clients that only support those algorithms can no longer connect. The ciphers,
+  key exchange, host key and MAC lists also apply to the ssh client, so connections from these hosts to
+  servers without them fail. Set
   `use_crypto_policies: true` to keep the previous algorithm lists, `RequiredRSASize` is still written.
 
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to

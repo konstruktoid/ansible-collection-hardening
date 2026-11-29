@@ -221,6 +221,7 @@ sshd_rekey_limit: "512M 1h"
 sshd_required_ecdsa_size: 521
 
 # Required RSA key size when generating new host keys.
+# Must be at least sshd_required_rsa_size_auth.
 sshd_required_rsa_size: 4096
 
 # Minimum RSA key size sshd and the ssh client accept, written as RequiredRSASize on OpenSSH 9.1 and later.

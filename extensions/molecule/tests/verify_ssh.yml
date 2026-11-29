@@ -436,20 +436,41 @@
       when:
         - ssh_installed_version is version('9.8', '>=')
 
+    - name: Verify RequiredRSASize in the ssh client configuration file
+      become: true
+      ansible.builtin.lineinfile:
+        dest: /etc/ssh/ssh_config
+        line: "RequiredRSASize {{ sshd_required_rsa_size_auth | int }}"
+        state: present
+      check_mode: true
+      register: ssh_client_rsa_size
+      failed_when: ssh_client_rsa_size is changed
+      when: ssh_installed_version is version('9.1', '>=')
+
+    # Some container images ship sshd without the ssh client.
+    - name: Check if the ssh client binary exists
+      ansible.builtin.stat:
+        path: /usr/bin/ssh
+      register: ssh_client_binary
+
     - name: Get the effective ssh client configuration
       ansible.builtin.command:
         cmd: ssh -G localhost
       register: ssh_client_effective
       changed_when: false
       check_mode: false
-      when: ssh_installed_version is version('9.1', '>=')
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
 
-    - name: Verify the ssh client RequiredRSASize
+    - name: Verify the effective ssh client RequiredRSASize
       ansible.builtin.assert:
         that:
           - "'requiredrsasize ' ~ sshd_required_rsa_size_auth in ssh_client_effective.stdout_lines"
         quiet: true
-      when: ssh_installed_version is version('9.1', '>=')
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
 
     - name: Verify ssh client configuration
       become: true

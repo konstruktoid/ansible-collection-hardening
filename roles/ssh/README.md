@@ -83,7 +83,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_print_pam_motd` | `false` | Specifies whether pam_motd should be enabled for sshd. |
 | `sshd_rekey_limit` | `"512M 1h"` | Specifies the maximum amount of data that may be transmitted before the session key is renegotiated. |
 | `sshd_required_ecdsa_size` | `521` | Required ECDSA key size when generating new host keys. |
-| `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys. |
+| `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys. Must be at least `sshd_required_rsa_size_auth`. |
 | `sshd_required_rsa_size_auth` | `4096` | Minimum RSA key size sshd and the ssh client accept, written as `RequiredRSASize` on OpenSSH 9.1 and later, whatever `use_crypto_policies` is set to. Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in. The client also rejects servers with smaller RSA keys, but a user's own ssh configuration can override this. OpenSSH defaults to 1024 bits when this is not set. Must be at least 4096 and no larger than `sshd_required_rsa_size`. |
 | `sshd_sftp_chroot` | `true` | Specifies whether the SFTP subsystem should chroot users. |
 | `sshd_sftp_chroot_dir` | `"%h"` | Specifies the pathname of a directory to chroot to after authentication. |
