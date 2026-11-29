@@ -259,8 +259,8 @@
               RekeyLimit {{ sshd_rekey_limit }}
             {%- endif -%}
           - >-
-            {%- if ssh_installed_version is version('9.1', '>') and not use_crypto_policies -%}
-                RequiredRSASize {{ sshd_required_rsa_size | int }}
+            {%- if ssh_installed_version is version('9.1', '>=') -%}
+                RequiredRSASize {{ sshd_required_rsa_size_auth | int }}
             {%- endif -%}
           - StrictModes {{ 'yes' if (sshd_strict_modes | bool) else 'no' }}
           - >-
@@ -435,6 +435,21 @@
         (['invaliduser:' ~ sshd_per_source_penalty_invaliduser | int] if ssh_installed_version is version('10.3', '>=') else []) }}
       when:
         - ssh_installed_version is version('9.8', '>=')
+
+    - name: Get the effective ssh client configuration
+      ansible.builtin.command:
+        cmd: ssh -G localhost
+      register: ssh_client_effective
+      changed_when: false
+      check_mode: false
+      when: ssh_installed_version is version('9.1', '>=')
+
+    - name: Verify the ssh client RequiredRSASize
+      ansible.builtin.assert:
+        that:
+          - "'requiredrsasize ' ~ sshd_required_rsa_size_auth in ssh_client_effective.stdout_lines"
+        quiet: true
+      when: ssh_installed_version is version('9.1', '>=')
 
     - name: Verify ssh client configuration
       become: true

@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
+  set by the new `sshd_required_rsa_size_auth` variable (default `4096`). Before this change the
+  directive was only written when `use_crypto_policies` was `false`, so with the defaults sshd on
+  Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of 1024 bits. 1024-bit
+  RSA signatures can now be forged without factoring the key
+  ([ePrint 2026/2131](https://eprint.iacr.org/2026/2131)), and the same work lowers the security
+  estimates for 2048 to 4096-bit RSA. Users whose RSA keys are smaller than 4096 bits can no
+  longer log in: replace them with Ed25519 keys or RSA keys of at least 4096 bits. RSA host
+  keys passed in `sshd_host_keys_files` must meet the same minimum, or sshd will not load them.
+  `sshd_required_rsa_size` is still the size of generated RSA host keys, and the role fails if it
+  is smaller than `sshd_required_rsa_size_auth`. The role also fails if
+  `sshd_required_rsa_size_auth` is below `4096`.
+- Security, breaking: the `ssh` role now also writes `RequiredRSASize` to `/etc/ssh/ssh_config` on
+  OpenSSH 9.1 and later, using `sshd_required_rsa_size_auth`. Connections from hardened hosts to servers
+  with smaller RSA keys or certificates now fail. A user's own ssh configuration can override this.
+- Breaking: `use_crypto_policies` in the `ssh` role now defaults to `true` only on the RedHat OS
+  family. Debian and Ubuntu ship no system crypto policy for sshd, so the old default of `true`
+  left OpenSSH's built-in algorithm lists in place there instead of the role's `sshd_ciphers`,
+  `sshd_kex_algorithms`, `sshd_host_key_algorithms`, `sshd_macs` and
+  `sshd_ca_signature_algorithms`. These are now written on Debian and Ubuntu, which drops some
+  algorithms OpenSSH enables by default, for example `ecdsa-sha2-nistp256` host keys and
+  `hmac-sha1` MACs. Clients that only support those algorithms can no longer connect. Set
+  `use_crypto_policies: true` to keep the previous algorithm lists, `RequiredRSASize` is still written.
+
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT

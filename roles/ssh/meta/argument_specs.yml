@@ -323,6 +323,15 @@ argument_specs:
         description: "Required RSA key size when generating new host keys."
         type: "int"
         default: 4096
+      sshd_required_rsa_size_auth:
+        description:
+          - "Minimum RSA key size for sshd and the ssh client, set as C(RequiredRSASize) on OpenSSH 9.1+, whatever C(use_crypto_policies) is set to."
+          - "Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in."
+          - "The client also rejects servers with smaller RSA keys. A user's own ssh configuration can override this."
+          - "OpenSSH defaults to 1024 bits when this is not set."
+          - "Must be at least 4096 and no larger than C(sshd_required_rsa_size)."
+        type: "int"
+        default: 4096
       sshd_sftp_enabled:
         description: "Specifies whether the SFTP subsystem should be enabled."
         type: "bool"
@@ -410,6 +419,8 @@ argument_specs:
         type: "bool"
         default: false
       use_crypto_policies:
-        description: "If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration."
+        description:
+          - "If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration."
+          - "Defaults to C(true) only on the RedHat OS family, where sshd reads a system crypto policy."
+          - "Debian and Ubuntu ship no such policy for sshd, so C(true) there leaves OpenSSH's built-in algorithm defaults in place."
         type: "bool"
-        default: true

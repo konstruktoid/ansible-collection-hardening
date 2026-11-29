@@ -223,6 +223,12 @@ sshd_required_ecdsa_size: 521
 # Required RSA key size when generating new host keys.
 sshd_required_rsa_size: 4096
 
+# Minimum RSA key size sshd and the ssh client accept, written as RequiredRSASize on OpenSSH 9.1 and later.
+# The role fails if this is below 4096.
+# Applies to user keys, host keys and certificates, so users with smaller RSA keys
+# can no longer log in. OpenSSH defaults to 1024 bits when this is not set.
+sshd_required_rsa_size_auth: 4096
+
 # Specifies whether the SFTP subsystem should chroot users.
 sshd_sftp_chroot: true
 
@@ -276,4 +282,7 @@ sshd_use_privilege_separation: "sandbox"
 sshd_x11_forwarding: false
 
 # If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration.
-use_crypto_policies: true
+# Defaults to true only on the RedHat OS family, where sshd reads a system crypto policy.
+# Debian and Ubuntu ship no such policy for sshd, so setting this to true there leaves
+# OpenSSH's built-in algorithm defaults in place.
+use_crypto_policies: "{{ ansible_facts.os_family == 'RedHat' }}"

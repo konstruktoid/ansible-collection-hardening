@@ -46,8 +46,8 @@ LogLevel {{ sshd_log_level | upper }}
 {{ 'MACs ' ~ sshd_macs | join(',') if sshd_macs }}
 {% endif %}
 RekeyLimit {{ sshd_rekey_limit }}
-{% if ssh_installed_version is version('9.1', '>') and (not use_crypto_policies) %}
-RequiredRSASize {{ sshd_required_rsa_size }}
+{% if ssh_installed_version is version('9.1', '>=') %}
+RequiredRSASize {{ sshd_required_rsa_size_auth | int }}
 {% endif %}
 
 #######################################################

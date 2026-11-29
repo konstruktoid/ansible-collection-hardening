@@ -8,6 +8,11 @@
 # See https://www.openssh.com/pq.html, and enable KexAlgorithms mlkem768x25519-sha256 or sntrup761x25519-sha512 if possible.
 {% endif %}
 
+{% if ssh_installed_version is version('9.1', '>=') %}
+# Set before Include, since ssh uses the first value it reads.
+RequiredRSASize {{ sshd_required_rsa_size_auth | int }}
+
+{% endif %}
 {% if ssh_config_d.stat.exists and ssh_config_d.stat.isdir %}
 Include /etc/ssh/ssh_config.d/*.conf
 {%+ endif +%}

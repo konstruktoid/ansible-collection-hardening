@@ -84,6 +84,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_rekey_limit` | `"512M 1h"` | Specifies the maximum amount of data that may be transmitted before the session key is renegotiated. |
 | `sshd_required_ecdsa_size` | `521` | Required ECDSA key size when generating new host keys. |
 | `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys. |
+| `sshd_required_rsa_size_auth` | `4096` | Minimum RSA key size sshd and the ssh client accept, written as `RequiredRSASize` on OpenSSH 9.1 and later, whatever `use_crypto_policies` is set to. Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in. The client also rejects servers with smaller RSA keys, but a user's own ssh configuration can override this. OpenSSH defaults to 1024 bits when this is not set. Must be at least 4096 and no larger than `sshd_required_rsa_size`. |
 | `sshd_sftp_chroot` | `true` | Specifies whether the SFTP subsystem should chroot users. |
 | `sshd_sftp_chroot_dir` | `"%h"` | Specifies the pathname of a directory to chroot to after authentication. |
 | `sshd_sftp_enabled` | `true` | Specifies whether the SFTP subsystem should be enabled. |
@@ -101,7 +102,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_use_pam` | `true` | If true, this will enable PAM authentication. |
 | `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |
 | `sshd_x11_forwarding` | `false` | Specifies whether X11 forwarding is permitted. |
-| `use_crypto_policies` | `true` | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. |
+| `use_crypto_policies` | `true` on the RedHat OS family, `false` otherwise | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. Debian and Ubuntu ship no such policy for sshd, so `true` there leaves OpenSSH's built-in algorithm defaults in place. |
 
 ## Tasks
 
@@ -112,39 +113,40 @@ Defined in `roles/ssh/defaults/main.yml`.
 3. Set ssh version as fact
 4. Print SSH version fact
 5. Assert that no Match rule conflicts with sshd_disable_forwarding
-6. Ensure privilege separation directories exist
-7. Configure sshd using sshd_config.d
-8. Stat sysconfig sshd configuration
-9. Remove sshd system crypto policy
-10. Get sshd Include config
-11. Check if sshd_config.d exists
-12. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
-13. Search pre-existing custom configurations in /etc/ssh/sshd_config.d
-14. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
-15. Ensure /etc/ssh/sshd_config permissions
-16. SSH moduli file
-17. Stat moduli file
-18. Update moduli file
-19. Find DSA host files
-20. Remove DSA host files
-21. Set default for sshd_host_keys_files if not supplied
-22. Generate SSH RSA keypair
-23. Generate SSH ECDSA keypair
-24. Generate SSH Ed25519 keypair
-25. Set hostkeys according to openssh-version if openssh >= 5.3
-26. Set hostkeys according to openssh-version if openssh >= 6.0
-27. Set hostkeys according to openssh-version if openssh >= 6.5
-28. Disable PAM dynamic MOTD
-29. Check variable sshd_config_force_replace
-30. Create trusted ca keys
-31. Configure sshd
-32. Configure sshd using sshd_config.d
-33. Remove possible Subsystem duplicate
-34. Stat sshd host keys
-35. Set sshd host key permissions
-36. Configure ssh
-37. Check if ssh_config.d exists
-38. Configure ssh client
+6. Assert that the RSA key size settings are consistent
+7. Ensure privilege separation directories exist
+8. Configure sshd using sshd_config.d
+9. Stat sysconfig sshd configuration
+10. Remove sshd system crypto policy
+11. Get sshd Include config
+12. Check if sshd_config.d exists
+13. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
+14. Search pre-existing custom configurations in /etc/ssh/sshd_config.d
+15. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
+16. Ensure /etc/ssh/sshd_config permissions
+17. SSH moduli file
+18. Stat moduli file
+19. Update moduli file
+20. Find DSA host files
+21. Remove DSA host files
+22. Set default for sshd_host_keys_files if not supplied
+23. Generate SSH RSA keypair
+24. Generate SSH ECDSA keypair
+25. Generate SSH Ed25519 keypair
+26. Set hostkeys according to openssh-version if openssh >= 5.3
+27. Set hostkeys according to openssh-version if openssh >= 6.0
+28. Set hostkeys according to openssh-version if openssh >= 6.5
+29. Disable PAM dynamic MOTD
+30. Check variable sshd_config_force_replace
+31. Create trusted ca keys
+32. Configure sshd
+33. Configure sshd using sshd_config.d
+34. Remove possible Subsystem duplicate
+35. Stat sshd host keys
+36. Set sshd host key permissions
+37. Configure ssh
+38. Check if ssh_config.d exists
+39. Configure ssh client
 
 ## Handlers
 
