@@ -43,6 +43,7 @@ argument_specs:
         description: "If specified, login is allowed only for users whose user name matches one of the patterns."
         type: "list"
         elements: "str"
+        default: []
       sshd_authentication_methods:
         description: "The authentication methods that must be successfully completed in order to grant access to a user."
         type: "str"
@@ -60,7 +61,9 @@ argument_specs:
         type: "path"
         default: "/etc/issue.net"
       sshd_ca_signature_algorithms:
-        description: "Specifies which algorithms are allowed for signing of certificates by certificate authorities."
+        description:
+          - "Specifies which algorithms are allowed for signing of certificates by certificate authorities."
+          - "Written to the sshd configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -73,7 +76,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_ciphers:
-        description: "Specifies the ciphers allowed. Multiple ciphers must be comma-separated."
+        description:
+          - "Specifies the ciphers allowed. Multiple ciphers must be comma-separated."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -135,7 +140,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_host_key_algorithms:
-        description: "Specifies the host key algorithms that the server offers."
+        description:
+          - "Specifies the host key algorithms that the server offers."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -182,7 +189,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_kex_algorithms:
-        description: "Specifies the available KEX (Key Exchange) algorithms."
+        description:
+          - "Specifies the available KEX (Key Exchange) algorithms."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -217,7 +226,9 @@ argument_specs:
         type: "int"
         default: 20
       sshd_macs:
-        description: "Specifies the available MAC (Message Authentication Code) algorithms."
+        description:
+          - "Specifies the available MAC (Message Authentication Code) algorithms."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -229,18 +240,22 @@ argument_specs:
         description: "Add a conditional block for addresses. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_groups:
         description: "Add a conditional block for groups. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_local_ports:
         description: "Add a conditional block for ports. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_users:
         description: "Add a conditional block for users. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_max_auth_tries:
         description: "Specifies the maximum number of authentication attempts permitted per connection."
         type: "int"
@@ -421,6 +436,6 @@ argument_specs:
       use_crypto_policies:
         description:
           - "If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration."
-          - "Defaults to C(true) only on the RedHat OS family, where sshd reads a system crypto policy."
-          - "Debian and Ubuntu ship no such policy for sshd, so C(true) there leaves OpenSSH's built-in algorithm defaults in place."
+          - "Ignored on the Debian OS family, which has no system crypto policy for sshd, so the role algorithm lists are always written there."
         type: "bool"
+        default: true

@@ -159,11 +159,11 @@
             {%- endif -%}
           - Banner {{ sshd_banner if sshd_banner else 'none' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if not use_crypto_policies or ansible_facts.os_family == 'Debian' -%}
               CASignatureAlgorithms {{ sshd_ca_signature_algorithms | join(',') }}
             {%- endif -%}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if not use_crypto_policies or ansible_facts.os_family == 'Debian' -%}
               Ciphers {{ sshd_ciphers | join(',') }}
             {%- endif -%}
           - >-
@@ -187,7 +187,7 @@
           - GSSAPICleanupCredentials yes
           - HostbasedAuthentication {{ 'yes' if (sshd_hostbased_authentication | bool) else 'no' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if not use_crypto_policies or ansible_facts.os_family == 'Debian' -%}
               HostKeyAlgorithms {{ sshd_host_key_algorithms | join(',') }}
             {%- endif -%}
           - IgnoreRhosts {{ 'yes' if (sshd_ignore_rhosts | bool) else 'no' }}
@@ -200,7 +200,7 @@
             {%- endif -%}
           - KerberosAuthentication {{ 'yes' if (sshd_kerberos_authentication | bool) else 'no' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if not use_crypto_policies or ansible_facts.os_family == 'Debian' -%}
               KexAlgorithms {{ sshd_kex_algorithms | join(',') }}
             {%- endif -%}
           - >-
@@ -212,7 +212,7 @@
               LoginGraceTime {{ sshd_login_grace_time | int }}
             {%- endif -%}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if not use_crypto_policies or ansible_facts.os_family == 'Debian' -%}
               MACs {{ sshd_macs | join(',') }}
             {%- endif -%}
           - >-
@@ -471,6 +471,22 @@
       when:
         - ssh_client_binary.stat.exists
         - ssh_installed_version is version('9.1', '>=')
+
+    - name: Verify ssh client algorithm lists
+      become: true
+      ansible.builtin.lineinfile:
+        dest: /etc/ssh/ssh_config
+        line: "    {{ item }}"
+        state: present
+      check_mode: true
+      register: ssh_client_algorithms
+      failed_when: ssh_client_algorithms is changed
+      loop:
+        - Ciphers {{ sshd_ciphers | join(',') }}
+        - HostKeyAlgorithms {{ sshd_host_key_algorithms | join(',') }}
+        - KexAlgorithms {{ sshd_kex_algorithms | join(',') }}
+        - MACs {{ sshd_macs | join(',') }}
+      when: not use_crypto_policies or ansible_facts.os_family == 'Debian'
 
     - name: Verify ssh client configuration
       become: true

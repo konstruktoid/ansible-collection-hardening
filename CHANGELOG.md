@@ -17,16 +17,13 @@
 - Security, breaking: the `ssh` role now also writes `RequiredRSASize` to `/etc/ssh/ssh_config` on
   OpenSSH 9.1 and later, using `sshd_required_rsa_size_auth`. Connections from hardened hosts to servers
   with smaller RSA keys or certificates now fail. A user's own ssh configuration can override this.
-- Breaking: `use_crypto_policies` in the `ssh` role now defaults to `true` only on the RedHat OS
-  family. Debian and Ubuntu ship no system crypto policy for sshd, so the old default of `true`
-  left OpenSSH's built-in algorithm lists in place there instead of the role's `sshd_ciphers`,
-  `sshd_kex_algorithms`, `sshd_host_key_algorithms`, `sshd_macs` and
-  `sshd_ca_signature_algorithms`. These are now written on Debian and Ubuntu, which drops some
-  algorithms OpenSSH enables by default, for example `ecdsa-sha2-nistp256` host keys and
-  `hmac-sha1` MACs. Clients that only support those algorithms can no longer connect. The ciphers,
-  key exchange, host key and MAC lists also apply to the ssh client, so connections from these hosts to
-  servers without them fail. Set
-  `use_crypto_policies: true` to keep the previous algorithm lists, `RequiredRSASize` is still written.
+- Breaking: the `ssh` role now ignores `use_crypto_policies` on the Debian OS family. Debian and Ubuntu
+  have no system crypto policy for sshd, so the default of `true` left OpenSSH's built-in algorithm lists
+  in place there. The role's `sshd_ciphers`, `sshd_kex_algorithms`, `sshd_host_key_algorithms`,
+  `sshd_macs` and `sshd_ca_signature_algorithms` are now always written, which drops for example
+  `ecdsa-sha2-nistp256` host keys and `hmac-sha1` MACs. Clients that only support those algorithms can
+  no longer connect. The ciphers, key exchange, host key and MAC lists also apply to the ssh client, so
+  connections from these hosts to servers without them fail. To allow other algorithms, change the lists.
 
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.

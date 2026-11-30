@@ -18,7 +18,7 @@ Include /etc/ssh/ssh_config.d/*.conf
 {%+ endif +%}
 
 Host *
-{% if not use_crypto_policies %}
+{% if not use_crypto_policies or ansible_facts.os_family == 'Debian' %}
     {{ 'Ciphers ' ~ sshd_ciphers | join(',') if sshd_ciphers }}
     {{ 'HostKeyAlgorithms ' ~ sshd_host_key_algorithms | join(',') if sshd_host_key_algorithms }}
     {{ 'KexAlgorithms ' ~ sshd_kex_algorithms | join(',') if sshd_kex_algorithms }}
