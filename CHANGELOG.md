@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
-  set by the new `sshd_required_rsa_size_auth` variable (default `4096`). Before this change the
+  set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`). Before this change the
   directive was only written when `use_crypto_policies` was `false`, so with the defaults sshd on
   Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of 1024 bits. 1024-bit
   RSA signatures can now be forged without factoring the key
@@ -11,7 +11,8 @@
   estimates for 2048 to 4096-bit RSA. Users whose RSA keys are smaller than 4096 bits can no
   longer log in: replace them with Ed25519 keys or RSA keys of at least 4096 bits. RSA host
   keys passed in `sshd_host_keys_files` must meet the same minimum, or sshd will not load them.
-  `sshd_required_rsa_size` is still the size of generated RSA host keys, and the role fails if it
+  `sshd_required_rsa_size` is still the size of generated RSA host keys. A larger value now also raises
+  the accepted minimum unless `sshd_required_rsa_size_auth` is set, and the role fails if it
   is smaller than `sshd_required_rsa_size_auth`. The role also fails if
   `sshd_required_rsa_size_auth` is below `4096`.
 - Security, breaking: the `ssh` role now also writes `RequiredRSASize` to `/etc/ssh/ssh_config` on
@@ -24,6 +25,10 @@
   `ecdsa-sha2-nistp256` host keys and `hmac-sha1` MACs. Clients that only support those algorithms can
   no longer connect. The ciphers, key exchange, host key and MAC lists also apply to the ssh client, so
   connections from these hosts to servers without them fail. To allow other algorithms, change the lists.
+  Older, unsupported releases whose OpenSSH does not know the post-quantum names in `sshd_kex_algorithms`
+  may now fail validation.
+- The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
+  working where the list is written.
 
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.

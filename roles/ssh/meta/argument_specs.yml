@@ -148,6 +148,7 @@ argument_specs:
         default:
           - "ssh-ed25519-cert-v01@openssh.com"
           - "rsa-sha2-512-cert-v01@openssh.com"
+          - "rsa-sha2-512"
           - "ssh-ed25519"
           - "ecdsa-sha2-nistp521-cert-v01@openssh.com"
           - "ecdsa-sha2-nistp384-cert-v01@openssh.com"
@@ -335,7 +336,7 @@ argument_specs:
         type: "int"
         default: 521
       sshd_required_rsa_size:
-        description: "Required RSA key size when generating new host keys. Must be at least C(sshd_required_rsa_size_auth)."
+        description: "Required RSA key size when generating new host keys, and the default for C(sshd_required_rsa_size_auth)."
         type: "int"
         default: 4096
       sshd_required_rsa_size_auth:
@@ -344,9 +345,9 @@ argument_specs:
           - "Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in."
           - "The client also rejects servers with smaller RSA keys. A user's own ssh configuration can override this."
           - "OpenSSH defaults to 1024 bits when this is not set."
-          - "Must be at least 4096 and no larger than C(sshd_required_rsa_size)."
+          - "Must be at least 4096 and no larger than C(sshd_required_rsa_size), which is its default."
         type: "int"
-        default: 4096
+        default: "{{ sshd_required_rsa_size }}"
       sshd_sftp_enabled:
         description: "Specifies whether the SFTP subsystem should be enabled."
         type: "bool"

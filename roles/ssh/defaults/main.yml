@@ -101,6 +101,7 @@ sshd_gssapi_authentication: false
 sshd_host_key_algorithms:
   - "ssh-ed25519-cert-v01@openssh.com"
   - "rsa-sha2-512-cert-v01@openssh.com"
+  - "rsa-sha2-512"
   - "ssh-ed25519"
   - "ecdsa-sha2-nistp521-cert-v01@openssh.com"
   - "ecdsa-sha2-nistp384-cert-v01@openssh.com"
@@ -225,15 +226,11 @@ sshd_rekey_limit: "512M 1h"
 # Required ECDSA key size when generating new host keys.
 sshd_required_ecdsa_size: 521
 
-# Required RSA key size when generating new host keys.
-# Must be at least sshd_required_rsa_size_auth.
+# Required RSA key size when generating new host keys, and the default minimum accepted RSA key size.
 sshd_required_rsa_size: 4096
 
-# Minimum RSA key size sshd and the ssh client accept, written as RequiredRSASize on OpenSSH 9.1 and later.
-# The role fails if this is below 4096.
-# Applies to user keys, host keys and certificates, so users with smaller RSA keys
-# can no longer log in. OpenSSH defaults to 1024 bits when this is not set.
-sshd_required_rsa_size_auth: 4096
+# Minimum RSA key size, 4096 or higher, that sshd and the ssh client accept on OpenSSH 9.1 and later.
+sshd_required_rsa_size_auth: "{{ sshd_required_rsa_size }}"
 
 # Specifies whether the SFTP subsystem should chroot users.
 sshd_sftp_chroot: true
@@ -287,7 +284,5 @@ sshd_use_privilege_separation: "sandbox"
 # Specifies whether X11 forwarding is permitted.
 sshd_x11_forwarding: false
 
-# If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration.
-# Ignored on the Debian OS family, which has no system crypto policy for sshd,
-# so the role's algorithm lists are always written there.
+# Use the system crypto policy for ssh and sshd algorithms, except on the Debian OS family, which has none for sshd.
 use_crypto_policies: true

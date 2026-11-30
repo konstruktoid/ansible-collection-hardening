@@ -47,8 +47,7 @@
     - ssh_installed_version is version('7.4', '>=')
     - ssh_installed_version is version('10.0', '<')
 
-# sshd refuses to load an RSA host key below RequiredRSASize, so a generated
-# host key smaller than the enforced minimum would silently drop out.
+# sshd refuses to load an RSA host key smaller than the enforced RequiredRSASize.
 - name: Assert that the RSA key size settings are consistent
   ansible.builtin.assert:
     that:
