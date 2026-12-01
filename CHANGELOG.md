@@ -3,9 +3,10 @@
 ## Unreleased
 
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
-  set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`). Before this change the
-  directive was only written when `use_crypto_policies` was `false`, so with the defaults sshd on
-  Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of 1024 bits. The attack in
+  set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
+  Before this change the directive was only written when `use_crypto_policies` was `false`, so with
+  the defaults sshd on Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of
+  1024 bits. The attack in
   [ePrint 2026/2131](https://eprint.iacr.org/2026/2131) forges 1024-bit RSA signatures without
   factoring the key, and puts the security of RSA 15 to 30 bits below the factoring-based estimates
   for 1024 to 4096-bit keys. Both results assume temporary access to a raw RSA signing or decryption
@@ -32,7 +33,6 @@
   may now fail validation.
 - The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
   working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
-
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT
