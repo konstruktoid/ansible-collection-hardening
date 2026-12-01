@@ -33,11 +33,9 @@ sshd_authorized_principals_file: "/etc/ssh/auth_principals/%u"
 sshd_banner: "/etc/issue.net"
 
 # Specifies which algorithms are allowed for signing of certificates by certificate authorities.
-# Written to the sshd configuration when use_crypto_policies is false, and always on the Debian OS family.
 sshd_ca_signature_algorithms: ["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-ed25519", "rsa-sha2-512"]
 
 # Specifies the ciphers allowed. Multiple ciphers must be comma-separated.
-# Written to the sshd and ssh client configuration when use_crypto_policies is false, and always on the Debian OS family.
 sshd_ciphers: ["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]
 
 # Sets the number of client alive messages which may be sent without sshd receiving any messages back from the client.
@@ -97,16 +95,15 @@ sshd_gateway_ports: false
 sshd_gssapi_authentication: false
 
 # Specifies the host key algorithms that the server offers.
-# Written to the sshd and ssh client configuration when use_crypto_policies is false, and always on the Debian OS family.
 sshd_host_key_algorithms:
   - "ssh-ed25519-cert-v01@openssh.com"
   - "rsa-sha2-512-cert-v01@openssh.com"
-  - "rsa-sha2-512"
   - "ssh-ed25519"
   - "ecdsa-sha2-nistp521-cert-v01@openssh.com"
   - "ecdsa-sha2-nistp384-cert-v01@openssh.com"
   - "ecdsa-sha2-nistp521"
   - "ecdsa-sha2-nistp384"
+  - "rsa-sha2-512"
 
 # Specifies a file containing a private host key used by SSH.
 # If empty C(RSA), C(ECDSA), and C(ED25519) will be used, if supported by the installed sshd version.
@@ -138,7 +135,6 @@ sshd_kbd_interactive_authentication: false
 sshd_kerberos_authentication: false
 
 # Specifies the available KEX (Key Exchange) algorithms.
-# Written to the sshd and ssh client configuration when use_crypto_policies is false, and always on the Debian OS family.
 sshd_kex_algorithms:
   - "mlkem768x25519-sha256"
   - "sntrup761x25519-sha512"
@@ -157,7 +153,6 @@ sshd_log_level: "verbose"
 sshd_login_grace_time: 20
 
 # Specifies the available MAC (Message Authentication Code) algorithms.
-# Written to the sshd and ssh client configuration when use_crypto_policies is false, and always on the Debian OS family.
 sshd_macs: ["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com", "hmac-sha2-512", "hmac-sha2-256"]
 
 # Add a conditional block for addresses.

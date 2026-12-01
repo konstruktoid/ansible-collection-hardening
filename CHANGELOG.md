@@ -14,7 +14,8 @@
   `sshd_required_rsa_size` is still the size of generated RSA host keys. A larger value now also raises
   the accepted minimum unless `sshd_required_rsa_size_auth` is set, and the role fails if it
   is smaller than `sshd_required_rsa_size_auth`. The role also fails if
-  `sshd_required_rsa_size_auth` is below `4096`.
+  `sshd_required_rsa_size_auth` is below `4096`. The value overrides a system crypto policy, so if yours
+  requires a larger RSA key, set `sshd_required_rsa_size_auth` at least as high.
 - Security, breaking: the `ssh` role now also writes `RequiredRSASize` to `/etc/ssh/ssh_config` on
   OpenSSH 9.1 and later, using `sshd_required_rsa_size_auth`. Connections from hardened hosts to servers
   with smaller RSA keys or certificates now fail. A user's own ssh configuration can override this.
@@ -28,7 +29,7 @@
   Older, unsupported releases whose OpenSSH does not know the post-quantum names in `sshd_kex_algorithms`
   may now fail validation.
 - The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
-  working where the list is written.
+  working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
 
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.

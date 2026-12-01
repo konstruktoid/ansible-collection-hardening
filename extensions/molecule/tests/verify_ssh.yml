@@ -418,11 +418,14 @@
         fail_msg: "{{ item }} was not found in the sshd -T output"
       loop: "{{ sshd_config_parameters_runtime }}"
 
-    - name: Verify sshd offers plain RSA host keys
+    - name: Verify sshd offers plain RSA host keys after Ed25519
       ansible.builtin.assert:
         that:
-          - "'rsa-sha2-512' in (sshd_config_runtime | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',')"
+          - "'rsa-sha2-512' in sshd_host_key_runtime"
+          - sshd_host_key_runtime.index('ssh-ed25519') < sshd_host_key_runtime.index('rsa-sha2-512')
         quiet: true
+      vars:
+        sshd_host_key_runtime: "{{ (sshd_config_runtime | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',') }}"
       when: not use_crypto_policies or ansible_facts.os_family == 'Debian'
 
     # "persourcepenalties" is excluded from the exact-match check above because
@@ -479,11 +482,15 @@
         - ssh_client_binary.stat.exists
         - ssh_installed_version is version('9.1', '>=')
 
-    - name: Verify the ssh client accepts plain RSA host keys
+    - name: Verify the ssh client prefers Ed25519 over plain RSA host keys
       ansible.builtin.assert:
         that:
-          - "'rsa-sha2-512' in (ssh_client_effective.stdout_lines | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',')"
+          - "'rsa-sha2-512' in ssh_client_host_key_effective"
+          - ssh_client_host_key_effective.index('ssh-ed25519') < ssh_client_host_key_effective.index('rsa-sha2-512')
         quiet: true
+      vars:
+        ssh_client_host_key_effective: >-
+          {{ (ssh_client_effective.stdout_lines | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',') }}
       when:
         - ssh_client_binary.stat.exists
         - ssh_installed_version is version('9.1', '>=')
