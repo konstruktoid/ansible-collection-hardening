@@ -5,10 +5,12 @@
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`). Before this change the
   directive was only written when `use_crypto_policies` was `false`, so with the defaults sshd on
-  Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of 1024 bits. 1024-bit
-  RSA signatures can now be forged without factoring the key
-  ([ePrint 2026/2131](https://eprint.iacr.org/2026/2131)), and the same work lowers the security
-  estimates for 2048 to 4096-bit RSA. Users whose RSA keys are smaller than 4096 bits can no
+  Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of 1024 bits. The attack in
+  [ePrint 2026/2131](https://eprint.iacr.org/2026/2131) forges 1024-bit RSA signatures without
+  factoring the key, and puts the security of RSA 15 to 30 bits below the factoring-based estimates
+  for 1024 to 4096-bit keys. Both results assume temporary access to a raw RSA signing or decryption
+  oracle, and the abstract does not mention SSH, so this change is hardening, not a fix for an attack
+  the paper demonstrates on SSH. Users whose RSA keys are smaller than 4096 bits can no
   longer log in: replace them with Ed25519 keys or RSA keys of at least 4096 bits. RSA host
   keys passed in `sshd_host_keys_files` must meet the same minimum, or sshd will not load them.
   `sshd_required_rsa_size` is still the size of generated RSA host keys. A larger value now also raises

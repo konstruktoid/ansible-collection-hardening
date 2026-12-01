@@ -463,9 +463,10 @@
         path: /usr/bin/ssh
       register: ssh_client_binary
 
+    # Select the managed file, so the connecting user's own ssh configuration cannot change the result.
     - name: Get the effective ssh client configuration
       ansible.builtin.command:
-        cmd: ssh -G localhost
+        cmd: ssh -F /etc/ssh/ssh_config -G localhost
       register: ssh_client_effective
       changed_when: false
       check_mode: false
