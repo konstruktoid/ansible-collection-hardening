@@ -521,6 +521,29 @@
         - not use_crypto_policies or ansible_facts.os_family == 'Debian'
         - item.algorithms | length > 0
 
+    # A drop-in in /etc/ssh/ssh_config.d is read first and would win over the lines checked above.
+    - name: Verify the effective ssh client algorithm lists
+      ansible.builtin.assert:
+        that:
+          - (item.key | lower ~ ' ' ~ item.algorithms | join(',')) in ssh_client_effective.stdout_lines
+        quiet: true
+      loop:
+        - key: Ciphers
+          algorithms: "{{ sshd_ciphers }}"
+        - key: HostKeyAlgorithms
+          algorithms: "{{ sshd_host_key_algorithms }}"
+        - key: KexAlgorithms
+          algorithms: "{{ sshd_kex_algorithms }}"
+        - key: MACs
+          algorithms: "{{ sshd_macs }}"
+      loop_control:
+        label: "{{ item.key }}"
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
+        - not use_crypto_policies or ansible_facts.os_family == 'Debian'
+        - item.algorithms | length > 0
+
     - name: Verify ssh client configuration
       become: true
       ansible.builtin.lineinfile:
