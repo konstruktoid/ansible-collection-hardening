@@ -47,6 +47,19 @@
     - ssh_installed_version is version('7.4', '>=')
     - ssh_installed_version is version('10.0', '<')
 
+# sshd refuses to load an RSA host key smaller than the enforced RequiredRSASize.
+- name: Assert that the RSA key size settings are consistent
+  ansible.builtin.assert:
+    that:
+      - sshd_required_rsa_size_auth | int >= 4096
+      - sshd_required_rsa_size | int >= sshd_required_rsa_size_auth | int
+    fail_msg: >-
+      sshd_required_rsa_size_auth ({{ sshd_required_rsa_size_auth }}) must be at
+      least 4096, and sshd_required_rsa_size ({{ sshd_required_rsa_size }}) must be
+      at least sshd_required_rsa_size_auth, or sshd will not load the generated
+      RSA host key.
+    quiet: true
+
 - name: Ensure privilege separation directories exist
   become: true
   ansible.builtin.file:

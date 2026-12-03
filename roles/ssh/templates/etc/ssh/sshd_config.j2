@@ -38,7 +38,7 @@ LogLevel {{ sshd_log_level | upper }}
 # Cryptography
 #######################################################
 
-{% if not use_crypto_policies %}
+{% if not use_crypto_policies or ansible_facts.os_family == 'Debian' %}
 {{ 'CASignatureAlgorithms ' ~ sshd_ca_signature_algorithms | join(',') if sshd_ca_signature_algorithms }}
 {{ 'Ciphers ' ~ sshd_ciphers | join(',') if sshd_ciphers }}
 {{ 'HostKeyAlgorithms ' ~ sshd_host_key_algorithms | join(',') if sshd_host_key_algorithms }}
@@ -46,8 +46,8 @@ LogLevel {{ sshd_log_level | upper }}
 {{ 'MACs ' ~ sshd_macs | join(',') if sshd_macs }}
 {% endif %}
 RekeyLimit {{ sshd_rekey_limit }}
-{% if ssh_installed_version is version('9.1', '>') and (not use_crypto_policies) %}
-RequiredRSASize {{ sshd_required_rsa_size }}
+{% if ssh_installed_version is version('9.1', '>=') %}
+RequiredRSASize {{ sshd_required_rsa_size_auth | int }}
 {% endif %}
 
 #######################################################

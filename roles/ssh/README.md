@@ -32,8 +32,8 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_authorized_keys_file` | `""` | Specifies the file that contains the public keys used for user authentication, for example `/etc/ssh/authorized_keys/%u`. An empty value writes no `AuthorizedKeysFile` directive. When set it replaces the OpenSSH default lookup, so provision keys there first and keep the files root-owned and not writable by users. |
 | `sshd_authorized_principals_file` | `"/etc/ssh/auth_principals/%u"` | Specifies a file that lists principal names that are accepted for certificate authentication. |
 | `sshd_banner` | `"/etc/issue.net"` | The contents of the specified file are sent to the remote user before authentication. |
-| `sshd_ca_signature_algorithms` | `["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-ed25519", "rsa-sha2-512"]` | Specifies which algorithms are allowed for signing of certificates by certificate authorities. |
-| `sshd_ciphers` | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]` | Specifies the ciphers allowed. Multiple ciphers must be comma-separated. |
+| `sshd_ca_signature_algorithms` | `["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-ed25519", "rsa-sha2-512"]` | Specifies which algorithms are allowed for signing of certificates by certificate authorities. Written to the sshd configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
+| `sshd_ciphers` | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]` | Specifies the ciphers allowed. Multiple ciphers must be comma-separated. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
 | `sshd_client_alive_count_max` | `1` | Sets the number of client alive messages which may be sent without sshd receiving any messages back from the client. |
 | `sshd_client_alive_interval` | `200` | Sets a timeout interval in seconds after which if no data has been received from the client, sshd will send a message requesting a response from the client. |
 | `sshd_compression` | `false` | Specifies whether compression is enabled. |
@@ -46,7 +46,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_disable_forwarding` | `true` when every individual forwarding option is disabled and no `sshd_match_*` rule mentions forwarding, `false` otherwise | Disables all forwarding, and overrides every other forwarding related directive, including the ones set inside a Match block. Requires OpenSSH 7.4 or later. Since `DisableForwarding` does not disable agent and X11 forwarding before OpenSSH 10.0 ([CVE-2025-32728](https://nvd.nist.gov/vuln/detail/CVE-2025-32728)), enabling this writes `GatewayPorts`, `PermitTunnel`, `AllowTcpForwarding`, `AllowAgentForwarding` and `X11Forwarding` as disabled as well, and the role fails if a `sshd_match_*` rule mentions forwarding. |
 | `sshd_gateway_ports` | `false` | Specifies whether remote hosts are allowed to connect to ports forwarded for the client. |
 | `sshd_gssapi_authentication` | `false` | Specifies whether user authentication based on GSSAPI is allowed. |
-| `sshd_host_key_algorithms` | `["ssh-ed25519-cert-v01@openssh.com", "rsa-sha2-512-cert-v01@openssh.com", "ssh-ed25519", "ecdsa-sha2-nistp521-cert-v01@openssh.com", "ecdsa-sha2-nistp384-cert-v01@openssh.com", "ecdsa-sha2-nistp521", "ecdsa-sha2-nistp384"]` | Specifies the host key algorithms that the server offers. |
+| `sshd_host_key_algorithms` | `["ssh-ed25519-cert-v01@openssh.com", "rsa-sha2-512-cert-v01@openssh.com", "ssh-ed25519", "ecdsa-sha2-nistp521-cert-v01@openssh.com", "ecdsa-sha2-nistp384-cert-v01@openssh.com", "ecdsa-sha2-nistp521", "ecdsa-sha2-nistp384", "rsa-sha2-512"]` | Specifies the host key algorithms that the server offers. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
 | `sshd_host_keys_files` | `[]` | Specifies a file containing a private host key used by SSH. If empty `RSA`, `ECDSA`, and `ED25519` will be used, if supported by the installed sshd version. |
 | `sshd_host_keys_group` | `"root"` | Owner group of the host keys. |
 | `sshd_host_keys_mode` | `"0600"` | Host keys file mode. |
@@ -56,11 +56,11 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_ignore_user_known_hosts` | `true` | Specifies whether sshd should ignore the user's ~/.ssh/known_hosts during HostbasedAuthentication and use only the system-wide known hosts file /etc/ssh/known_hosts. |
 | `sshd_kbd_interactive_authentication` | `false` | Specifies whether to allow keyboard-interactive authentication. |
 | `sshd_kerberos_authentication` | `false` | Specifies whether the password provided by the user for PasswordAuthentication will be validated through the Kerberos KDC. |
-| `sshd_kex_algorithms` | `["mlkem768x25519-sha256", "sntrup761x25519-sha512", "curve25519-sha256", "curve25519-sha256@libssh.org", "ecdh-sha2-nistp521", "ecdh-sha2-nistp384"]` | Specifies the available KEX (Key Exchange) algorithms. |
+| `sshd_kex_algorithms` | `["mlkem768x25519-sha256", "sntrup761x25519-sha512", "curve25519-sha256", "curve25519-sha256@libssh.org", "ecdh-sha2-nistp521", "ecdh-sha2-nistp384"]` | Specifies the available KEX (Key Exchange) algorithms. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
 | `sshd_listen` | `["0.0.0.0"]` | Specifies the addresses sshd should listen on. |
 | `sshd_log_level` | `"verbose"` | Gives the verbosity level that is used when logging messages from sshd. |
 | `sshd_login_grace_time` | `20` | The server disconnects after this time if the user has not successfully logged in. |
-| `sshd_macs` | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com", "hmac-sha2-512", "hmac-sha2-256"]` | Specifies the available MAC (Message Authentication Code) algorithms. |
+| `sshd_macs` | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com", "hmac-sha2-512", "hmac-sha2-256"]` | Specifies the available MAC (Message Authentication Code) algorithms. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
 | `sshd_match_addresses` | `[]` | Add a conditional block for addresses. |
 | `sshd_match_groups` | `[]` | Add a conditional block for groups. |
 | `sshd_match_local_ports` | `[]` | Add a conditional block for ports. |
@@ -83,7 +83,8 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_print_pam_motd` | `false` | Specifies whether pam_motd should be enabled for sshd. |
 | `sshd_rekey_limit` | `"512M 1h"` | Specifies the maximum amount of data that may be transmitted before the session key is renegotiated. |
 | `sshd_required_ecdsa_size` | `521` | Required ECDSA key size when generating new host keys. |
-| `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys. |
+| `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys, and the default for `sshd_required_rsa_size_auth`. |
+| `sshd_required_rsa_size_auth` | `"{{ sshd_required_rsa_size }}"` | Minimum RSA key size sshd and the ssh client accept, written as `RequiredRSASize` on OpenSSH 9.1 and later, whatever `use_crypto_policies` is set to. Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in. The client also rejects servers with smaller RSA keys, but a user's own ssh configuration can override this. OpenSSH defaults to 1024 bits when this is not set. Overrides a system crypto policy, so set it at least as high as any stricter minimum configured there. Must be at least 4096 and no larger than `sshd_required_rsa_size`, which is its default. |
 | `sshd_sftp_chroot` | `true` | Specifies whether the SFTP subsystem should chroot users. |
 | `sshd_sftp_chroot_dir` | `"%h"` | Specifies the pathname of a directory to chroot to after authentication. |
 | `sshd_sftp_enabled` | `true` | Specifies whether the SFTP subsystem should be enabled. |
@@ -101,7 +102,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_use_pam` | `true` | If true, this will enable PAM authentication. |
 | `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |
 | `sshd_x11_forwarding` | `false` | Specifies whether X11 forwarding is permitted. |
-| `use_crypto_policies` | `true` | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. |
+| `use_crypto_policies` | `true` | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. Ignored on the Debian OS family, which has no system crypto policy for sshd, so the role's algorithm lists are always written there. |
 
 ## Tasks
 
@@ -112,39 +113,41 @@ Defined in `roles/ssh/defaults/main.yml`.
 3. Set ssh version as fact
 4. Print SSH version fact
 5. Assert that no Match rule conflicts with sshd_disable_forwarding
-6. Ensure privilege separation directories exist
-7. Configure sshd using sshd_config.d
-8. Stat sysconfig sshd configuration
-9. Remove sshd system crypto policy
-10. Get sshd Include config
-11. Check if sshd_config.d exists
-12. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
-13. Search pre-existing custom configurations in /etc/ssh/sshd_config.d
-14. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
-15. Ensure /etc/ssh/sshd_config permissions
-16. SSH moduli file
-17. Stat moduli file
-18. Update moduli file
-19. Find DSA host files
-20. Remove DSA host files
-21. Set default for sshd_host_keys_files if not supplied
-22. Generate SSH RSA keypair
-23. Generate SSH ECDSA keypair
-24. Generate SSH Ed25519 keypair
-25. Set hostkeys according to openssh-version if openssh >= 5.3
-26. Set hostkeys according to openssh-version if openssh >= 6.0
-27. Set hostkeys according to openssh-version if openssh >= 6.5
-28. Disable PAM dynamic MOTD
-29. Check variable sshd_config_force_replace
-30. Create trusted ca keys
-31. Configure sshd
-32. Configure sshd using sshd_config.d
-33. Remove possible Subsystem duplicate
-34. Stat sshd host keys
-35. Set sshd host key permissions
-36. Configure ssh
-37. Check if ssh_config.d exists
-38. Configure ssh client
+6. Assert that the RSA key size settings are consistent
+7. Ensure privilege separation directories exist
+8. Configure sshd using sshd_config.d
+9. Stat sysconfig sshd configuration
+10. Remove sshd system crypto policy
+11. Get sshd Include config
+12. Check if sshd_config.d exists
+13. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
+14. Search pre-existing custom configurations in /etc/ssh/sshd_config.d
+15. Clear pre-existing custom configurations in /etc/ssh/sshd_config.d
+16. Ensure /etc/ssh/sshd_config permissions
+17. SSH moduli file
+18. Stat moduli file
+19. Update moduli file
+20. Find DSA host files
+21. Remove DSA host files
+22. Set default for sshd_host_keys_files if not supplied
+23. Generate SSH RSA keypair
+24. Generate SSH ECDSA keypair
+25. Generate SSH Ed25519 keypair
+26. Set hostkeys according to openssh-version if openssh >= 5.3
+27. Set hostkeys according to openssh-version if openssh >= 6.0
+28. Set hostkeys according to openssh-version if openssh >= 6.5
+29. Disable PAM dynamic MOTD
+30. Check variable sshd_config_force_replace
+31. Create trusted ca keys
+32. Configure sshd
+33. Configure sshd using sshd_config.d
+34. Remove possible Subsystem duplicate
+35. Stat sshd host keys
+36. Set sshd host key permissions
+37. Configure ssh
+38. Check if ssh_config.d exists
+39. Check if ssh client binary exists
+40. Configure ssh client
 
 ## Handlers
 

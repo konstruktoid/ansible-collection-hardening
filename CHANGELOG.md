@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
+  set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
+  Before this change the directive was only written when `use_crypto_policies` was `false`, so with
+  the defaults sshd on Debian and Ubuntu accepted RSA keys down to OpenSSH's built-in minimum of
+  1024 bits. The attack in
+  [ePrint 2026/2131](https://eprint.iacr.org/2026/2131) forges 1024-bit RSA signatures without
+  factoring the key, and puts the security of RSA 15 to 30 bits below the factoring-based estimates
+  for 1024 to 4096-bit keys. Both results assume temporary access to a raw RSA signing or decryption
+  oracle, and the abstract does not mention SSH, so this change is hardening, not a fix for an attack
+  the paper demonstrates on SSH. Users whose RSA keys are smaller than 4096 bits can no
+  longer log in: replace them with Ed25519 keys or RSA keys of at least 4096 bits. RSA host
+  keys passed in `sshd_host_keys_files` must meet the same minimum, or sshd will not load them.
+  `sshd_required_rsa_size` is still the size of generated RSA host keys. A larger value now also raises
+  the accepted minimum unless `sshd_required_rsa_size_auth` is set, and the role fails if it
+  is smaller than `sshd_required_rsa_size_auth`. The role also fails if
+  `sshd_required_rsa_size_auth` is below `4096`. The value overrides a system crypto policy, so if yours
+  requires a larger RSA key, set `sshd_required_rsa_size_auth` at least as high.
+- Security, breaking: the `ssh` role now also writes `RequiredRSASize` to `/etc/ssh/ssh_config` on
+  OpenSSH 9.1 and later, using `sshd_required_rsa_size_auth`. Connections from hardened hosts to servers
+  with smaller RSA keys or certificates now fail. A user's own ssh configuration can override this.
+- Breaking: the `ssh` role now ignores `use_crypto_policies` on the Debian OS family. Debian and Ubuntu
+  have no system crypto policy for sshd, so the default of `true` left OpenSSH's built-in algorithm lists
+  in place there. The role's `sshd_ciphers`, `sshd_kex_algorithms`, `sshd_host_key_algorithms`,
+  `sshd_macs` and `sshd_ca_signature_algorithms` are now always written, which drops for example
+  `ecdsa-sha2-nistp256` host keys and `hmac-sha1` MACs. Clients that only support those algorithms can
+  no longer connect. The ciphers, key exchange, host key and MAC lists also apply to the ssh client, so
+  connections from these hosts to servers without them fail. To allow other algorithms, change the lists.
+  Older, unsupported releases whose OpenSSH does not know the post-quantum names in `sshd_kex_algorithms`
+  may now fail validation.
+- The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
+  working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT

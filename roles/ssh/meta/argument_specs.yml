@@ -43,6 +43,7 @@ argument_specs:
         description: "If specified, login is allowed only for users whose user name matches one of the patterns."
         type: "list"
         elements: "str"
+        default: []
       sshd_authentication_methods:
         description: "The authentication methods that must be successfully completed in order to grant access to a user."
         type: "str"
@@ -60,7 +61,9 @@ argument_specs:
         type: "path"
         default: "/etc/issue.net"
       sshd_ca_signature_algorithms:
-        description: "Specifies which algorithms are allowed for signing of certificates by certificate authorities."
+        description:
+          - "Specifies which algorithms are allowed for signing of certificates by certificate authorities."
+          - "Written to the sshd configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -73,7 +76,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_ciphers:
-        description: "Specifies the ciphers allowed. Multiple ciphers must be comma-separated."
+        description:
+          - "Specifies the ciphers allowed. Multiple ciphers must be comma-separated."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -135,7 +140,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_host_key_algorithms:
-        description: "Specifies the host key algorithms that the server offers."
+        description:
+          - "Specifies the host key algorithms that the server offers."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -146,6 +153,7 @@ argument_specs:
           - "ecdsa-sha2-nistp384-cert-v01@openssh.com"
           - "ecdsa-sha2-nistp521"
           - "ecdsa-sha2-nistp384"
+          - "rsa-sha2-512"
       sshd_host_keys_files:
         description: "Specifies a file containing a private host key used by SSH. If empty C(RSA), C(ECDSA), and C(ED25519) will be used, if supported by the installed
           sshd version."
@@ -182,7 +190,9 @@ argument_specs:
         type: "bool"
         default: false
       sshd_kex_algorithms:
-        description: "Specifies the available KEX (Key Exchange) algorithms."
+        description:
+          - "Specifies the available KEX (Key Exchange) algorithms."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -217,7 +227,9 @@ argument_specs:
         type: "int"
         default: 20
       sshd_macs:
-        description: "Specifies the available MAC (Message Authentication Code) algorithms."
+        description:
+          - "Specifies the available MAC (Message Authentication Code) algorithms."
+          - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
         default:
@@ -229,18 +241,22 @@ argument_specs:
         description: "Add a conditional block for addresses. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_groups:
         description: "Add a conditional block for groups. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_local_ports:
         description: "Add a conditional block for ports. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_match_users:
         description: "Add a conditional block for users. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        default: []
       sshd_max_auth_tries:
         description: "Specifies the maximum number of authentication attempts permitted per connection."
         type: "int"
@@ -320,9 +336,19 @@ argument_specs:
         type: "int"
         default: 521
       sshd_required_rsa_size:
-        description: "Required RSA key size when generating new host keys."
+        description: "Required RSA key size when generating new host keys, and the default for C(sshd_required_rsa_size_auth)."
         type: "int"
         default: 4096
+      sshd_required_rsa_size_auth:
+        description:
+          - "Minimum RSA key size for sshd and the ssh client, set as C(RequiredRSASize) on OpenSSH 9.1+, whatever C(use_crypto_policies) is set to."
+          - "Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in."
+          - "The client also rejects servers with smaller RSA keys. A user's own ssh configuration can override this."
+          - "OpenSSH defaults to 1024 bits when this is not set."
+          - "Overrides a system crypto policy, so set it at least as high as any stricter minimum configured there."
+          - "Must be at least 4096 and no larger than C(sshd_required_rsa_size), which is its default."
+        type: "int"
+        default: "{{ sshd_required_rsa_size }}"
       sshd_sftp_enabled:
         description: "Specifies whether the SFTP subsystem should be enabled."
         type: "bool"
@@ -410,6 +436,8 @@ argument_specs:
         type: "bool"
         default: false
       use_crypto_policies:
-        description: "If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration."
+        description:
+          - "If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration."
+          - "Ignored on the Debian OS family, which has no system crypto policy for sshd, so the role algorithm lists are always written there."
         type: "bool"
         default: true

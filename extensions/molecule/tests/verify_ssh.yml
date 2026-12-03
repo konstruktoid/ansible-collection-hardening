@@ -159,11 +159,11 @@
             {%- endif -%}
           - Banner {{ sshd_banner if sshd_banner else 'none' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if (not use_crypto_policies or ansible_facts.os_family == 'Debian') and sshd_ca_signature_algorithms | length > 0 -%}
               CASignatureAlgorithms {{ sshd_ca_signature_algorithms | join(',') }}
             {%- endif -%}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if (not use_crypto_policies or ansible_facts.os_family == 'Debian') and sshd_ciphers | length > 0 -%}
               Ciphers {{ sshd_ciphers | join(',') }}
             {%- endif -%}
           - >-
@@ -187,7 +187,7 @@
           - GSSAPICleanupCredentials yes
           - HostbasedAuthentication {{ 'yes' if (sshd_hostbased_authentication | bool) else 'no' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if (not use_crypto_policies or ansible_facts.os_family == 'Debian') and sshd_host_key_algorithms | length > 0 -%}
               HostKeyAlgorithms {{ sshd_host_key_algorithms | join(',') }}
             {%- endif -%}
           - IgnoreRhosts {{ 'yes' if (sshd_ignore_rhosts | bool) else 'no' }}
@@ -200,7 +200,7 @@
             {%- endif -%}
           - KerberosAuthentication {{ 'yes' if (sshd_kerberos_authentication | bool) else 'no' }}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if (not use_crypto_policies or ansible_facts.os_family == 'Debian') and sshd_kex_algorithms | length > 0 -%}
               KexAlgorithms {{ sshd_kex_algorithms | join(',') }}
             {%- endif -%}
           - >-
@@ -212,7 +212,7 @@
               LoginGraceTime {{ sshd_login_grace_time | int }}
             {%- endif -%}
           - >-
-            {%- if not use_crypto_policies -%}
+            {%- if (not use_crypto_policies or ansible_facts.os_family == 'Debian') and sshd_macs | length > 0 -%}
               MACs {{ sshd_macs | join(',') }}
             {%- endif -%}
           - >-
@@ -259,8 +259,8 @@
               RekeyLimit {{ sshd_rekey_limit }}
             {%- endif -%}
           - >-
-            {%- if ssh_installed_version is version('9.1', '>') and not use_crypto_policies -%}
-                RequiredRSASize {{ sshd_required_rsa_size | int }}
+            {%- if ssh_installed_version is version('9.1', '>=') -%}
+                RequiredRSASize {{ sshd_required_rsa_size_auth | int }}
             {%- endif -%}
           - StrictModes {{ 'yes' if (sshd_strict_modes | bool) else 'no' }}
           - >-
@@ -418,6 +418,16 @@
         fail_msg: "{{ item }} was not found in the sshd -T output"
       loop: "{{ sshd_config_parameters_runtime }}"
 
+    - name: Verify sshd offers plain RSA host keys after Ed25519
+      ansible.builtin.assert:
+        that:
+          - "'rsa-sha2-512' in sshd_host_key_runtime"
+          - sshd_host_key_runtime.index('ssh-ed25519') < sshd_host_key_runtime.index('rsa-sha2-512')
+        quiet: true
+      vars:
+        sshd_host_key_runtime: "{{ (sshd_config_runtime | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',') }}"
+      when: not use_crypto_policies or ansible_facts.os_family == 'Debian'
+
     # "persourcepenalties" is excluded from the exact-match check above because
     # sshd -T fills in every unconfigured penalty keyword with its own default
     # and reorders them, so the effective value is checked here instead: each
@@ -435,6 +445,104 @@
         (['invaliduser:' ~ sshd_per_source_penalty_invaliduser | int] if ssh_installed_version is version('10.3', '>=') else []) }}
       when:
         - ssh_installed_version is version('9.8', '>=')
+
+    - name: Verify RequiredRSASize in the ssh client configuration file
+      become: true
+      ansible.builtin.lineinfile:
+        dest: /etc/ssh/ssh_config
+        line: "RequiredRSASize {{ sshd_required_rsa_size_auth | int }}"
+        state: present
+      check_mode: true
+      register: ssh_client_rsa_size
+      failed_when: ssh_client_rsa_size is changed
+      when: ssh_installed_version is version('9.1', '>=')
+
+    # Some container images ship sshd without the ssh client.
+    - name: Check if the ssh client binary exists
+      ansible.builtin.stat:
+        path: /usr/bin/ssh
+      register: ssh_client_binary
+
+    # Select the managed file, so the connecting user's own ssh configuration cannot change the result.
+    - name: Get the effective ssh client configuration
+      ansible.builtin.command:
+        cmd: ssh -F /etc/ssh/ssh_config -G localhost
+      register: ssh_client_effective
+      changed_when: false
+      check_mode: false
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
+
+    - name: Verify the effective ssh client RequiredRSASize
+      ansible.builtin.assert:
+        that:
+          - "'requiredrsasize ' ~ sshd_required_rsa_size_auth in ssh_client_effective.stdout_lines"
+        quiet: true
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
+
+    - name: Verify the ssh client prefers Ed25519 over plain RSA host keys
+      ansible.builtin.assert:
+        that:
+          - "'rsa-sha2-512' in ssh_client_host_key_effective"
+          - ssh_client_host_key_effective.index('ssh-ed25519') < ssh_client_host_key_effective.index('rsa-sha2-512')
+        quiet: true
+      vars:
+        ssh_client_host_key_effective: >-
+          {{ (ssh_client_effective.stdout_lines | select('match', '^hostkeyalgorithms ') | first).split(' ')[1].split(',') }}
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
+        - not use_crypto_policies or ansible_facts.os_family == 'Debian'
+
+    - name: Verify ssh client algorithm lists
+      become: true
+      ansible.builtin.lineinfile:
+        dest: /etc/ssh/ssh_config
+        line: "    {{ item.key }} {{ item.algorithms | join(',') }}"
+        state: present
+      check_mode: true
+      register: ssh_client_algorithms
+      failed_when: ssh_client_algorithms is changed
+      loop:
+        - key: Ciphers
+          algorithms: "{{ sshd_ciphers }}"
+        - key: HostKeyAlgorithms
+          algorithms: "{{ sshd_host_key_algorithms }}"
+        - key: KexAlgorithms
+          algorithms: "{{ sshd_kex_algorithms }}"
+        - key: MACs
+          algorithms: "{{ sshd_macs }}"
+      loop_control:
+        label: "{{ item.key }}"
+      when:
+        - not use_crypto_policies or ansible_facts.os_family == 'Debian'
+        - item.algorithms | length > 0
+
+    # A drop-in in /etc/ssh/ssh_config.d is read first and would win over the lines checked above.
+    - name: Verify the effective ssh client algorithm lists
+      ansible.builtin.assert:
+        that:
+          - (item.key | lower ~ ' ' ~ item.algorithms | join(',')) in ssh_client_effective.stdout_lines
+        quiet: true
+      loop:
+        - key: Ciphers
+          algorithms: "{{ sshd_ciphers }}"
+        - key: HostKeyAlgorithms
+          algorithms: "{{ sshd_host_key_algorithms }}"
+        - key: KexAlgorithms
+          algorithms: "{{ sshd_kex_algorithms }}"
+        - key: MACs
+          algorithms: "{{ sshd_macs }}"
+      loop_control:
+        label: "{{ item.key }}"
+      when:
+        - ssh_client_binary.stat.exists
+        - ssh_installed_version is version('9.1', '>=')
+        - not use_crypto_policies or ansible_facts.os_family == 'Debian'
+        - item.algorithms | length > 0
 
     - name: Verify ssh client configuration
       become: true
