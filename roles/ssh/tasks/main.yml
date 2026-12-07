@@ -160,6 +160,7 @@
       ansible.builtin.get_url:
         url: "{{ sshd_update_moduli_url }}"
         dest: "{{ '/etc/ssh/' if ssh_moduli.stat.exists else '/etc/' }}"
+        checksum: "{{ sshd_update_moduli_checksum | default(omit, true) }}"
         owner: root
         group: root
         mode: "0644"
