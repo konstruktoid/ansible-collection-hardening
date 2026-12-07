@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Security: the `auditd` role comments out rules that point into a directory missing on the host.
+  The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
+  after a reboot, seen on Debian 13. Run the role again after the directory appears to enable them.
+  Containers are skipped, they do not load audit rules.
+
+- Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
+  directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
+  `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
+  events.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with

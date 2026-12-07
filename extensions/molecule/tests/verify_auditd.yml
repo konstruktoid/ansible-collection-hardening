@@ -186,3 +186,39 @@
       failed_when: audit_grub_cfg.rc != 0
       when:
         - ansible_facts.os_family == "Debian"
+
+- name: Verify that changes inside a watched directory are recorded
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Check that auditd started at boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['auditd.service'].state == "running"
+          - ansible_facts.services.get('audit-rules.service', {}).get('status') != "failed"
+
+    - name: Create a file in a watched directory
+      ansible.builtin.file:
+        path: /etc/cron.d/zz-audit-probe
+        state: touch
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Search the audit log for the new file
+      ansible.builtin.command:
+        cmd: ausearch --input-logs -k cron -f /etc/cron.d/zz-audit-probe
+      changed_when: false
+      register: auditd_probe
+      retries: 5
+      delay: 2
+      until: auditd_probe.rc == 0
+
+    - name: Remove the probe file
+      ansible.builtin.file:
+        path: /etc/cron.d/zz-audit-probe
+        state: absent

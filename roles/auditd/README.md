@@ -2,6 +2,12 @@
 
 Install and configure auditd and manage audit rules on AlmaLinux, Debian, and Ubuntu.
 
+Directories that exist on the host are watched with `dir=`, so changes to the files inside them are
+recorded. A rule that points into a directory missing on the host is written as a comment, because
+the kernel rejects it and one rejected rule stops `auditd` from starting at boot. Run the role again
+after the directory appears to enable the rule. Containers keep every rule, since they do not load
+audit rules.
+
 ## Requirements
 
 - Ansible-core >= 2.18
@@ -64,7 +70,12 @@ Defined in `roles/auditd/defaults/main.yml`.
 19. Configure auditd syslog plugin
 20. Check which recent syscall names the audit userspace resolves
 21. Set facts for the resolvable syscall names
-22. Add auditd rules
+22. Stat the directories watched by audit rules
+23. Set the list of existing watched directories
+24. List the directories the audit rules depend on
+25. Stat the directories the audit rules depend on
+26. Set the pattern matching rules the kernel cannot load
+27. Add auditd rules
 
 ## Handlers
 

@@ -227,6 +227,68 @@
       when:
         - auditd_apply_audit_rules | bool
 
+    - name: Stat the directories watched by audit rules
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/audisp
+        - /etc/audit
+        - /var/log/audit
+        - /etc/cron.daily
+        - /etc/cron.d
+        - /etc/cron.hourly
+        - /etc/cron.monthly
+        - /etc/cron.weekly
+        - /var/spool/cron/crontabs
+        - /etc/postfix
+        - /etc/init
+      register: auditd_directory_stat
+      when:
+        - auditd_apply_audit_rules | bool
+
+    - name: Set the list of existing watched directories
+      ansible.builtin.set_fact:
+        auditd_existing_directories: >-
+          {{ auditd_directory_stat.results | selectattr('stat.isdir', 'defined') | selectattr('stat.isdir')
+             | map(attribute='item') | list }}
+      when:
+        - auditd_apply_audit_rules | bool
+
+    - name: List the directories the audit rules depend on
+      ansible.builtin.set_fact:
+        auditd_rule_directories: >-
+          {{ lookup('ansible.builtin.template', hardening_rules_template)
+             | regex_findall('(?m)^-a .*?-F (?:path=(\S+)/[^/\s]+|dir=(\S+?)/?(?=\s))')
+             | flatten | select | unique | sort }}
+      when:
+        - auditd_apply_audit_rules | bool
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+    - name: Stat the directories the audit rules depend on
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: true
+      loop: "{{ auditd_rule_directories }}"
+      register: auditd_rule_directory_stat
+      when:
+        - auditd_apply_audit_rules | bool
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+    - name: Set the pattern matching rules the kernel cannot load
+      vars:
+        auditd_missing_directories: >-
+          {{ auditd_rule_directory_stat.results | rejectattr('stat.isdir', 'defined') | map(attribute='item') | list
+             + auditd_rule_directory_stat.results | selectattr('stat.isdir', 'defined')
+             | rejectattr('stat.isdir') | map(attribute='item') | list }}
+        auditd_missing_alternation: "{{ auditd_missing_directories | map('regex_escape') | join('|') }}"
+      ansible.builtin.set_fact:
+        auditd_unloadable_pattern: >-
+          {{ '(?m)^-a .*-F (?:path=(?:' ~ auditd_missing_alternation ~ ')/[^/\s]+|dir=(?:'
+             ~ auditd_missing_alternation ~ ')/?)(?=\s).*$' if auditd_missing_directories else '(?!)' }}
+      when:
+        - auditd_apply_audit_rules | bool
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
     - name: Add auditd rules
       ansible.builtin.template:
         src: "{{ hardening_rules_template }}"

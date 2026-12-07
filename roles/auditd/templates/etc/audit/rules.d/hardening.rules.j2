@@ -3,6 +3,10 @@
 {# fchmodat2 needs audit 3.1.3 or later, file_setattr needs audit 4.1.1 or later.
    auditctl errors out on a syscall name the audit userspace cannot resolve, so
    both are only written when ausyscall was able to look the name up, per ABI. #}
+{# The kernel rejects a dir= watch on a missing directory, and path= on a directory ignores its content. #}
+{% macro watch(directory) %}{{ 'dir' if directory in auditd_existing_directories | default([]) else 'path' }}={{ directory }}{% endmacro %}
+{# One rule the kernel rejects fails audit-rules.service, so auditd does not start at boot. #}
+{% filter regex_replace(auditd_unloadable_pattern | default('(?!)'), '# Directory missing: \\g<0>') %}
 {% set syscalls_b32 = auditd_supported_syscalls_b32 | default([]) %}
 {% set syscalls_b64 = auditd_supported_syscalls_b64 | default([]) %}
 {% set fchmodat2_b32 = ',fchmodat2' if 'fchmodat2' in syscalls_b32 else '' %}
@@ -108,16 +112,16 @@
 -a always,exit -F dir=/etc/apparmor -F arch=b64 -F perm=wa -F key=apparmor
 
 # Changes to audit configuration and tools
--a always,exit -F path=/etc/audisp -F arch=b32 -F perm=wa -F key=audispconfig
--a always,exit -F path=/etc/audit -F arch=b32 -F perm=wa -F key=auditconfig
+-a always,exit -F {{ watch('/etc/audisp') }} -F arch=b32 -F perm=wa -F key=audispconfig
+-a always,exit -F {{ watch('/etc/audit') }} -F arch=b32 -F perm=wa -F key=auditconfig
 -a always,exit -F path=/etc/libaudit.conf -F arch=b32 -F perm=wa -F key=auditconfig
--a always,exit -F path=/var/log/audit -F arch=b32 -F perm=rwxa -F key=auditlog
+-a always,exit -F {{ watch('/var/log/audit') }} -F arch=b32 -F perm=rwxa -F key=auditlog
 -a always,exit -F path=/sbin/auditctl -F arch=b32 -F perm=x -F key=audittools
 -a always,exit -F path=/sbin/auditd -F arch=b32 -F perm=x -F key=audittools
--a always,exit -F path=/etc/audisp -F arch=b64 -F perm=wa -F key=audispconfig
--a always,exit -F path=/etc/audit -F arch=b64 -F perm=wa -F key=auditconfig
+-a always,exit -F {{ watch('/etc/audisp') }} -F arch=b64 -F perm=wa -F key=audispconfig
+-a always,exit -F {{ watch('/etc/audit') }} -F arch=b64 -F perm=wa -F key=auditconfig
 -a always,exit -F path=/etc/libaudit.conf -F arch=b64 -F perm=wa -F key=auditconfig
--a always,exit -F path=/var/log/audit -F arch=b64 -F perm=rwxa -F key=auditlog
+-a always,exit -F {{ watch('/var/log/audit') }} -F arch=b64 -F perm=rwxa -F key=auditlog
 -a always,exit -F path=/sbin/auditctl -F arch=b64 -F perm=x -F key=audittools
 -a always,exit -F path=/sbin/auditd -F arch=b64 -F perm=x -F key=audittools
 
@@ -153,23 +157,23 @@
 
 # Cron configuration modifications
 -a always,exit -F path=/etc/cron.allow -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.daily -F arch=b32 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.daily') }} -F arch=b32 -F perm=wa -F key=cron
 -a always,exit -F path=/etc/cron.deny -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.d -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.hourly -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.monthly -F arch=b32 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.d') }} -F arch=b32 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.hourly') }} -F arch=b32 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.monthly') }} -F arch=b32 -F perm=wa -F key=cron
 -a always,exit -F path=/etc/crontab -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.weekly -F arch=b32 -F perm=wa -F key=cron
--a always,exit -F path=/var/spool/cron/crontabs -F arch=b32 -F perm=rwxa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.weekly') }} -F arch=b32 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/var/spool/cron/crontabs') }} -F arch=b32 -F perm=rwxa -F key=cron
 -a always,exit -F path=/etc/cron.allow -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.daily -F arch=b64 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.daily') }} -F arch=b64 -F perm=wa -F key=cron
 -a always,exit -F path=/etc/cron.deny -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.d -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.hourly -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.monthly -F arch=b64 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.d') }} -F arch=b64 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.hourly') }} -F arch=b64 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.monthly') }} -F arch=b64 -F perm=wa -F key=cron
 -a always,exit -F path=/etc/crontab -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/etc/cron.weekly -F arch=b64 -F perm=wa -F key=cron
--a always,exit -F path=/var/spool/cron/crontabs -F arch=b64 -F perm=rwxa -F key=cron
+-a always,exit -F {{ watch('/etc/cron.weekly') }} -F arch=b64 -F perm=wa -F key=cron
+-a always,exit -F {{ watch('/var/spool/cron/crontabs') }} -F arch=b64 -F perm=rwxa -F key=cron
 
 # File deletion and renaming by users
 -a always,exit -F arch=b32 -S rename,renameat,unlink,unlinkat -F auid>=1000 -F auid!=unset -F key=delete
@@ -195,10 +199,10 @@
 
 # Startup scripts
 -a always,exit -F dir=/etc/init.d -F arch=b32 -F perm=wa -F key=init
--a always,exit -F path=/etc/init -F arch=b32 -F perm=wa -F key=init
+-a always,exit -F {{ watch('/etc/init') }} -F arch=b32 -F perm=wa -F key=init
 -a always,exit -F path=/etc/inittab -F arch=b32 -F perm=wa -F key=init
 -a always,exit -F dir=/etc/init.d -F arch=b64 -F perm=wa -F key=init
--a always,exit -F path=/etc/init -F arch=b64 -F perm=wa -F key=init
+-a always,exit -F {{ watch('/etc/init') }} -F arch=b64 -F perm=wa -F key=init
 -a always,exit -F path=/etc/inittab -F arch=b64 -F perm=wa -F key=init
 
 # Library lookup paths
@@ -237,9 +241,9 @@
 
 # Mail and Postfix
 -a always,exit -F path=/etc/aliases -F arch=b32 -F perm=wa -F key=mail
--a always,exit -F path=/etc/postfix -F arch=b32 -F perm=wa -F key=mail
+-a always,exit -F {{ watch('/etc/postfix') }} -F arch=b32 -F perm=wa -F key=mail
 -a always,exit -F path=/etc/aliases -F arch=b64 -F perm=wa -F key=mail
--a always,exit -F path=/etc/postfix -F arch=b64 -F perm=wa -F key=mail
+-a always,exit -F {{ watch('/etc/postfix') }} -F arch=b64 -F perm=wa -F key=mail
 
 # Kernel module configuration and tools
 -a always,exit -F path=/etc/modprobe.conf -F arch=b32 -F perm=wa -F key=modprobe
@@ -537,3 +541,4 @@
 
 # Set the auditd flag
 -e {{ auditd_enable_flag }}
+{% endfilter %}
