@@ -12,12 +12,12 @@ argument_specs:
         type: "str"
         default: "public"
       firewalld_admin_net:
-        description: "Only the network(s) defined in C(firewalld_admin_net) are allowed to connect to C(firewalld_ports)."
+        description: >-
+          Only the network(s) defined in C(firewalld_admin_net) are allowed to connect to C(firewalld_ports).
+          Must be set when C(firewalld_ports) is not empty, the role fails otherwise.
         type: "list"
         elements: "str"
-        default:
-          - "192.168.0.0/24"
-          - "192.168.1.0/24"
+        default: []
       firewalld_ports:
         description: "Specifies the port number(s) that firewalld should accept incoming connections on."
         type: "list"

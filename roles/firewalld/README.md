@@ -21,7 +21,7 @@ Defined in `roles/firewalld/defaults/main.yml`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `firewalld_zone` | `public` | The firewalld zone to set as default-deny and apply `firewalld_admin_net`/`firewalld_ports` to. |
-| `firewalld_admin_net` | `["192.168.0.0/24", "192.168.1.0/24"]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. |
+| `firewalld_admin_net` | `[]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. Must be set when `firewalld_ports` is not empty, the role fails otherwise. |
 | `firewalld_ports` | `[22]` | Specifies the port number(s) that firewalld should accept incoming connections on. This is typically used for SSH (port 22) or other services you want to allow access to. |
 | `firewalld_log_denied` | `unicast` | `firewall-cmd --set-log-denied` value. One of `all`, `unicast`, `broadcast`, `multicast` or `off`. |
 | `firewalld_rate_limit` | `false` | If True, rate limiting is enabled for incoming administrator connections. |
@@ -64,26 +64,28 @@ zone model differs from ufw's in a way that changes what can be mirrored:
 
 `tasks/main.yml` executes, in order:
 
-1. Set sysctl configuration directory as fact
-2. Stat /usr/lib/sysctl.d/ exists
-3. Set sysctl fact
-4. Determine sysctl configuration directory
-5. Configure and enable firewalld
-6. Install firewalld packages
-7. Add the nf_conntrack module
-8. Stat nf_conntrack_tcp_be_liberal
-9. Enable nf_conntrack_tcp_be_liberal to keep connections alive
-10. Enable and start the firewalld service
-11. Get zone services enabled by default
-12. Remove default zone services so only explicit rules control access
-13. Get current log-denied setting
-14. Set log-denied packets
-15. Allow incoming from administrator networks
-16. Set default zone target to DROP
-17. Configure conntrack sysctl
+1. Assert that an administrator network is set
+2. Set sysctl configuration directory as fact
+3. Stat /usr/lib/sysctl.d/ exists
+4. Set sysctl fact
+5. Determine sysctl configuration directory
+6. Configure and enable firewalld
+7. Install firewalld packages
+8. Add the nf_conntrack module
+9. Stat nf_conntrack_tcp_be_liberal
+10. Enable nf_conntrack_tcp_be_liberal to keep connections alive
+11. Enable and start the firewalld service
+12. Get zone services enabled by default
+13. Remove default zone services so only explicit rules control access
+14. Get current log-denied setting
+15. Set log-denied packets
+16. Allow incoming from administrator networks
+17. Set default zone target to DROP
+18. Configure conntrack sysctl
 
 ## Handlers
 
+- Reload firewalld
 - Restart sysctl
 
 ## Example playbook
@@ -92,7 +94,9 @@ zone model differs from ufw's in a way that changes what can be mirrored:
 - hosts: all
   become: true
   roles:
-    - konstruktoid.hardening.firewalld
+    - role: konstruktoid.hardening.firewalld
+      vars:
+        firewalld_admin_net: ["192.0.2.0/24"]
 ```
 
 ## Tags

@@ -1,4 +1,14 @@
 ---
+# Without an administrator network the default-deny policy would block every connection to ufw_ports, SSH included.
+- name: Assert that an administrator network is set
+  ansible.builtin.assert:
+    that:
+      - ufw_admin_net | length > 0 or ufw_ports | length == 0
+    fail_msg: >-
+      ufw_admin_net is empty, so no host could connect to ufw_ports ({{ ufw_ports | join(', ') }}).
+      Set ufw_admin_net to the networks that administer this host.
+    quiet: true
+
 - name: Stat IPv6 status
   become: true
   ansible.builtin.stat:
