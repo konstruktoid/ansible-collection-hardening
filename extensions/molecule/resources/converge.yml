@@ -46,7 +46,13 @@
     - role: konstruktoid.hardening.automatic_updates
     - role: konstruktoid.hardening.systemdconf
     - role: konstruktoid.hardening.journald
+    # chrony and timesyncd replace each other, so each platform gets one of them.
     - role: konstruktoid.hardening.chrony
+      when:
+        - ansible_facts.distribution != "Debian"
+    - role: konstruktoid.hardening.timesyncd
+      when:
+        - ansible_facts.distribution == "Debian"
     - role: konstruktoid.hardening.prelink
     - role: konstruktoid.hardening.logindconf
     - role: konstruktoid.hardening.netplan
