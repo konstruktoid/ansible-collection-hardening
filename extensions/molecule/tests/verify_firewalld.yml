@@ -98,3 +98,37 @@
       loop: "{{ firewalld_conntrack_sysctl_values.results }}"
       loop_control:
         label: "{{ item.item.key }}"
+
+- name: Verify that a revoked administrator network loses access
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Add a rich rule left behind by an earlier configuration
+      become: true
+      ansible.posix.firewalld:
+        zone: "{{ firewalld_zone }}"
+        rich_rule: 'rule family="ipv4" source address="192.0.2.0/24" port port="22" protocol="tcp" accept'
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Apply the firewalld role again
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.firewalld
+
+    - name: Get rich rules after the second application
+      become: true
+      ansible.builtin.command:
+        cmd: "firewall-cmd {{ item }} --zone={{ firewalld_zone }} --list-rich-rules"
+      changed_when: false
+      loop: ["--permanent", ""]
+      register: firewalld_after_revoke
+
+    - name: Assert the revoked network is gone and the current one remains
+      ansible.builtin.assert:
+        that:
+          - "'192.0.2.0/24' not in firewalld_after_revoke.results[0].stdout"
+          - "'192.0.2.0/24' not in firewalld_after_revoke.results[1].stdout"
+          - "'source address=\"0.0.0.0/0\"' in firewalld_after_revoke.results[0].stdout"
+          - "'source address=\"0.0.0.0/0\"' in firewalld_after_revoke.results[1].stdout"
+        fail_msg: "Unexpected rich rules: {{ firewalld_after_revoke.results | map(attribute='stdout') | list }}"
