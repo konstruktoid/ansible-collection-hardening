@@ -102,6 +102,14 @@
     - name: Verify chrony role
       ansible.builtin.include_tasks:
         file: ../tests/verify_chrony.yml
+      when:
+        - ansible_facts.distribution != "Debian"
+
+    - name: Verify timesyncd role
+      ansible.builtin.include_tasks:
+        file: ../tests/verify_timesyncd.yml
+      when:
+        - ansible_facts.distribution == "Debian"
 
     - name: Verify prelink role
       ansible.builtin.include_tasks:
