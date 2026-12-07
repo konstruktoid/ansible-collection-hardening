@@ -28,6 +28,45 @@
       when:
         - ansible_facts.os_family == "RedHat"
 
+    # The policy has to exist before the daemon starts, or connected devices can be blocked.
+    - name: Create the initial USBGuard policy
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+      block:
+        - name: Stat USBGuard rule file
+          ansible.builtin.stat:
+            path: "{{ usbguard_rulefile }}"
+          register: usbguard_rulefile_stat
+
+        - name: Find USBGuard rule fragments
+          ansible.builtin.find:
+            paths: /etc/usbguard/rules.d
+            patterns: "*.conf"
+          register: usbguard_rule_fragments
+
+        - name: Generate and write the USBGuard policy
+          when:
+            - not usbguard_rulefile_stat.stat.exists or usbguard_rulefile_stat.stat.size == 0
+            - usbguard_rule_fragments.matched | default(0) == 0
+          block:
+            - name: Generate USBGuard policy
+              ansible.builtin.command:
+                cmd: usbguard generate-policy
+              changed_when: false
+              register: usbguard_policy
+
+            - name: Write policy
+              ansible.builtin.copy:
+                dest: "{{ usbguard_rulefile }}"
+                content: "{{ usbguard_policy.stdout }}\n"
+                owner: root
+                group: root
+                mode: "0600"
+              when:
+                - usbguard_policy.stdout | default('') | length > 0
+              notify:
+                - Restart USBGuard
+
     - name: Configure RuleFile
       ansible.builtin.lineinfile:
         regexp: "^(#\\s*)?RuleFile"
@@ -37,6 +76,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure ImplicitPolicyTarget
       ansible.builtin.lineinfile:
@@ -47,6 +88,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure PresentDevicePolicy
       ansible.builtin.lineinfile:
@@ -57,6 +100,9 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
+
     - name: Configure PresentControllerPolicy
       ansible.builtin.lineinfile:
         regexp: "^(#\\s*)?PresentControllerPolicy"
@@ -66,6 +112,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure InsertedDevicePolicy
       ansible.builtin.lineinfile:
@@ -76,6 +124,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure AuthorizedDefault
       ansible.builtin.lineinfile:
@@ -86,6 +136,9 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
+
     - name: Configure RestoreControllerDeviceState
       ansible.builtin.lineinfile:
         regexp: "^(#\\s*)?RestoreControllerDeviceState"
@@ -95,6 +148,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure DeviceManagerBackend
       ansible.builtin.lineinfile:
@@ -105,6 +160,8 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure IPCAllowedUsers
       ansible.builtin.lineinfile:
@@ -115,16 +172,20 @@
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
+
     - name: Configure IPCAllowedGroups
       ansible.builtin.lineinfile:
         regexp: (^|^#)IPCAllowedGroups
         dest: "{{ usbguard_configuration_file }}"
         line: IPCAllowedGroups={{ usbguard_ipcallowedgroups | join(' ') }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure IPCAccessControlFiles
       ansible.builtin.lineinfile:
@@ -132,10 +193,11 @@
         dest: "{{ usbguard_configuration_file }}"
         line: IPCAccessControlFiles={{ usbguard_ipcaccesscontrolfiles }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure DeviceRulesWithPort
       ansible.builtin.lineinfile:
@@ -143,10 +205,11 @@
         dest: "{{ usbguard_configuration_file }}"
         line: DeviceRulesWithPort={{ 'true' if usbguard_deviceruleswithport else 'false' }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure AuditBackend
       ansible.builtin.lineinfile:
@@ -154,10 +217,11 @@
         dest: "{{ usbguard_configuration_file }}"
         line: AuditBackend={{ usbguard_auditbackend }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure AuditFilePath
       ansible.builtin.lineinfile:
@@ -165,10 +229,11 @@
         dest: "{{ usbguard_configuration_file }}"
         line: AuditFilePath={{ usbguard_auditfilepath }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
     - name: Configure HidePII
       ansible.builtin.lineinfile:
@@ -176,57 +241,17 @@
         dest: "{{ usbguard_configuration_file }}"
         line: HidePII={{ 'true' if usbguard_hidepii else 'false' }}
         state: present
-        backrefs: true
         mode: "0600"
         owner: "root"
         group: "root"
+      notify:
+        - Restart USBGuard
 
-    - name: Manage USBGuard service
-      become: true
+    - name: Start and enable USBGuard
+      ansible.builtin.systemd_service:
+        name: usbguard
+        enabled: true
+        masked: false
+        state: started
       when:
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
-      block:
-        - name: Start and enable USBGuard
-          ansible.builtin.systemd_service:
-            name: usbguard
-            enabled: true
-            masked: false
-            state: started
-
-        - name: List all USBGuard rules
-          ansible.builtin.command:
-            cmd: usbguard list-rules
-          changed_when: false
-          register: usbguard_rules
-
-        - name: Generate USBGuard policy
-          ansible.builtin.command:
-            cmd: usbguard generate-policy
-          changed_when: false
-          register: usbguard_policy
-          when:
-            - usbguard_rules.stdout_lines | length == 0
-
-    - name: Write policy and restart USBGuard
-      become: true
-      when:
-        - usbguard_rules.stdout_lines is defined
-        - usbguard_policy.stdout_lines is defined
-        - usbguard_rules.stdout_lines | length == 0
-        - usbguard_policy.stdout_lines | length >= 1
-      block:
-        - name: Write policy
-          ansible.builtin.lineinfile:
-            path: "{{ usbguard_rulefile }}"
-            line: "{{ item }}"
-            owner: root
-            group: root
-            mode: "0600"
-            create: true
-          with_items:
-            - "{{ usbguard_policy.stdout_lines }}"
-
-        - name: Restart USBGuard
-          ansible.builtin.systemd_service:
-            name: usbguard
-            state: restarted

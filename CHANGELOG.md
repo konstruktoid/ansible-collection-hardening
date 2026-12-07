@@ -14,6 +14,10 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
+  missing from the configuration file instead of skipping them, and writes the initial policy before
+  starting the daemon. A restart applies the existing policy to connected devices, so a device plugged
+  in after the policy was generated can be blocked.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
