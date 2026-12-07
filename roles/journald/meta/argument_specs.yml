@@ -29,11 +29,11 @@ argument_specs:
           - "persistent"
           - "volatile"
       journald_dir_mode:
-        description: "Sets the permissions for directories."
+        description: "The mode of the journal directories."
         type: "str"
         default: "2750"
       journald_file_mode:
-        description: "Sets the permissions for journal files."
+        description: "The mode of the journal files."
         type: "str"
         default: "0640"
       journald_group:

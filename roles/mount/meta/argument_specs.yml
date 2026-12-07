@@ -16,7 +16,8 @@ argument_specs:
           - 1
           - 2
       process_group:
-        description: "Specifies the ID of a group whose members are authorized to learn process information otherwise prohibited by hidepid."
+        description: >-
+          Specifies the GID of the group whose members can still access the C(/proc/pid) directories hidden by C(hide_pid).
         type: "int"
         default: 0
       tmp_mount_template:

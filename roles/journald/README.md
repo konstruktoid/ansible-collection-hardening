@@ -24,8 +24,8 @@ Defined in `roles/journald/defaults/main.yml`.
 | `journald_conf_template` | `"etc/systemd/journald.conf.j2"` | systemd journald.conf template location. |
 | `journald_forwardtosyslog` | `false` | If True, forward journal messages to syslog. |
 | `journald_group` | `"systemd-journal"` | The group that has access to the journal files. |
-| `journald_dir_mode` | `"2750"` | Default permissions journald directory permissions. |
-| `journald_file_mode` | `"0640"` | Set the file creation mode for journal files. |
+| `journald_dir_mode` | `"2750"` | The mode of the journal directories. |
+| `journald_file_mode` | `"0640"` | The mode of the journal files. |
 | `journald_storage` | `"persistent"` | Controls where to store journal data. |
 | `journald_system_max_use` | `""` | How much disk space the journal may use up at most. |
 | `journald_user` | `"root"` | The user that has access to the journal files. |
