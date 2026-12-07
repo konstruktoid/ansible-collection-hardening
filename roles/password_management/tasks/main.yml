@@ -199,16 +199,50 @@
         - crypto_policy_set.rc != 0
         - crypto_policy.split(':')[0] | upper != "FIPS"
 
-    - name: Set FIPS mode
-      ansible.builtin.command:
-        cmd: fips-mode-setup --enable
-      register: set_fips_mode
-      changed_when: set_fips_mode.rc == 0
-      failed_when: set_fips_mode.rc != 0
+    - name: Enable FIPS mode
       when:
         - crypto_policies_config
         - crypto_policy_set.rc != 0
         - crypto_policy.split(':')[0] | upper == "FIPS"
+      block:
+        - name: Read the kernel FIPS mode
+          ansible.builtin.slurp:
+            src: /proc/sys/crypto/fips_enabled
+          register: password_management_fips_enabled
+          failed_when: false
+
+        - name: Stat fips-mode-setup
+          ansible.builtin.stat:
+            path: /usr/bin/fips-mode-setup
+          register: password_management_fips_mode_setup
+
+        # EL 10 removed fips-mode-setup, FIPS mode can only be enabled when the system is installed.
+        - name: Fail when FIPS mode cannot be enabled on a running system
+          ansible.builtin.fail:
+            msg: >-
+              crypto_policy is {{ crypto_policy }}, but the kernel is not in FIPS mode and
+              fips-mode-setup is not available. Install the system with FIPS mode enabled.
+          when:
+            - password_management_fips_enabled.content | default('') | b64decode | trim != "1"
+            - not password_management_fips_mode_setup.stat.exists
+
+        - name: Set the FIPS crypto policy
+          ansible.builtin.command:
+            cmd: update-crypto-policies --set "{{ crypto_policy | upper }}"
+          register: password_management_fips_policy
+          changed_when: password_management_fips_policy.rc == 0
+          when:
+            - password_management_fips_enabled.content | default('') | b64decode | trim == "1"
+
+        - name: Set FIPS mode
+          ansible.builtin.command:
+            cmd: fips-mode-setup --enable
+          register: set_fips_mode
+          changed_when: set_fips_mode.rc == 0
+          failed_when: set_fips_mode.rc != 0
+          when:
+            - password_management_fips_enabled.content | default('') | b64decode | trim != "1"
+            - password_management_fips_mode_setup.stat.exists
 
 - name: Add cracklib password list
   become: true
