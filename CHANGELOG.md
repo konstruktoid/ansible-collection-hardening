@@ -14,6 +14,9 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- The `password_management` role now keeps a backup of `/etc/pam.d/common-account`, `common-auth`,
+  `common-password` and `login` before replacing them. The files are still replaced as a whole, so
+  entries added by other tools such as SSSD or a second factor have to be restored from the backup.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
