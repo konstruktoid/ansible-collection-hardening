@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
+  `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
+  (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
+  updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
+  the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
+  the distribution schedule.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with

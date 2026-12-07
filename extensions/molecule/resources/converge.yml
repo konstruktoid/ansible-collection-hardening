@@ -44,6 +44,14 @@
     - role: konstruktoid.hardening.kernel
     - role: konstruktoid.hardening.mount
     - role: konstruktoid.hardening.automatic_updates
+      vars:
+        automatic_updates:
+          only_security: true
+          reboot: false
+          reboot_from_time: "2:00"
+          reboot_time_margin_mins: 20
+          custom_origins: []
+          upgrade_time: "2:30"
     - role: konstruktoid.hardening.systemdconf
     - role: konstruktoid.hardening.journald
     - role: konstruktoid.hardening.chrony

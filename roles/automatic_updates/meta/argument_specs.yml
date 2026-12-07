@@ -14,6 +14,7 @@ argument_specs:
           reboot: false
           reboot_from_time: "2:00"
           reboot_time_margin_mins: 20
+          upgrade_time: ""
           custom_origins: []
         description: "Configure automatic updates."
         options:
@@ -29,6 +30,12 @@ argument_specs:
           reboot_time_margin_mins:
             description: "Add minutes to the reboot time, set using C(reboot_from_time)."
             type: "int"
+          upgrade_time:
+            description: >-
+              If set, the time the distribution's upgrade timer (apt-daily-upgrade.timer or dnf-automatic.timer) runs,
+              replacing its 06:00 schedule. The timer keeps its random delay of up to an hour.
+              Empty keeps the distribution schedule.
+            type: "str"
           custom_origins:
             description: "Add custom origins to unattended upgrades through a list. For Debian it's \"origin=<ORIGIN>,archive=<ARCHIVE>\". For Ubuntu it is \"<ORIGIN>:<ARCHIVE>\"\
               ." # noqa: yaml[line-length]
