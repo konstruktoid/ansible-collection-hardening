@@ -14,6 +14,9 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- The `aide` database tasks and the `auditd`, `disable_ipv6` and `selinux` GRUB tasks on the RedHat
+  OS family now report `changed` when they change something. The GRUB tasks run only when a kernel
+  entry needs the change.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with

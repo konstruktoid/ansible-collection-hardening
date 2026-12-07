@@ -52,8 +52,9 @@ setroubleshoot-server
 2. Install SELinux packages
 3. Remove SELinux related packages
 4. Configure SELinux state and policy
-5. Remove selinux=0 and enforcing=0 from the kernel command line
-6. Notify if a reboot is required for the SELinux state to take effect
+5. Get kernel command lines
+6. Remove selinux=0 and enforcing=0 from the kernel command line
+7. Notify if a reboot is required for the SELinux state to take effect
 
 The state, policy, and kernel-command-line steps are skipped inside
 containers, since a container's kernel is shared with the host and
