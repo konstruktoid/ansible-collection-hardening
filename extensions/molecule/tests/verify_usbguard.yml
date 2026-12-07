@@ -31,6 +31,8 @@
   loop:
     - "RuleFile={{ usbguard_rulefile }}"
     - "ImplicitPolicyTarget={{ usbguard_implicitpolicytarget }}"
+    - "AuditBackend={{ usbguard_auditbackend }}"
+    - "HidePII={{ 'true' if usbguard_hidepii else 'false' }}"
   when:
     - usb_devices.stat.exists
     - usb_devices.stat.isdir
