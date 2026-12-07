@@ -14,6 +14,9 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- The `sudo` role now places the `pam_wheel` line in `/etc/pam.d/su` after `pam_rootok`, and moves a
+  line written by an earlier release. Root can use `su` without being a member of `sudo_su_group`.
+  Other users still have to be members.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
