@@ -42,6 +42,8 @@ net.ipv6.conf.default.disable_ipv6: 1
 6. Sysctl settings for disabling IPv6
 7. Set Debian ipv6.disable GRUB cmdline
 8. Set RedHat ipv6.disable GRUB cmdline
+9. Get kernel command lines
+10. Add ipv6.disable to the kernel command lines
 
 ## Handlers
 

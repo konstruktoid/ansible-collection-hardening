@@ -53,9 +53,23 @@
 
 - name: Set RedHat ipv6.disable GRUB cmdline
   become: true
-  ansible.builtin.command:
-    cmd: grubby --update-kernel=ALL --args="ipv6.disable=1"
-  changed_when: false
   when:
     - ansible_facts.os_family == "RedHat"
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Get kernel command lines
+      ansible.builtin.command:
+        cmd: grubby --info=ALL
+      register: disable_ipv6_grubby_info
+      changed_when: false
+      check_mode: false
+
+    - name: Add ipv6.disable to the kernel command lines
+      ansible.builtin.command:
+        cmd: grubby --update-kernel=ALL --args="ipv6.disable=1"
+      register: disable_ipv6_grubby_update
+      changed_when: disable_ipv6_grubby_update.rc == 0
+      when:
+        - >-
+          disable_ipv6_grubby_info.stdout_lines | select('match', '^args=')
+          | reject('search', '[" ]ipv6\\.disable=1[" ]') | list | length > 0
