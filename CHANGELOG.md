@@ -14,6 +14,8 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- The `kernel_modules` role now owns the whole of `/etc/modprobe.d/blacklist-blocked.conf`, so removing
+  a module from a blocklist also unblocks it. Lines added to that file by hand are removed.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with

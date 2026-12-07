@@ -62,15 +62,15 @@
         - Rebuild initramfs
 
     - name: Block blacklisted kernel modules
-      ansible.builtin.lineinfile:
+      ansible.builtin.copy:
         dest: /etc/modprobe.d/blacklist-blocked.conf
-        line: install {{ item }} /bin/true
+        content: |
+          {% for module in (fs_modules_blocklist + net_modules_blocklist
+             + (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist)) | sort | unique %}
+          install {{ module }} /bin/true
+          {% endfor %}
         mode: "0644"
         owner: root
         group: root
-        state: present
-        create: true
-      with_items:
-        - "{{ (fs_modules_blocklist + net_modules_blocklist + (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist)) | sort | unique }}"
       notify:
         - Rebuild initramfs
