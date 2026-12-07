@@ -92,6 +92,35 @@
     - ansible_facts.os_family == "RedHat"
     - manage_pam
   block:
+    - name: Get the selected authselect profile
+      ansible.builtin.command:
+        cmd: authselect current --raw
+      register: password_management_authselect_current
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Get the features of the authselect profile
+      ansible.builtin.command:
+        cmd: authselect list-features {{ password_management_authselect_current.stdout.split()[0] }}
+      register: password_management_authselect_features
+      changed_when: false
+      check_mode: false
+      when:
+        - password_management_authselect_current.rc == 0
+
+    # The authselect generated PAM stack only reads faillock.conf and pwhistory.conf when these features are on.
+    - name: Enable authselect features
+      ansible.builtin.command:
+        cmd: authselect enable-feature {{ item }}
+      register: password_management_authselect_enable
+      changed_when: password_management_authselect_enable.rc == 0
+      loop: "{{ (['with-faillock'] if manage_faillock | bool else []) + ['with-pwhistory', 'without-nullok'] }}"
+      when:
+        - password_management_authselect_current.rc == 0
+        - item in password_management_authselect_features.stdout_lines
+        - item not in password_management_authselect_current.stdout.split()[1:]
+
     - name: Check RedHat PAM files for nullok removal
       ansible.builtin.stat:
         path: "{{ item }}"
@@ -135,6 +164,20 @@
       loop:
         - /etc/pam.d/password-auth
         - /etc/pam.d/system-auth
+
+- name: Configure pwhistory.conf
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/security/pwhistory.conf
+    content: |
+      # Managed by Ansible role {{ ansible_role_name }}
+      remember = {{ password_remember | int }}
+      enforce_for_root
+    mode: "0644"
+    owner: root
+    group: root
+  when:
+    - manage_pam
 
 - name: Install and configure pwquality
   become: true
