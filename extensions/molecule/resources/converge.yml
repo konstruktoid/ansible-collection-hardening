@@ -36,7 +36,6 @@
     - role: konstruktoid.hardening.packages
     - role: konstruktoid.hardening.ssh
       vars:
-        sshd_allow_groups: ["sudo", "wheel"]
         sshd_per_source_penalty_exempt_list: ["192.0.2.0/24", "203.0.113.5"]
     - role: konstruktoid.hardening.apport
     - role: konstruktoid.hardening.postfix

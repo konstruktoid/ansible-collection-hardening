@@ -20,11 +20,11 @@ argument_specs:
         type: "bool"
         default: false
       sshd_allow_groups:
-        description: "If specified, login is allowed only for users whose primary group or supplementary group list matches one of the patterns."
+        description: >-
+          If specified, login is allowed only for users whose primary group or supplementary group list matches one of
+          the patterns. Defaults to C(wheel) on the RedHat OS family and C(sudo) elsewhere.
         type: "list"
         elements: "str"
-        default:
-          - "sudo"
       sshd_allow_tcp_forwarding:
         description: "Specifies whether TCP forwarding is permitted: C(yes) or C(true), C(no) or C(false), C(local), C(remote) or C(all)."
         type: "str"
