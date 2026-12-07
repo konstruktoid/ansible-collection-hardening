@@ -14,6 +14,11 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- Security: the SLSA workflow now builds the collection archive and attests it next to the
+  `roles/` checksum list, and attaches the archive to the GitHub release. Before this change the
+  provenance covered only the checksum list, so the archive installed from Galaxy could not be
+  verified. Publish the archive attached to the release to Galaxy, a locally built archive does not
+  match the attested hash.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
