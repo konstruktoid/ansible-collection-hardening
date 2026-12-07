@@ -44,7 +44,7 @@
       ansible.builtin.shell:
         cmd: |
           set -o pipefail
-          ufw show added | grep '^ufw' | grep -F -i -v "comment 'ansible managed'" | sed 's/^ufw //g'
+          ufw show added | grep '^ufw' | grep -F -i -v "comment 'ansible managed" | sed 's/^ufw //g'
         executable: /bin/bash
       changed_when: false
       failed_when: ufw_not_managed.rc > 1
@@ -117,3 +117,36 @@
           - "ufw_default_stat.stat.pw_name == 'root'"
           - "ufw_default_stat.stat.gr_name == 'root'"
           - "ufw_default_stat.stat.mode == '0640'"
+
+- name: Verify that a revoked administrator network loses access
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Add rules left behind by an earlier configuration
+      become: true
+      ansible.builtin.command:
+        cmd: "ufw allow from {{ item.net }} to any port 22 proto tcp comment '{{ item.comment }}'"
+      changed_when: true
+      loop:
+        - { net: "192.0.2.0/24", comment: "ansible managed" }
+        - { net: "198.51.100.0/24", comment: "ansible managed admin 198.51.100.0/24 22" }
+
+    - name: Apply the ufw role again
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.ufw
+
+    - name: Get UFW rules after the second application
+      become: true
+      ansible.builtin.command:
+        cmd: ufw show added
+      changed_when: false
+      register: ufw_after_revoke
+
+    - name: Assert revoked networks are gone and current rules remain
+      ansible.builtin.assert:
+        that:
+          - "'192.0.2.0/24' not in ufw_after_revoke.stdout"
+          - "'198.51.100.0/24' not in ufw_after_revoke.stdout"
+          - "'ansible managed admin 0.0.0.0/0 22' in ufw_after_revoke.stdout"
+          - "'allow in on lo' in ufw_after_revoke.stdout"
+        fail_msg: "Unexpected UFW rules: {{ ufw_after_revoke.stdout_lines }}"
