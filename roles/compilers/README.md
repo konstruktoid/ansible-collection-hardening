@@ -26,16 +26,17 @@ Defined in `roles/compilers/defaults/main.yml`.
 
 `tasks/main.yml` executes, in order:
 
-1. Find available compilers
-2. Resolve compiler matches to the files they point to
-3. Stat resolved compilers
-4. Set the list of compiler files to restrict
-5. Restrict compilers access
-6. Check dpkg-statoverride for restricted compilers access
-7. Ensure restrict compilers access via dpkg-statoverride
-8. Ensure DNF post-transaction-actions plugin is installed
-9. Ensure DNF post-transaction-actions plugin directory exists
-10. Ensure restrict compilers access via DNF post-transaction-actions Plugin
+1. Restrict compiler binaries to the root user
+2. Find available compilers
+3. Resolve compiler matches to the files they point to
+4. Stat resolved compilers
+5. Set the list of compiler files to restrict
+6. Restrict compilers access
+7. Check dpkg-statoverride for restricted compilers access
+8. Ensure restrict compilers access via dpkg-statoverride
+9. Ensure DNF post-transaction-actions plugin is installed
+10. Ensure DNF post-transaction-actions plugin directory exists
+11. Ensure restrict compilers access via DNF post-transaction-actions Plugin
 
 ## Symlinks
 
