@@ -79,6 +79,19 @@
     that:
       - "'auth required pam_wheel.so use_uid group=' ~ sudo_su_group in su_group_check.stdout_lines"
 
+- name: Assert pam_rootok is evaluated before pam_wheel
+  ansible.builtin.assert:
+    that:
+      - >-
+        (su_group_check.stdout_lines | select('search', 'pam_rootok') | first) in
+        su_group_check.stdout_lines[:su_group_check.stdout_lines.index('auth required pam_wheel.so use_uid group=' ~ sudo_su_group)]
+
+- name: Verify that root can switch to a service account
+  become: true
+  ansible.builtin.command:
+    cmd: su -s /bin/sh -c true nobody
+  changed_when: false
+
 - name: Get su group entry
   ansible.builtin.getent:
     database: group
