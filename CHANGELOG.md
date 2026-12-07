@@ -12,6 +12,8 @@
   directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
   `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
   events.
+- The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
+  the reboot time stays the same between runs.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
