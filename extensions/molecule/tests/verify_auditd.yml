@@ -201,9 +201,14 @@
           - ansible_facts.services['auditd.service'].state == "running"
           - ansible_facts.services.get('audit-rules.service', {}).get('status') != "failed"
 
+    # A name unique to this run keeps an event from an earlier run from satisfying the search.
+    - name: Set the probe file name
+      ansible.builtin.set_fact:
+        auditd_probe_file: "/etc/cron.d/zz-audit-probe-{{ now(utc=true, fmt='%Y%m%d%H%M%S%f') }}"
+
     - name: Create a file in a watched directory
       ansible.builtin.file:
-        path: /etc/cron.d/zz-audit-probe
+        path: "{{ auditd_probe_file }}"
         state: touch
         owner: root
         group: root
@@ -211,7 +216,7 @@
 
     - name: Search the audit log for the new file
       ansible.builtin.command:
-        cmd: ausearch --input-logs -k cron -f /etc/cron.d/zz-audit-probe
+        cmd: ausearch --input-logs -k cron -f "{{ auditd_probe_file }}"
       changed_when: false
       register: auditd_probe
       retries: 5
@@ -220,5 +225,5 @@
 
     - name: Remove the probe file
       ansible.builtin.file:
-        path: /etc/cron.d/zz-audit-probe
+        path: "{{ auditd_probe_file }}"
         state: absent

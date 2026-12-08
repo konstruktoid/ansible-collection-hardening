@@ -4,8 +4,9 @@
 
 - Security: the `auditd` role comments out rules that point into a directory missing on the host.
   The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
-  after a reboot, seen on Debian 13. Run the role again after the directory appears to enable them.
-  Containers are skipped, they do not load audit rules.
+  after a reboot, seen on Debian 13. To enable them, run the role again after the directory appears
+  and reboot, since the rules are immutable by default. Containers are skipped, they do not load
+  audit rules.
 
 - Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
   directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of

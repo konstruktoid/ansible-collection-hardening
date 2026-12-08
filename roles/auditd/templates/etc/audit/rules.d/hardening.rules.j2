@@ -4,7 +4,7 @@
    auditctl errors out on a syscall name the audit userspace cannot resolve, so
    both are only written when ausyscall was able to look the name up, per ABI. #}
 {# The kernel rejects a dir= watch on a missing directory, and path= on a directory ignores its content. #}
-{% macro watch(directory) %}{{ 'dir' if directory in auditd_existing_directories | default([]) else 'path' }}={{ directory }}{% endmacro %}
+{% macro watch(directory) %}{{ 'dir=' ~ auditd_existing_directories[directory] if directory in auditd_existing_directories | default({}) else 'path=' ~ directory }}{% endmacro %}
 {# One rule the kernel rejects fails audit-rules.service, so auditd does not start at boot. #}
 {% filter regex_replace(auditd_unloadable_pattern | default('(?!)'), '# Directory missing: \\g<0>') %}
 {% set syscalls_b32 = auditd_supported_syscalls_b32 | default([]) %}
