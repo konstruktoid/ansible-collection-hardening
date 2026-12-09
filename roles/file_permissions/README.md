@@ -34,7 +34,7 @@ Defined in `roles/file_permissions/defaults/main.yml`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `file_permissions_account_databases` | See `defaults/main.yml` | The account databases to manage, and the ownership and permissions to apply to them. |
+| `file_permissions_account_databases` | list, see below | The account databases to manage, and the ownership and permissions to apply to them. |
 | `file_permissions_bootloader` | `true` | Manage the ownership and permissions of the bootloader configuration files listed in `file_permissions_bootloader_files`. |
 | `file_permissions_bootloader_files` | `["/boot/grub/grub.cfg", "/boot/grub/grubenv", "/boot/grub/user.cfg", "/boot/grub2/grub.cfg", "/boot/grub2/grubenv", "/boot/grub2/user.cfg", "/boot/loader/loader.conf"]` | Bootloader configuration files that should be owned by `root:root` and not readable or writable by group or other. |
 | `file_permissions_bootloader_mode` | `"0600"` | The file mode applied to a `file_permissions_bootloader_files` entry that is readable or writable by group or other. |
@@ -44,6 +44,51 @@ Defined in `roles/file_permissions/defaults/main.yml`.
 | `file_permissions_passwd_mode` | `"0644"` | File mode of the world readable account databases, `/etc/passwd` and `/etc/group`. |
 | `file_permissions_shadow_group` | `"shadow"` on the Debian family, `"root"` otherwise | Owner group of `/etc/shadow`, `/etc/shadow-`, `/etc/gshadow` and `/etc/gshadow-`. |
 | `file_permissions_shadow_mode` | `"0640"` on the Debian family, `"0000"` otherwise | File mode of `/etc/shadow`, `/etc/shadow-`, `/etc/gshadow` and `/etc/gshadow-`. |
+
+`file_permissions_account_databases` default value:
+
+```yaml
+- path: "/etc/group"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_passwd_mode }}"
+- path: "/etc/group-"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_passwd_backup_mode }}"
+- path: "/etc/gshadow"
+  owner: "root"
+  group: "{{ file_permissions_shadow_group }}"
+  mode: "{{ file_permissions_shadow_mode }}"
+- path: "/etc/gshadow-"
+  owner: "root"
+  group: "{{ file_permissions_shadow_group }}"
+  mode: "{{ file_permissions_shadow_mode }}"
+- path: "/etc/passwd"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_passwd_mode }}"
+- path: "/etc/passwd-"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_passwd_backup_mode }}"
+- path: "/etc/security/opasswd"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_opasswd_mode }}"
+- path: "/etc/security/opasswd.old"
+  owner: "root"
+  group: "root"
+  mode: "{{ file_permissions_opasswd_mode }}"
+- path: "/etc/shadow"
+  owner: "root"
+  group: "{{ file_permissions_shadow_group }}"
+  mode: "{{ file_permissions_shadow_mode }}"
+- path: "/etc/shadow-"
+  owner: "root"
+  group: "{{ file_permissions_shadow_group }}"
+  mode: "{{ file_permissions_shadow_mode }}"
+```
 
 ## Tasks
 

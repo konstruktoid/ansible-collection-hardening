@@ -83,7 +83,7 @@ sysctl_ipv6_config_template: "etc/sysctl/sysctl.ipv6.conf.j2"
 # main sysctl configuration template location.
 sysctl_main_config_template: "etc/sysctl/sysctl.main.conf.j2"
 
-# If 0, the system denies IPv6 router solicitations.
+# If 0, the system does not accept IPv6 router preferences from router advertisements.
 sysctl_net_ipv6_conf_accept_ra_rtr_pref: 0
 
 # Sets the sysctl configuration directory. A value set here is honoured as-is.

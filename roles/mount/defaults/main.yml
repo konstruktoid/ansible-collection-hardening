@@ -2,7 +2,7 @@
 # This option controls who can access the information in C(/proc/pid) directories
 hide_pid: 2
 
-# Specifies the GID of the group that can access (/proc/pid) directories when C(hide_pid) is set to 2.
+# Specifies the GID of the group whose members can still access the C(/proc/pid) directories hidden by C(hide_pid).
 process_group: 0
 
 # tmp.mount template location.
