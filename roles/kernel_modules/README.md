@@ -42,12 +42,10 @@ Exploited Vulnerabilities catalog.
 To keep a module available, set the list that contains it to a complete list that omits it.
 Lists replace the defaults rather than merging with them.
 
-On a host where the role has already run, omitting a module is not enough on its own. The
-`blacklist` files in `/etc/modprobe.d/` are rewritten from the current lists. The
-`install <module> /bin/true` lines in `/etc/modprobe.d/blacklist-blocked.conf` are only ever added,
-never removed, so remove the module's line from that file by hand. Then rebuild the initramfs
-(`update-initramfs -u` on Debian and Ubuntu, `dracut -f` on AlmaLinux) before the module can load
-again.
+The `blacklist` files in `/etc/modprobe.d/` and the `install <module> /bin/true` lines in
+`/etc/modprobe.d/blacklist-blocked.conf` are rewritten from the current lists on every run, and the
+initramfs is rebuilt when they change. A module omitted from the lists can load again after the
+role has run. Lines added to `blacklist-blocked.conf` by hand are removed.
 
 ## Tasks
 
