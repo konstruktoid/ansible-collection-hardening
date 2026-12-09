@@ -62,6 +62,21 @@ collections:
   - name: konstruktoid.hardening
 ```
 
+### Verifying a release
+
+Each GitHub release carries the collection archive, a SHA-256 list of the files under `roles/`
+and SLSA provenance (`.intoto.jsonl`) covering both. Download the release's archive from Galaxy and
+check it against the provenance with
+[slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
+
+```console
+ansible-galaxy collection download konstruktoid.hardening:X.Y.Z
+slsa-verifier verify-artifact collections/konstruktoid-hardening-X.Y.Z.tar.gz \
+  --provenance-path <provenance>.intoto.jsonl \
+  --source-uri github.com/konstruktoid/ansible-collection-hardening \
+  --source-tag vX.Y.Z
+```
+
 ## Usage
 
 Apply a single role:

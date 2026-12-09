@@ -26,6 +26,8 @@ jobs:
             github.com:443
             *.actions.githubusercontent.com:443
             *.blob.core.windows.net:443
+            files.pythonhosted.org:443
+            pypi.org:443
 
       - run: echo "REPOSITORY_NAME=$(echo '${{ github.repository }}' | awk -F '/' '{print $2}')" >> $GITHUB_ENV
         shell: bash
@@ -39,19 +41,39 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --quiet "ansible-core==2.22.1"
+          "${RUNNER_TEMP}/venv/bin/ansible-galaxy" collection build --output-path "${RUNNER_TEMP}/dist"
+          archives=("${RUNNER_TEMP}"/dist/*.tar.gz)
+          if [ "${#archives[@]}" -ne 1 ] || [ ! -f "${archives[0]}" ]; then
+            echo "::error::Expected exactly one collection archive in ${RUNNER_TEMP}/dist."
+            exit 1
+          fi
+          mv "${archives[0]}" .
           LC_ALL=C find roles/ -type f -print0 | sort -z | xargs -0 sha256sum > "${REPOSITORY_NAME}.sha256"
+          echo "COLLECTION_ARCHIVE=$(basename "${archives[0]}")" >> "$GITHUB_ENV"
 
+      # The collection archive is the file published to Galaxy, so it is the subject consumers verify.
       - name: Generate hashes
         shell: bash
         id: hash
         run: |
-          echo "hashes=$(sha256sum ${REPOSITORY_NAME}.sha256 | base64 -w0)" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          echo "hashes=$(sha256sum "${COLLECTION_ARCHIVE}" "${REPOSITORY_NAME}.sha256" | base64 -w0)" >> "$GITHUB_OUTPUT"
 
       - name: Upload ${{ env.REPOSITORY_NAME }}.sha256
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ${{ env.REPOSITORY_NAME }}.sha256
           path: ${{ env.REPOSITORY_NAME }}.sha256
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Upload ${{ env.COLLECTION_ARCHIVE }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: collection-archive
+          path: ${{ env.COLLECTION_ARCHIVE }}
           if-no-files-found: error
           retention-days: 5
 
@@ -89,8 +111,14 @@ jobs:
         with:
           name: ${{ env.REPOSITORY_NAME }}.sha256
 
+      - name: Download the collection archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: collection-archive
+
       - name: Upload asset
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64  # v3.0.3
         with:
           files: |
             ${{ env.REPOSITORY_NAME }}.sha256
+            *.tar.gz
