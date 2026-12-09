@@ -39,11 +39,13 @@ custom_origins: []
 ## Notes
 
 On Debian and Ubuntu the reboot waits for the next `reboot_from_time` after the upgrade, so set
-`upgrade_time` at least an hour earlier: the timer adds up to an hour of random delay. Package
-lists are refreshed separately by `apt-daily.timer`, so an upgrade before 06:00 can use lists up
-to a day old.
+`upgrade_time` at least an hour earlier: the timer adds up to an hour of random delay.
 
 On EL, dnf-automatic ignores `reboot_from_time` and reboots straight after the upgrade.
+
+Changing or removing `upgrade_time` can start an upgrade run within an hour, if the new time has
+already passed since the timer last ran. On EL with `reboot: true` this can reboot the host, so
+apply the change in a maintenance window.
 
 ## Tasks
 

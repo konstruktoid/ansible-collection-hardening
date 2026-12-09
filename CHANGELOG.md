@@ -7,7 +7,8 @@
   (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
   updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
   the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
-  the distribution schedule.
+  the distribution schedule. Changing or removing it can start an upgrade run within an hour,
+  and on EL with `reboot` true a reboot, so apply the change in a maintenance window.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
