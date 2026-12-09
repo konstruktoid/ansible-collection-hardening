@@ -34,6 +34,6 @@ TTYGROUP tty
 TTYPERM 0600
 UID_MAX 60000
 UID_MIN 1000
-UMASK {{ login_defs.umask_value }}
+UMASK {{ login_defs.umask_value | default(umask_value | default('0077')) }}
 USERGROUPS_ENAB {{ 'yes' if login_defs.usergroups_enabled else 'no' }}
 YESCRYPT_COST_FACTOR 11
