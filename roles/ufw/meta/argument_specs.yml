@@ -8,14 +8,14 @@ argument_specs:
       - "Thomas Sjögren (@konstruktoid)"
     options:
       ufw_admin_net:
-        description: "Only the network(s) defined in C(ufw_admin_net) are allowed to connect to C(ufw_ports)."
+        description: >-
+          Only the network(s) defined in C(ufw_admin_net) are allowed to connect to C(ufw_ports).
+          Must be set when C(ufw_ports) is not empty, the role fails otherwise.
         type: "list"
         elements: "str"
-        default:
-          - "192.168.0.0/24"
-          - "192.168.1.0/24"
+        default: []
       ufw_ports:
-        description: "Specifies the ports that are allowed for incoming connections."
+        description: "The ports that hosts in C(ufw_admin_net) may connect to, typically SSH."
         type: "list"
         elements: "int"
         default:

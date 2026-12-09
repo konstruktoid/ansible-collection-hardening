@@ -7,7 +7,8 @@ firewalld_conntrack_sysctl_settings:
 firewalld_zone: "public"
 
 # Only the network(s) defined in C(firewalld_admin_net) are allowed to connect to C(firewalld_ports).
-firewalld_admin_net: ["192.168.0.0/24", "192.168.1.0/24"]
+# Must be set when C(firewalld_ports) is not empty, the role fails otherwise.
+firewalld_admin_net: []
 
 # Specifies the port number(s) that firewalld should accept incoming connections on.
 firewalld_ports: [22]
