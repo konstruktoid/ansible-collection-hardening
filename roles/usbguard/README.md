@@ -2,6 +2,11 @@
 
 Ansible role to manage USBGuard, a software for implementing USB device authorization policies.
 
+When the rule file is missing or empty and `/etc/usbguard/rules.d/` holds no `*.conf` file, the
+role writes a policy generated from the devices connected at that moment, allowing them. Devices
+plugged in later are handled by `usbguard_inserteddevicepolicy` and the generated rules. A change
+to the policy or to `usbguard-daemon.conf` restarts the service.
+
 ## Requirements
 
 - Ansible-core >= 2.18
@@ -45,28 +50,32 @@ Defined in `roles/usbguard/defaults/main.yml`.
 2. Install and configure USBGuard
 3. Debian family USBGuard installation
 4. RedHat family USBGuard package installation
-5. Configure RuleFile
-6. Configure ImplicitPolicyTarget
-7. Configure PresentDevicePolicy
-8. Configure PresentControllerPolicy
-9. Configure InsertedDevicePolicy
-10. Configure AuthorizedDefault
-11. Configure RestoreControllerDeviceState
-12. Configure DeviceManagerBackend
-13. Configure IPCAllowedUsers
-14. Configure IPCAllowedGroups
-15. Configure IPCAccessControlFiles
-16. Configure DeviceRulesWithPort
-17. Configure AuditBackend
-18. Configure AuditFilePath
-19. Configure HidePII
-20. Manage USBGuard service
-21. Start and enable USBGuard
-22. List all USBGuard rules
-23. Generate USBGuard policy
-24. Write policy and restart USBGuard
-25. Write policy
-26. Restart USBGuard
+5. Create the initial USBGuard policy
+6. Stat USBGuard rule file
+7. Find USBGuard rule fragments
+8. Generate and write the USBGuard policy
+9. Generate USBGuard policy
+10. Write policy
+11. Configure RuleFile
+12. Configure ImplicitPolicyTarget
+13. Configure PresentDevicePolicy
+14. Configure PresentControllerPolicy
+15. Configure InsertedDevicePolicy
+16. Configure AuthorizedDefault
+17. Configure RestoreControllerDeviceState
+18. Configure DeviceManagerBackend
+19. Configure IPCAllowedUsers
+20. Configure IPCAllowedGroups
+21. Configure IPCAccessControlFiles
+22. Configure DeviceRulesWithPort
+23. Configure AuditBackend
+24. Configure AuditFilePath
+25. Configure HidePII
+26. Start and enable USBGuard
+
+## Handlers
+
+- Restart USBGuard
 
 ## Example playbook
 
