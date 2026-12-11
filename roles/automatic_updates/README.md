@@ -32,8 +32,20 @@ only_security: true
 reboot: false
 reboot_from_time: '2:00'
 reboot_time_margin_mins: 20
+upgrade_time: ''
 custom_origins: []
 ```
+
+## Notes
+
+On Debian and Ubuntu the reboot waits for the next `reboot_from_time` after the upgrade, so set
+`upgrade_time` at least an hour earlier: the timer adds up to an hour of random delay.
+
+On EL, dnf-automatic ignores `reboot_from_time` and reboots straight after the upgrade.
+
+Changing or removing `upgrade_time` can start an upgrade run within an hour, if the new time has
+already passed since the timer last ran. On EL with `reboot: true` this can reboot the host, so
+apply the change in a maintenance window.
 
 ## Tasks
 
@@ -58,6 +70,11 @@ custom_origins: []
 17. Remove unattended-upgrades custom origins config when not in use
 18. Check if unattended-upgrades service exists
 19. Enable and start unattended-upgrades service
+20. Configure the automatic upgrade timer
+21. Assert that the upgrade time is a time of day
+22. Create the upgrade timer drop-in directory
+23. Configure the upgrade timer time
+24. Remove the upgrade timer time when not in use
 
 ## Handlers
 
@@ -65,6 +82,7 @@ custom_origins: []
 - Run apt-get clean
 - Run apt-get autoremove
 - Run dnf autoremove
+- Reload systemd for the upgrade timer
 
 ## Example playbook
 

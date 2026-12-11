@@ -2,18 +2,13 @@
 
 ## Unreleased
 
-- Security: the `auditd` role comments out rules that point into a directory missing on the host.
-  The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
-  after a reboot, seen on Debian 13. To enable them, run the role again after the directory appears
-  and reboot, since the rules are immutable by default. Containers are skipped, they do not load
-  audit rules.
-
-- Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
-  directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
-  `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
-  events.
-- The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
-  the reboot time stays the same between runs.
+- The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
+  `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
+  (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
+  updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
+  the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
+  the distribution schedule. Changing or removing it can start an upgrade run within an hour,
+  and on EL with `reboot` true a reboot, so apply the change in a maintenance window.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
