@@ -33,7 +33,9 @@ argument_specs:
         type: "str"
         default: "2750"
       journald_file_mode:
-        description: "The mode of the journal files."
+        description: >-
+          The mode of the existing system journal file C(/var/log/journal/%m/system.journal).
+          Archived and user journals are not changed, and the journal directories use C(journald_dir_mode).
         type: "str"
         default: "0640"
       journald_group:
