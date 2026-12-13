@@ -14,6 +14,11 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
+  the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
+  `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
+  blocked SSH from every other network and allowed it from any host on those common LAN ranges.
+  Set the variable to the networks that administer the host.
 - Security, breaking: removing a network from `ufw_admin_net` or `firewalld_admin_net` now revokes its
   access. `ufw` deletes its managed incoming rules that no longer match the configuration. `firewalld`
   removes rich rules in `firewalld_zone` that accept a TCP source on a port in `firewalld_ports` but
