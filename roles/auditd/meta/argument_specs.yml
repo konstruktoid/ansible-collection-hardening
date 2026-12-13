@@ -29,7 +29,9 @@ argument_specs:
           - "suspend"
           - "syslog"
       auditd_disk_error_action:
-        description: "This parameter tells the system what action to take whenever there is an error detected."
+        description: >-
+          This parameter tells the system what action to take whenever there is an error detected when
+          writing audit events to disk or rotating logs.
         type: "str"
         default: "suspend"
         choices:
@@ -42,7 +44,9 @@ argument_specs:
           - "suspend"
           - "syslog"
       auditd_disk_full_action:
-        description: "This parameter tells the system what action to take when the system has detected that the partition to which log files are is full."
+        description: >-
+          This parameter tells the system what action to take when the system has detected that the
+          partition to which log files are written has become full.
         type: "str"
         default: "suspend"
         choices:
