@@ -21,9 +21,9 @@
   Set the variable to the networks that administer the host.
 - Security, breaking: removing a network from `ufw_admin_net` or `firewalld_admin_net` now revokes its
   access. `ufw` deletes its managed incoming rules that no longer match the configuration. `firewalld`
-  removes rich rules in `firewalld_zone` that accept a TCP source on a port in `firewalld_ports` but
-  are not configured, including hand written ones of that form. `firewalld` does not remove rules for
-  a port that is no longer listed in `firewalld_ports`.
+  removes permanent and runtime rich rules in `firewalld_zone` that accept a TCP source on a port in
+  `firewalld_ports` but are not configured, including hand written ones of that form. `firewalld` does
+  not remove rules for a port that is no longer listed in `firewalld_ports`.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with

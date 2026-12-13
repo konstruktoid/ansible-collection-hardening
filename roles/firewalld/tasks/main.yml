@@ -115,6 +115,15 @@
       when:
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
+    # A run interrupted between the permanent and the runtime update can leave a stale rule only in the runtime.
+    - name: Get runtime rich rules
+      ansible.builtin.command:
+        cmd: firewall-cmd --zone={{ firewalld_zone }} --list-rich-rules
+      changed_when: false
+      register: firewalld_runtime_rich_rules
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
     # Removal runs before the rules are added, so a rule wrongly seen as stale is restored by the next task.
     - name: Remove admin rich rules for networks no longer in firewalld_admin_net
       ansible.posix.firewalld:
@@ -125,7 +134,8 @@
         offline: true
         state: disabled
       loop: >-
-        {{ firewalld_permanent_rich_rules.stdout_lines | default([]) | select('match', firewalld_admin_rule_regex) | list }}
+        {{ ((firewalld_permanent_rich_rules.stdout_lines | default([])) + (firewalld_runtime_rich_rules.stdout_lines | default([])))
+           | unique | select('match', firewalld_admin_rule_regex) | list }}
       when:
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
         - (item | regex_replace(firewalld_admin_rule_regex, '\\2')) in (firewalld_ports | map('string') | list)
@@ -133,9 +143,11 @@
       vars:
         firewalld_admin_rule_regex: >-
           ^rule family="ipv[46]" source address="([^"]+)" port port="([^"]+)" protocol="tcp"(?: accept)?(?: limit value="([^"]+)")?(?: accept)?$
+        # A native list, since a rendered string would make the membership test a substring match.
         firewalld_current_rules: >-
-          [{% for pair in firewalld_admin_net | product(firewalld_ports) %}"{{ pair.0 }}|{{ pair.1 }}|{{
-          firewalld_rate_limit_value if firewalld_rate_limit else '' }}",{% endfor %}]
+          {{ firewalld_admin_net
+             | product(firewalld_ports | map('string'), [firewalld_rate_limit_value if firewalld_rate_limit else ''])
+             | map('join', '|') | list }}
 
     - name: Allow incoming from administrator networks
       ansible.posix.firewalld:

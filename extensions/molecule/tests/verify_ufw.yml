@@ -125,11 +125,14 @@
     - name: Add rules left behind by an earlier configuration
       become: true
       ansible.builtin.command:
-        cmd: "ufw allow from {{ item.net }} to any port 22 proto tcp comment '{{ item.comment }}'"
+        cmd: "ufw {{ item.rule }} to any port 22 proto tcp comment '{{ item.comment }}'"
       changed_when: true
       loop:
-        - { net: "192.0.2.0/24", comment: "ansible managed" }
-        - { net: "198.51.100.0/24", comment: "ansible managed admin 198.51.100.0/24 22" }
+        - { rule: "allow from 192.0.2.0/24", comment: "ansible managed" }
+        - { rule: "allow from 198.51.100.0/24", comment: "ansible managed admin 198.51.100.0/24 22" }
+        # Interface rules are outside the stale-rule form, so a comment prefix alone must not exempt them.
+        - { rule: "allow in on lo from 203.0.113.0/24", comment: "ansible managed custom" }
+        - { rule: "allow in on lo from 198.18.0.0/15", comment: "ansible managed admin 198.18.0.0/15 22" }
 
     - name: Apply the ufw role again
       ansible.builtin.include_role:
@@ -147,6 +150,8 @@
         that:
           - "'192.0.2.0/24' not in ufw_after_revoke.stdout"
           - "'198.51.100.0/24' not in ufw_after_revoke.stdout"
+          - "'203.0.113.0/24' not in ufw_after_revoke.stdout"
+          - "'198.18.0.0/15' not in ufw_after_revoke.stdout"
           - "'ansible managed admin 0.0.0.0/0 22' in ufw_after_revoke.stdout"
           - "'allow in on lo' in ufw_after_revoke.stdout"
         fail_msg: "Unexpected UFW rules: {{ ufw_after_revoke.stdout_lines }}"

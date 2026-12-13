@@ -80,10 +80,11 @@ zone model differs from ufw's in a way that changes what can be mirrored:
 14. Get current log-denied setting
 15. Set log-denied packets
 16. Get permanent rich rules
-17. Remove admin rich rules for networks no longer in firewalld_admin_net
-18. Allow incoming from administrator networks
-19. Set default zone target to DROP
-20. Configure conntrack sysctl
+17. Get runtime rich rules
+18. Remove admin rich rules for networks no longer in firewalld_admin_net
+19. Allow incoming from administrator networks
+20. Set default zone target to DROP
+21. Configure conntrack sysctl
 
 ## Handlers
 

@@ -103,18 +103,26 @@
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
   block:
-    - name: Add a rich rule left behind by an earlier configuration
+    - name: Add rich rules left behind by an earlier configuration
       become: true
       ansible.posix.firewalld:
         zone: "{{ firewalld_zone }}"
-        rich_rule: 'rule family="ipv4" source address="192.0.2.0/24" port port="22" protocol="tcp" accept'
-        permanent: true
+        rich_rule: 'rule family="ipv4" source address="{{ item.net }}" port port="22" protocol="tcp" accept'
+        permanent: "{{ item.permanent }}"
         immediate: true
         state: enabled
+      loop:
+        - { net: "192.0.2.0/24", permanent: true }
+        # Only in the runtime, as left by a run interrupted between the permanent and the runtime update.
+        - { net: "198.51.100.0/24", permanent: false }
+        # A substring of the 12.0.0.0/8 rule configured below, which an inexact membership test would keep.
+        - { net: "2.0.0.0/8", permanent: true }
 
-    - name: Apply the firewalld role again
+    - name: Apply the firewalld role again with an additional administrator network
       ansible.builtin.include_role:
         name: konstruktoid.hardening.firewalld
+      vars:
+        firewalld_admin_net: ["0.0.0.0/0", "12.0.0.0/8"]
 
     - name: Get rich rules after the second application
       become: true
@@ -124,11 +132,37 @@
       loop: ["--permanent", ""]
       register: firewalld_after_revoke
 
-    - name: Assert the revoked network is gone and the current one remains
+    - name: Assert the revoked networks are gone and the current ones remain
       ansible.builtin.assert:
         that:
-          - "'192.0.2.0/24' not in firewalld_after_revoke.results[0].stdout"
-          - "'192.0.2.0/24' not in firewalld_after_revoke.results[1].stdout"
-          - "'source address=\"0.0.0.0/0\"' in firewalld_after_revoke.results[0].stdout"
-          - "'source address=\"0.0.0.0/0\"' in firewalld_after_revoke.results[1].stdout"
-        fail_msg: "Unexpected rich rules: {{ firewalld_after_revoke.results | map(attribute='stdout') | list }}"
+          - "'address=\"192.0.2.0/24\"' not in item.stdout"
+          - "'address=\"198.51.100.0/24\"' not in item.stdout"
+          - "'address=\"2.0.0.0/8\"' not in item.stdout"
+          - "'address=\"12.0.0.0/8\"' in item.stdout"
+          - "'address=\"0.0.0.0/0\"' in item.stdout"
+        fail_msg: "Unexpected rich rules: {{ item.stdout_lines }}"
+      loop: "{{ firewalld_after_revoke.results }}"
+      loop_control:
+        label: "{{ item.item | default('runtime', true) }}"
+
+    - name: Apply the firewalld role again with the converge configuration
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.firewalld
+
+    - name: Get rich rules after the third application
+      become: true
+      ansible.builtin.command:
+        cmd: "firewall-cmd {{ item }} --zone={{ firewalld_zone }} --list-rich-rules"
+      changed_when: false
+      loop: ["--permanent", ""]
+      register: firewalld_after_restore
+
+    - name: Assert the additional administrator network is gone
+      ansible.builtin.assert:
+        that:
+          - "'address=\"12.0.0.0/8\"' not in item.stdout"
+          - "'address=\"0.0.0.0/0\"' in item.stdout"
+        fail_msg: "Unexpected rich rules: {{ item.stdout_lines }}"
+      loop: "{{ firewalld_after_restore.results }}"
+      loop_control:
+        label: "{{ item.item | default('runtime', true) }}"

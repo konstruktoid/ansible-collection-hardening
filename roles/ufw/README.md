@@ -59,6 +59,37 @@ net.netfilter.nf_conntrack_tcp_loose: 0
 
 1. Assert that an administrator network is set
 2. Stat IPv6 status
+3. Set IPv6 fact
+4. Install epel-release on RedHat family
+5. Set sysctl configuration directory as fact
+6. Stat /usr/lib/sysctl.d/ exists
+7. Set sysctl fact
+8. Determine sysctl configuration directory
+9. Install additional kernel modules
+10. Add the nf_conntrack module
+11. Stat nf_conntrack_tcp_be_liberal
+12. Enable nf_conntrack_tcp_be_liberal to keep connections alive
+13. Debian family UFW installation
+14. RedHat family UFW installation
+15. Get available physical interfaces
+16. Set UFW IPT_SYSCTL
+17. Get UFW status
+18. Enable UFW and set default deny
+19. Allow incoming from administrator networks
+20. Set default deny
+21. Enable and start the UFW service
+22. Stat UFW rules
+23. Create UFW rules
+24. Remove interface-wide limit rule from physical interfaces
+25. Allow outgoing specified ports
+26. Deny IPv4 loopback network traffic
+27. Deny IPv6 loopback network traffic
+28. Allow loopback traffic in
+29. Allow loopback traffic out
+30. Delete unmanaged UFW rules
+31. Configure conntrack sysctl
+32. Get UFW rules after applying the configuration
+33. Delete admin rules no longer in ufw_admin_net or ufw_ports
 
 ## Handlers
 
