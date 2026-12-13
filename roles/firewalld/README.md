@@ -21,7 +21,7 @@ Defined in `roles/firewalld/defaults/main.yml`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `firewalld_zone` | `public` | The firewalld zone to set as default-deny and apply `firewalld_admin_net`/`firewalld_ports` to. |
-| `firewalld_admin_net` | `[]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. Must be set when `firewalld_ports` is not empty, the role fails otherwise. |
+| `firewalld_admin_net` | `[]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. Must be set when `firewalld_ports` is not empty, the role fails otherwise. Rich rules in `firewalld_zone` that accept another source on a port in `firewalld_ports` are removed. |
 | `firewalld_ports` | `[22]` | Specifies the port number(s) that firewalld should accept incoming connections on. This is typically used for SSH (port 22) or other services you want to allow access to. |
 | `firewalld_log_denied` | `unicast` | `firewall-cmd --set-log-denied` value. One of `all`, `unicast`, `broadcast`, `multicast` or `off`. |
 | `firewalld_rate_limit` | `false` | If True, rate limiting is enabled for incoming administrator connections. |
@@ -79,9 +79,12 @@ zone model differs from ufw's in a way that changes what can be mirrored:
 13. Remove default zone services so only explicit rules control access
 14. Get current log-denied setting
 15. Set log-denied packets
-16. Allow incoming from administrator networks
-17. Set default zone target to DROP
-18. Configure conntrack sysctl
+16. Get permanent rich rules
+17. Get runtime rich rules
+18. Remove admin rich rules for networks no longer in firewalld_admin_net
+19. Allow incoming from administrator networks
+20. Set default zone target to DROP
+21. Configure conntrack sysctl
 
 ## Handlers
 

@@ -24,7 +24,7 @@ Defined in `roles/ufw/defaults/main.yml`.
 | --- | --- | --- |
 | `conntrack_sysctl_settings` | mapping, see below | Netfilter connection tracking sysctl settings. |
 | `disable_ipv6` | `false` | If True, IPv6 support is disabled. |
-| `ufw_admin_net` | `[]` | Only the network(s) defined in `ufw_admin_net` are allowed to connect to `ufw_ports`. Must be set when `ufw_ports` is not empty, the role fails otherwise. |
+| `ufw_admin_net` | `[]` | Only the network(s) defined in `ufw_admin_net` are allowed to connect to `ufw_ports`. Must be set when `ufw_ports` is not empty, the role fails otherwise. Managed rules for removed networks or ports are deleted. |
 | `ufw_ports` | `[22]` | The ports that hosts in `ufw_admin_net` may connect to, typically SSH. |
 | `ufw_outgoing_traffic` | complex, see below | Allowed outgoing ports and protocols. |
 | `ufw_rate_limit` | `false` | If True, connections from `ufw_admin_net` to `ufw_ports` are rate limited instead of allowed. No other incoming traffic is accepted. |
@@ -88,6 +88,8 @@ net.netfilter.nf_conntrack_tcp_loose: 0
 29. Allow loopback traffic out
 30. Delete unmanaged UFW rules
 31. Configure conntrack sysctl
+32. Get UFW rules after applying the configuration
+33. Delete admin rules no longer in ufw_admin_net or ufw_ports
 
 ## Handlers
 
