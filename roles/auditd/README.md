@@ -84,6 +84,8 @@ Defined in `roles/auditd/defaults/main.yml`.
 
 - Generate auditd rules
 - Enable auditd
+- Gather service facts for auditd reload
+- Signal auditd to reload its configuration
 - Update GRUB
 
 ## Example playbook
