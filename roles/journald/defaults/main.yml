@@ -11,10 +11,11 @@ journald_forwardtosyslog: false
 # The group that has access to the journal files.
 journald_group: "systemd-journal"
 
-# Default permissions journald directory permissions.
+# The mode of the journal directories.
 journald_dir_mode: "2750"
 
-# Set the file creation mode for journal files.
+# The mode of the existing system journal file C(/var/log/journal/%m/system.journal).
+# Archived and user journals are not changed, and the journal directories use C(journald_dir_mode).
 journald_file_mode: "0640"
 
 # Controls where to store journal data.
