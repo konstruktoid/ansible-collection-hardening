@@ -1,4 +1,14 @@
 ---
+# Without an administrator network the default-deny policy would block every connection to firewalld_ports, SSH included.
+- name: Assert that an administrator network is set
+  ansible.builtin.assert:
+    that:
+      - firewalld_admin_net | length > 0 or firewalld_ports | length == 0
+    fail_msg: >-
+      firewalld_admin_net is empty, so no host could connect to firewalld_ports ({{ firewalld_ports | join(', ') }}).
+      Set firewalld_admin_net to the networks that administer this host.
+    quiet: true
+
 - name: Set sysctl configuration directory as fact
   block:
     - name: Stat /usr/lib/sysctl.d/ exists

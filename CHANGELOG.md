@@ -14,6 +14,11 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
+  the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
+  `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
+  blocked SSH from every other network and allowed it from any host on those common LAN ranges.
+  Set the variable to the networks that administer the host.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
