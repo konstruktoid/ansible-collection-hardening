@@ -29,19 +29,19 @@ Defined in `roles/selinux/defaults/main.yml`.
 `selinux_packages` default value:
 
 ```yaml
-libselinux-utils
-policycoreutils
-policycoreutils-python-utils
-python3-libselinux
-selinux-policy-targeted
+- libselinux-utils
+- policycoreutils
+- policycoreutils-python-utils
+- python3-libselinux
+- selinux-policy-targeted
 ```
 
 `selinux_packages_blocklist` default value:
 
 ```yaml
-mcstrans
-setroubleshoot
-setroubleshoot-server
+- mcstrans
+- setroubleshoot
+- setroubleshoot-server
 ```
 
 ## Tasks
