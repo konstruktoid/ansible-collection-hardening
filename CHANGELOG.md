@@ -14,6 +14,10 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
+- `crypto_policy: FIPS` no longer calls `fips-mode-setup` on EL 10, which does not ship it. When
+  the kernel already runs in FIPS mode the role sets the FIPS crypto policy, otherwise it fails with
+  a message that FIPS mode has to be enabled when the system is installed. The kernel check only
+  runs when the configured crypto policy is not already set.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
