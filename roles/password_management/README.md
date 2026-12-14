@@ -4,7 +4,9 @@ Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, 
 
 With `crypto_policy` set to `FIPS`, the role uses `fips-mode-setup` where it exists. EL 10 does not
 ship it, FIPS mode can only be enabled when the system is installed, so there the role sets the
-FIPS crypto policy when the kernel already runs in FIPS mode and fails otherwise.
+FIPS crypto policy when the kernel already runs in FIPS mode and fails otherwise. These steps, and
+the kernel check, only run when `/etc/crypto-policies/config` does not already hold the configured
+policy, so a host whose policy is already `FIPS` is not checked again.
 
 ## Requirements
 
