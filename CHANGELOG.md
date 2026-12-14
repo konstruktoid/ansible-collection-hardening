@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Security: the `auditd` role comments out rules that point into a directory missing on the host.
+  The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
+  after a reboot, seen on Debian 13. To enable them, run the role again after the directory appears
+  and reboot, since the rules are immutable by default. Containers are skipped, they do not load
+  audit rules.
+
+- Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
+  directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
+  `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
+  events.
+- The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
+  the reboot time stays the same between runs.
+- `crypto_policy: FIPS` no longer calls `fips-mode-setup` on EL 10, which does not ship it. When
+  the kernel already runs in FIPS mode the role sets the FIPS crypto policy, otherwise it fails with
+  a message that FIPS mode has to be enabled when the system is installed. The kernel check only
+  runs when the configured crypto policy is not already set.
+- Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
+  the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
+  `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
+  blocked SSH from every other network and allowed it from any host on those common LAN ranges.
+  Set the variable to the networks that administer the host.
+- Security, breaking: removing a network from `ufw_admin_net` or `firewalld_admin_net` now revokes its
+  access. `ufw` deletes its managed incoming rules that no longer match the configuration. `firewalld`
+  removes permanent and runtime rich rules in `firewalld_zone` that accept a TCP source on a port in
+  `firewalld_ports` but are not configured, including hand written ones of that form. `firewalld` does
+  not remove rules for a port that is no longer listed in `firewalld_ports`.
 - The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
   `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
   (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the

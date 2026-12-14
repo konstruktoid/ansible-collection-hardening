@@ -21,8 +21,8 @@ Defined in `roles/mount/defaults/main.yml`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `hide_pid` | `2` | This option controls who can access the information in `/proc/pid` directories |
-| `process_group` | `0` | Specifies the GID of the group that can access (/proc/pid) directories when `hide_pid` is set to 2. |
+| `hide_pid` | `2` | This option controls who can access the information in `/proc/pid` directories. With `1` the directories stay visible but their contents are restricted, with `2` they are hidden. Members of `process_group` are exempt in both cases. |
+| `process_group` | `0` | Specifies the GID of the group whose members can still access the `/proc/pid` directories hidden by `hide_pid`. |
 | `tmp_mount_template` | `"etc/systemd/system/tmp.mount.j2"` | tmp.mount template location. |
 
 ## Tasks

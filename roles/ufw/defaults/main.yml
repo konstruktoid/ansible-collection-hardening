@@ -7,10 +7,10 @@ conntrack_sysctl_settings:
 disable_ipv6: false
 
 # Only the network(s) defined in C(ufw_admin_net) are allowed to connect to C(ufw_ports).
-ufw_admin_net: ["192.168.0.0/24", "192.168.1.0/24"]
+# Must be set when C(ufw_ports) is not empty, the role fails otherwise.
+ufw_admin_net: []
 
-# Specifies the port number that ufw should listen on for incoming connections.
-# This is typically used for SSH (port 22) or other services you want to allow access to.
+# The ports that hosts in C(ufw_admin_net) may connect to, typically SSH.
 ufw_ports: [22]
 
 # Allowed outgoing ports and protocols.
