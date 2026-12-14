@@ -17,6 +17,16 @@
 - The `password_management` role now keeps a backup of `/etc/pam.d/common-account`, `common-auth`,
   `common-password` and `login` before replacing them. The files are still replaced as a whole, so
   entries added by other tools such as SSSD or a second factor have to be restored from the backup.
+- Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
+  the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
+  `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
+  blocked SSH from every other network and allowed it from any host on those common LAN ranges.
+  Set the variable to the networks that administer the host.
+- Security, breaking: removing a network from `ufw_admin_net` or `firewalld_admin_net` now revokes its
+  access. `ufw` deletes its managed incoming rules that no longer match the configuration. `firewalld`
+  removes permanent and runtime rich rules in `firewalld_zone` that accept a TCP source on a port in
+  `firewalld_ports` but are not configured, including hand written ones of that form. `firewalld` does
+  not remove rules for a port that is no longer listed in `firewalld_ports`.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
