@@ -1,4 +1,14 @@
 ---
+# Without an administrator network the default-deny policy would block every connection to firewalld_ports, SSH included.
+- name: Assert that an administrator network is set
+  ansible.builtin.assert:
+    that:
+      - firewalld_admin_net | length > 0 or firewalld_ports | length == 0
+    fail_msg: >-
+      firewalld_admin_net is empty, so no host could connect to firewalld_ports ({{ firewalld_ports | join(', ') }}).
+      Set firewalld_admin_net to the networks that administer this host.
+    quiet: true
+
 - name: Set sysctl configuration directory as fact
   block:
     - name: Stat /usr/lib/sysctl.d/ exists
@@ -96,6 +106,48 @@
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
         - firewalld_get_log_denied.stdout != firewalld_log_denied
       changed_when: true
+
+    - name: Get permanent rich rules
+      ansible.builtin.command:
+        cmd: firewall-cmd --permanent --zone={{ firewalld_zone }} --list-rich-rules
+      changed_when: false
+      register: firewalld_permanent_rich_rules
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+    # A run interrupted between the permanent and the runtime update can leave a stale rule only in the runtime.
+    - name: Get runtime rich rules
+      ansible.builtin.command:
+        cmd: firewall-cmd --zone={{ firewalld_zone }} --list-rich-rules
+      changed_when: false
+      register: firewalld_runtime_rich_rules
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+    # Removal runs before the rules are added, so a rule wrongly seen as stale is restored by the next task.
+    - name: Remove admin rich rules for networks no longer in firewalld_admin_net
+      ansible.posix.firewalld:
+        zone: "{{ firewalld_zone }}"
+        rich_rule: "{{ item }}"
+        permanent: true
+        immediate: true
+        offline: true
+        state: disabled
+      loop: >-
+        {{ ((firewalld_permanent_rich_rules.stdout_lines | default([])) + (firewalld_runtime_rich_rules.stdout_lines | default([])))
+           | unique | select('match', firewalld_admin_rule_regex) | list }}
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+        - (item | regex_replace(firewalld_admin_rule_regex, '\\2')) in (firewalld_ports | map('string') | list)
+        - (item | regex_replace(firewalld_admin_rule_regex, '\\1|\\2|\\3')) not in firewalld_current_rules
+      vars:
+        firewalld_admin_rule_regex: >-
+          ^rule family="ipv[46]" source address="([^"]+)" port port="([^"]+)" protocol="tcp"(?: accept)?(?: limit value="([^"]+)")?(?: accept)?$
+        # A native list, since a rendered string would make the membership test a substring match.
+        firewalld_current_rules: >-
+          {{ firewalld_admin_net
+             | product(firewalld_ports | map('string'), [firewalld_rate_limit_value if firewalld_rate_limit else ''])
+             | map('join', '|') | list }}
 
     - name: Allow incoming from administrator networks
       ansible.posix.firewalld:
