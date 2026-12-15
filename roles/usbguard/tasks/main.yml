@@ -38,16 +38,29 @@
             path: "{{ usbguard_rulefile }}"
           register: usbguard_rulefile_stat
 
+        - name: Read the USBGuard daemon configuration
+          ansible.builtin.slurp:
+            src: "{{ usbguard_configuration_file }}"
+          register: usbguard_daemon_configuration
+
+        # USBGuard loads every file in RuleFolder, whatever its name, and no folder when the setting is missing.
         - name: Find USBGuard rule fragments
           ansible.builtin.find:
-            paths: /etc/usbguard/rules.d
-            patterns: "*.conf"
+            paths: "{{ usbguard_rule_folder }}"
+            file_type: any
+            hidden: true
           register: usbguard_rule_fragments
+          vars:
+            usbguard_rule_folder: >-
+              {{ usbguard_daemon_configuration.content | b64decode
+                 | regex_findall('(?m)^[ \t]*RuleFolder[ \t]*=[ \t]*(.*?)[ \t]*$') | last | default('') }}
+          when:
+            - usbguard_rule_folder | length > 0
 
         - name: Generate and write the USBGuard policy
           when:
             - not usbguard_rulefile_stat.stat.exists or usbguard_rulefile_stat.stat.size == 0
-            - usbguard_rule_fragments.matched | default(0) == 0
+            - usbguard_rule_fragments.files | default([]) | rejectattr('isdir') | list | length == 0
           block:
             - name: Generate USBGuard policy
               ansible.builtin.command:
@@ -256,6 +269,6 @@
       when:
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
-# A failure later in the play would skip the restart, leaving devices blocked by the daemon the package started.
+# A failure later in the play would skip the restart, and the next run would not notify it again.
 - name: Restart USBGuard before the role ends
   ansible.builtin.meta: flush_handlers

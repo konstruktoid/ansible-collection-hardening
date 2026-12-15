@@ -2,8 +2,8 @@
 
 Ansible role to manage USBGuard, a software for implementing USB device authorization policies.
 
-When the rule file is missing or empty and `/etc/usbguard/rules.d/` holds no `*.conf` file, the
-role writes a policy generated from the devices connected at that moment, allowing them. Devices
+When the rule file is missing or empty and the `RuleFolder` set in `usbguard-daemon.conf` holds no
+files, the role writes a policy generated from the devices connected at that moment, allowing them. Devices
 plugged in later are handled by `usbguard_inserteddevicepolicy` and the generated rules. A change
 to the policy or to `usbguard-daemon.conf` restarts the service before the role ends, which also runs
 any handlers already notified by earlier roles.
@@ -53,27 +53,28 @@ Defined in `roles/usbguard/defaults/main.yml`.
 4. RedHat family USBGuard package installation
 5. Create the initial USBGuard policy
 6. Stat USBGuard rule file
-7. Find USBGuard rule fragments
-8. Generate and write the USBGuard policy
-9. Generate USBGuard policy
-10. Write policy
-11. Configure RuleFile
-12. Configure ImplicitPolicyTarget
-13. Configure PresentDevicePolicy
-14. Configure PresentControllerPolicy
-15. Configure InsertedDevicePolicy
-16. Configure AuthorizedDefault
-17. Configure RestoreControllerDeviceState
-18. Configure DeviceManagerBackend
-19. Configure IPCAllowedUsers
-20. Configure IPCAllowedGroups
-21. Configure IPCAccessControlFiles
-22. Configure DeviceRulesWithPort
-23. Configure AuditBackend
-24. Configure AuditFilePath
-25. Configure HidePII
-26. Start and enable USBGuard
-27. Restart USBGuard before the role ends
+7. Read the USBGuard daemon configuration
+8. Find USBGuard rule fragments
+9. Generate and write the USBGuard policy
+10. Generate USBGuard policy
+11. Write policy
+12. Configure RuleFile
+13. Configure ImplicitPolicyTarget
+14. Configure PresentDevicePolicy
+15. Configure PresentControllerPolicy
+16. Configure InsertedDevicePolicy
+17. Configure AuthorizedDefault
+18. Configure RestoreControllerDeviceState
+19. Configure DeviceManagerBackend
+20. Configure IPCAllowedUsers
+21. Configure IPCAllowedGroups
+22. Configure IPCAccessControlFiles
+23. Configure DeviceRulesWithPort
+24. Configure AuditBackend
+25. Configure AuditFilePath
+26. Configure HidePII
+27. Start and enable USBGuard
+28. Restart USBGuard before the role ends
 
 ## Handlers
 
