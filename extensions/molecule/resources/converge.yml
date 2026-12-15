@@ -36,7 +36,6 @@
     - role: konstruktoid.hardening.packages
     - role: konstruktoid.hardening.ssh
       vars:
-        sshd_allow_groups: ["sudo", "wheel"]
         sshd_per_source_penalty_exempt_list: ["192.0.2.0/24", "203.0.113.5"]
     - role: konstruktoid.hardening.apport
     - role: konstruktoid.hardening.postfix
@@ -54,7 +53,13 @@
           upgrade_time: "2:30"
     - role: konstruktoid.hardening.systemdconf
     - role: konstruktoid.hardening.journald
+    # chrony and timesyncd replace each other, so each platform gets one of them.
     - role: konstruktoid.hardening.chrony
+      when:
+        - ansible_facts.distribution != "Debian"
+    - role: konstruktoid.hardening.timesyncd
+      when:
+        - ansible_facts.distribution == "Debian"
     - role: konstruktoid.hardening.prelink
     - role: konstruktoid.hardening.logindconf
     - role: konstruktoid.hardening.netplan

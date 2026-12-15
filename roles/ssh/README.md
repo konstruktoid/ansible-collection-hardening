@@ -25,7 +25,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `ssh_config_template` | `"etc/ssh/ssh_config.j2"` | OpenSSH ssh_config template location. |
 | `sshd_accept_env` | `"LANG LC_*"` | Specifies what environment variables sent by the client will be copied into the session. |
 | `sshd_allow_agent_forwarding` | `false` | Specifies whether ssh-agent forwarding is permitted. |
-| `sshd_allow_groups` | `["sudo"]` | If specified, login is allowed only for users whose primary group or supplementary group list matches one of the patterns. |
+| `sshd_allow_groups` | `["wheel"]` on the RedHat OS family, `["sudo"]` elsewhere | If specified, login is allowed only for users whose primary group or supplementary group list matches one of the patterns. |
 | `sshd_allow_tcp_forwarding` | `false` | Specifies whether TCP forwarding is permitted: `yes` or `true`, `no` or `false`, `local`, `remote` or `all`. |
 | `sshd_allow_users` | `[]` | If specified, login is allowed only for users whose user name matches one of the patterns. |
 | `sshd_authentication_methods` | `"any"` | The authentication methods that must be successfully completed in order to grant access to a user. |
@@ -98,6 +98,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_trusted_user_ca_keys_file` | `"/etc/ssh/trusted-user-ca-keys.pem"` | Specifies a file containing public keys of certificate authorities that are trusted to sign user certificates for authentication. |
 | `sshd_update_moduli` | `false` | Specifies whether the moduli file should be updated. |
 | `sshd_update_moduli_url` | `"https://raw.githubusercontent.com/konstruktoid/ssh-moduli/main/moduli"` | Specifies the URL to download the moduli file from. |
+| `sshd_update_moduli_checksum` | `""` | Checksum of the moduli file, as "<algorithm>:<hash>". If set, a downloaded file that does not match is rejected. |
 | `sshd_use_dns` | `false` | Specifies whether sshd should look up the remote host name, and to check that the resolved host name for the remote IP address maps back to the very same IP address. |
 | `sshd_use_pam` | `true` | If true, this will enable PAM authentication. |
 | `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |

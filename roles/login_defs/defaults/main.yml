@@ -8,7 +8,7 @@ login_defs:
   pass_min_days: 1 # The minimum number of days allowed between password changes.
   pass_min_length: 15 # The minimum length of the new password.
   pass_warn_age: 7 # The number of days before password expiration that the user will be warned about the impending expiration.
-  umask_value: "0077" # Sets the default umask value.
+  umask_value: "{{ umask_value | default('0077') }}" # Sets the default umask value, the umask role's umask_value if set.
   usergroups_enabled: true # If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user.
 
 # /etc/login.defs template location.

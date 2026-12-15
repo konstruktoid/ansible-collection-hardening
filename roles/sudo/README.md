@@ -2,6 +2,9 @@
 
 SUDO configuration and hardening.
 
+`su` is restricted to members of `sudo_su_group` with `pam_wheel`. The `pam_wheel` line is placed
+after `pam_rootok` in `/etc/pam.d/su`, so root can still use `su` without being a member.
+
 ## Requirements
 
 - Ansible-core >= 2.18
@@ -45,7 +48,9 @@ Defined in `roles/sudo/defaults/main.yml`.
 14. Configure sudo to disable runaspw
 15. Configure sudo netplan command umask
 16. Create su group
-17. Configure su group
+17. Check whether su has a pam_rootok line
+18. Remove a pam_wheel line placed above pam_rootok
+19. Configure su group
 
 When `/usr/sbin/netplan` is installed, the role configures a `0027` umask
 only for that command. This preserves a restrictive global umask while
