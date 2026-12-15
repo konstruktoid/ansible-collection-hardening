@@ -36,6 +36,8 @@
 - The `sudo` role now places the `pam_wheel` line in `/etc/pam.d/su` after `pam_rootok`, and moves a
   line written by an earlier release. Root can use `su` without being a member of `sudo_su_group`.
   Other users still have to be members.
+- The molecule scenarios converge and verify the `timesyncd` role on Debian again, and `chrony` on
+  AlmaLinux and Ubuntu. `timesyncd` had not been tested since `chrony` replaced it in the converge.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
