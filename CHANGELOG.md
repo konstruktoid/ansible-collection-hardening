@@ -33,6 +33,9 @@
 - Security: the new `sshd_update_moduli_checksum` variable lets `sshd_update_moduli` reject a
   downloaded moduli file that does not match a pinned checksum. The default URL follows the `main`
   branch of a repository, so without a checksum the file can change between runs.
+- The `sudo` role now places the `pam_wheel` line in `/etc/pam.d/su` after `pam_rootok`, and moves a
+  line written by an earlier release. Root can use `su` without being a member of `sudo_su_group`.
+  Other users still have to be members.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
