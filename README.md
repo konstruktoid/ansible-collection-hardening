@@ -124,7 +124,7 @@ role. See each role's `README.md` for its variables and example usage.
 | [`netplan`](roles/netplan/README.md) | Ensure netplan configuration permissions. | Debian, AlmaLinux/EL, Ubuntu |
 | [`package_management`](roles/package_management/README.md) | Role to manage configuration of APT and DNF. | Debian, AlmaLinux/EL, Ubuntu |
 | [`packages`](roles/packages/README.md) | Ansible role to manage packages on Debian and RHEL based systems. | Debian, AlmaLinux/EL, Ubuntu |
-| [`password_management`](roles/password_management/README.md) | Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, `pwquality`) and system-wide crypto-policies to enforce password quality requirements, hashing algorithm, account lockout, and FIPS mode. | Debian, AlmaLinux/EL, Ubuntu |
+| [`password_management`](roles/password_management/README.md) | Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, `pwhistory`, `pwquality`, and the `authselect` features on EL) and system-wide crypto-policies to enforce password quality requirements, hashing algorithm, account lockout, and FIPS mode. | Debian, AlmaLinux/EL, Ubuntu |
 | [`paths`](roles/paths/README.md) | PATH and environment hardening for AlmaLinux, Debian, and Ubuntu systems. | Debian, AlmaLinux/EL, Ubuntu |
 | [`postfix`](roles/postfix/README.md) | Ansible role to harden Postfix MTA. | Debian, AlmaLinux/EL, Ubuntu |
 | [`prelink`](roles/prelink/README.md) | Disable prelink/prelinking on AlmaLinux, Debian, and Ubuntu systems. | Debian, AlmaLinux/EL, Ubuntu |

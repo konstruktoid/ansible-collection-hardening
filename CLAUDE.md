@@ -71,7 +71,7 @@ There is no per-role test setup: all roles are exercised together via
   - `docker/` — `molecule.yml` platform matrix of containers, plus its own `create.yml`/
     `destroy.yml` using `community.docker.docker_container`.
   - `resources/converge.yml` — applies every role to the test hosts in a fixed order, with
-    scenario-only variable overrides (e.g. `sshd_allow_groups`, `ufw_admin_net`).
+    scenario-only variable overrides (e.g. `sudo_su_group`, `ufw_admin_net`).
   - `resources/prepare.yml` / `resources/verify.yml` — pre-test setup and the entrypoint that
     includes per-role `tests/verify_<role>.yml` files.
   - `resources/create_qemu.yml` / `resources/destroy_qemu.yml` — shared QEMU provisioning logic

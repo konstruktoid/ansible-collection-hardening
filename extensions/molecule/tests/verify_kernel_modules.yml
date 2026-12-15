@@ -23,3 +23,20 @@
     net_modules_blocklist | default([]) +
     (misc_modules_usbguard | default([]) if usbguard_installed | default(false)
     else misc_modules_blocklist | default([]))) | sort | unique }}
+
+- name: Read the blocked kernel module configuration
+  become: true
+  ansible.builtin.slurp:
+    src: /etc/modprobe.d/blacklist-blocked.conf
+  register: kernel_modules_blocked
+
+- name: Assert only the configured kernel modules are blocked
+  ansible.builtin.assert:
+    that:
+      - (kernel_modules_blocked.content | b64decode).splitlines() == kernel_modules_expected
+  vars:
+    kernel_modules_expected: >-
+      {{ (fs_modules_blocklist + net_modules_blocklist
+          + (misc_modules_blocklist | reject('match', '^usb-') | list
+             if 'usbguard' in ansible_facts.packages else misc_modules_blocklist))
+         | sort | unique | map('regex_replace', '^(.*)$', 'install \1 /bin/true') | list }}
