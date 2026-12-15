@@ -21,6 +21,8 @@
 - The `aide` database tasks and the `auditd`, `disable_ipv6` and `selinux` GRUB tasks on the RedHat
   OS family now report `changed` when they change something. The GRUB tasks run only when a kernel
   entry needs the change.
+- The `kernel_modules` role now owns the whole of `/etc/modprobe.d/blacklist-blocked.conf`, so removing
+  a module from a blocklist also unblocks it. Lines added to that file by hand are removed.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
