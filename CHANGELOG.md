@@ -29,6 +29,7 @@
 - The `password_management` role now keeps a backup of `/etc/pam.d/common-account`, `common-auth`,
   `common-password` and `login` before replacing them. The files are still replaced as a whole, so
   entries added by other tools such as SSSD or a second factor have to be restored from the backup.
+- The `postfix` role no longer writes a literal backslash before `$myhostname` in `smtpd_banner`.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
