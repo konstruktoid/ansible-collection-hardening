@@ -15,7 +15,7 @@ sshd_accept_env: "LANG LC_*"
 sshd_allow_agent_forwarding: false
 
 # If specified, login is allowed only for users whose primary group or supplementary group list matches one of the patterns.
-sshd_allow_groups: ["sudo"]
+sshd_allow_groups: "{{ ['wheel'] if ansible_facts.os_family == 'RedHat' else ['sudo'] }}"
 
 # Specifies whether TCP forwarding is permitted: yes or true, no or false, local, remote or all.
 sshd_allow_tcp_forwarding: false

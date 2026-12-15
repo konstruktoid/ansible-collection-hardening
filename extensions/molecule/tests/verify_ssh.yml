@@ -418,6 +418,14 @@
         fail_msg: "{{ item }} was not found in the sshd -T output"
       loop: "{{ sshd_config_parameters_runtime }}"
 
+    - name: Verify sshd only allows the administrative group of the OS family
+      ansible.builtin.assert:
+        that:
+          - sshd_config_runtime | select('match', '^allowgroups ') | list == sshd_allow_groups_expected
+        quiet: true
+      vars:
+        sshd_allow_groups_expected: "{{ ['allowgroups wheel'] if ansible_facts.os_family == 'RedHat' else ['allowgroups sudo'] }}"
+
     - name: Verify sshd offers plain RSA host keys after Ed25519
       ansible.builtin.assert:
         that:

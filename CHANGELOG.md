@@ -86,6 +86,10 @@
   may now fail validation.
 - The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
   working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
+- Security, breaking: the `ssh` role's `sshd_allow_groups` now defaults to `wheel` on the RedHat OS family and
+  stays `sudo` elsewhere. The previous default locked `wheel` administrators out of AlmaLinux hosts.
+  With default variables, members of `wheel` can now log in over SSH there, and members of a locally
+  created `sudo` group no longer can.
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT
