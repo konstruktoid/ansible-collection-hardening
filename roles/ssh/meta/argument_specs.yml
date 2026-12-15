@@ -413,6 +413,12 @@ argument_specs:
         description: "Specifies the URL to download the moduli file from."
         type: "str"
         default: "https://raw.githubusercontent.com/konstruktoid/ssh-moduli/main/moduli"
+      sshd_update_moduli_checksum:
+        description: >-
+          Checksum of the moduli file, as "<algorithm>:<hash>".
+          If set, a downloaded file that does not match is rejected.
+        type: "str"
+        default: ""
       sshd_use_dns:
         description: "Specifies whether sshd should look up the remote host name, and to check that the resolved host name for the remote IP address maps back to
           the very same IP address."

@@ -57,28 +57,30 @@ Defined in `roles/auditd/defaults/main.yml`.
 5. Ensure /etc/audit/rules.d exists
 6. Configure Debian auditd GRUB cmdline
 7. Configure RedHat auditd GRUB cmdline
-8. Configure auditd action_mail_acct
-9. Configure auditd admin_space_left_action
-10. Configure auditd disk_error_action
-11. Configure auditd disk_full_action
-12. Configure auditd flush
-13. Configure auditd max_log_file
-14. Configure auditd max_log_file_action
-15. Configure auditd num_logs
-16. Configure auditd space_left
-17. Configure auditd space_left_action
-18. Configure auditd name_format
-19. Configure auditd syslog plugin
-20. Check which recent syscall names the audit userspace resolves
-21. Set facts for the resolvable syscall names
-22. Stat the directories watched by audit rules
-23. Stat the targets of symlinked watched directories
-24. Set the existing watched directories
-25. Clear the pattern from an earlier run of the role
-26. List the directories the audit rules depend on
-27. Stat the directories the audit rules depend on
-28. Set the pattern matching rules the kernel cannot load
-29. Add auditd rules
+8. Get kernel command lines
+9. Add auditd arguments to the kernel command lines
+10. Configure auditd action_mail_acct
+11. Configure auditd admin_space_left_action
+12. Configure auditd disk_error_action
+13. Configure auditd disk_full_action
+14. Configure auditd flush
+15. Configure auditd max_log_file
+16. Configure auditd max_log_file_action
+17. Configure auditd num_logs
+18. Configure auditd space_left
+19. Configure auditd space_left_action
+20. Configure auditd name_format
+21. Configure auditd syslog plugin
+22. Check which recent syscall names the audit userspace resolves
+23. Set facts for the resolvable syscall names
+24. Stat the directories watched by audit rules
+25. Stat the targets of symlinked watched directories
+26. Set the existing watched directories
+27. Clear the pattern from an earlier run of the role
+28. List the directories the audit rules depend on
+29. Stat the directories the audit rules depend on
+30. Set the pattern matching rules the kernel cannot load
+31. Add auditd rules
 
 ## Handlers
 
