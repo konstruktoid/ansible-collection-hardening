@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: sysctl
   author: konstruktoid
-  description: AlmaLinux, Debian and Ubuntu hardening. systemd edition.
+  description: "Kernel and network hardening through sysctl."
   license: apache
   min_ansible_version: "2.18"
   platforms:

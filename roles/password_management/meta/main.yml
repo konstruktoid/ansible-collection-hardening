@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: password_management
   author: konstruktoid
-  description: Configure PAM password quality, account lockout and crypto policies.
+  description: "Configure PAM password quality, account lockout and crypto policies."
   license: apache
   min_ansible_version: "2.18"
   platforms:
