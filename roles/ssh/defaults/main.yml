@@ -266,6 +266,9 @@ sshd_update_moduli: false
 # Specifies the URL to download the moduli file from.
 sshd_update_moduli_url: "https://raw.githubusercontent.com/konstruktoid/ssh-moduli/main/moduli"
 
+# Checksum of the moduli file, as "<algorithm>:<hash>". If set, a downloaded file that does not match is rejected.
+sshd_update_moduli_checksum: ""
+
 # Specifies whether sshd should look up the remote host name,
 # and to check that the resolved host name for the remote IP address maps back to the very same IP address.
 sshd_use_dns: false
