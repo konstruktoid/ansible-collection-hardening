@@ -46,14 +46,28 @@
         - Update GRUB
 
     - name: Configure RedHat auditd GRUB cmdline
-      ansible.builtin.command:
-        cmd: grubby --update-kernel=ALL --args="{{ grub_audit_cmdline }} {{ grub_audit_backlog_cmdline }}"
-      register: grubby_update_kernel
-      changed_when: grubby_update_kernel.rc != 0
-      failed_when: grubby_update_kernel.rc != 0
       when:
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+      block:
+        - name: Get kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --info=ALL
+          register: auditd_grubby_info
+          changed_when: false
+          check_mode: false
+
+        - name: Add auditd arguments to the kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --update-kernel=ALL --args="{{ grub_audit_cmdline }} {{ grub_audit_backlog_cmdline }}"
+          register: grubby_update_kernel
+          changed_when: grubby_update_kernel.rc == 0
+          when:
+            - >-
+              auditd_grubby_info.stdout_lines | select('match', '^args=')
+              | reject('search', '(?=.*[" ]' ~ (grub_audit_cmdline | regex_escape) ~ '[" ])(?=.*[" ]'
+              ~ (grub_audit_backlog_cmdline | regex_escape) ~ '[" ])')
+              | list | length > 0
 
     - name: Configure auditd action_mail_acct
       ansible.builtin.lineinfile:
