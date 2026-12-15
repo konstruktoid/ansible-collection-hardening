@@ -21,7 +21,7 @@ argument_specs:
           pass_min_days: 1
           pass_min_length: 15
           pass_warn_age: 7
-          umask_value: "0077"
+          umask_value: "{{ umask_value | default('0077') }}"
           usergroups_enabled: true
         description: "login.defs configuration options."
         options:
@@ -47,7 +47,9 @@ argument_specs:
             description: "The number of days before password expiration that the user will be warned about the impending expiration."
             type: "int"
           umask_value:
-            description: "The umask value for user home directories."
+            description: >-
+              The UMASK value in login.defs. Defaults to C(umask_value) of the umask role, which
+              writes the same line, so that the two roles do not overwrite each other.
             type: "str"
           usergroups_enabled:
             description: "If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user."

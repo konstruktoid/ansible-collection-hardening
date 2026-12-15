@@ -33,7 +33,7 @@ pass_max_days: 60
 pass_min_days: 1
 pass_min_length: 15
 pass_warn_age: 7
-umask_value: '0077'
+umask_value: "{{ umask_value | default('0077') }}"
 usergroups_enabled: true
 ```
 

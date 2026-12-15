@@ -23,6 +23,9 @@
   entry needs the change.
 - The `kernel_modules` role now owns the whole of `/etc/modprobe.d/blacklist-blocked.conf`, so removing
   a module from a blocklist also unblocks it. Lines added to that file by hand are removed.
+- `login_defs.umask_value` now defaults to `umask_value` of the `umask` role. Both roles write
+  `UMASK` in `/etc/login.defs`, so setting only `umask_value` made the two roles overwrite each
+  other on every run.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
