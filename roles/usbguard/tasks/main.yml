@@ -255,3 +255,7 @@
         state: started
       when:
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+# A failure later in the play would skip the restart, leaving devices blocked by the daemon the package started.
+- name: Restart USBGuard before the role ends
+  ansible.builtin.meta: flush_handlers

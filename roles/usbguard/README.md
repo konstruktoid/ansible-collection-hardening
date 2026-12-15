@@ -5,7 +5,8 @@ Ansible role to manage USBGuard, a software for implementing USB device authoriz
 When the rule file is missing or empty and `/etc/usbguard/rules.d/` holds no `*.conf` file, the
 role writes a policy generated from the devices connected at that moment, allowing them. Devices
 plugged in later are handled by `usbguard_inserteddevicepolicy` and the generated rules. A change
-to the policy or to `usbguard-daemon.conf` restarts the service.
+to the policy or to `usbguard-daemon.conf` restarts the service before the role ends, which also runs
+any handlers already notified by earlier roles.
 
 ## Requirements
 
@@ -72,6 +73,7 @@ Defined in `roles/usbguard/defaults/main.yml`.
 24. Configure AuditFilePath
 25. Configure HidePII
 26. Start and enable USBGuard
+27. Restart USBGuard before the role ends
 
 ## Handlers
 
