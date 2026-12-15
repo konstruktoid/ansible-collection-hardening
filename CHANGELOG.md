@@ -101,6 +101,11 @@
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT
   run instead of being retried. If you override `apt_options`, add the option to your list.
+- Security: the SLSA workflow now builds the collection archive and attests it next to the
+  `roles/` checksum list, and attaches the archive to the GitHub release. Before this change the
+  provenance covered only the checksum list, so the archive installed from Galaxy could not be
+  verified. Publish the archive attached to the release to Galaxy, a locally built archive does not
+  match the attested hash.
 - The `package_management` role now changes `deb.debian.org`, `security.debian.org`,
   `archive.ubuntu.com`, `security.ubuntu.com` and `ports.ubuntu.com` APT sources from HTTP to HTTPS
   and installs `ca-certificates`. Set `package_management_https_sources: false` if a caching proxy
