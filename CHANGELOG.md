@@ -109,6 +109,10 @@
   exists. It does not remove them from hosts converged by earlier releases. To do that, run
   `systemctl disable --now aidecheck.timer`, delete `/etc/systemd/system/aidecheck.service` and
   `/etc/systemd/system/aidecheck.timer`, and run `systemctl daemon-reload`.
+- The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
+  missing from the configuration file instead of skipping them, and writes the initial policy before
+  starting the daemon. A restart applies the existing policy to connected devices, so a device plugged
+  in after the policy was generated can be blocked.
 
 ## 0.6.1 (2026-11-22)
 
