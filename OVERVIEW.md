@@ -43,7 +43,8 @@ roles, one per hardening domain, such as `ssh`, `sudo`,
 `login_defs`, and `umask`, among others. Each role follows the standard
 Ansible role layout, uses role-prefixed variable names, and declares its own
 supported platforms independently. About half of the roles render
-configuration templates, the others edit system configuration files directly.
+configuration templates. Most of the others edit system configuration files or
+permissions directly, and a few manage other state, such as user accounts.
 
 The **test harness** is a shared framework used by every role rather than a
 per-role testing setup. It provides interchangeable provisioning scenarios,

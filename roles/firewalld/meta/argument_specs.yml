@@ -15,7 +15,9 @@ argument_specs:
         description: >-
           Only the network(s) defined in C(firewalld_admin_net) are allowed to connect to C(firewalld_ports).
           Must be set when C(firewalld_ports) is not empty, the role fails otherwise.
-          Rich rules in C(firewalld_zone) that accept another source on a port in C(firewalld_ports) are removed.
+          TCP rich rules in C(firewalld_zone) for another source on a port in C(firewalld_ports) are removed, if they
+          only have a source address, a port, C(accept) and an optional C(limit). Rules with other elements, such as
+          C(log), are kept. Nothing is removed in containers.
         type: "list"
         elements: "str"
         default: []

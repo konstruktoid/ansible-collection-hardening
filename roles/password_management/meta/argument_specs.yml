@@ -4,7 +4,8 @@ argument_specs:
     short_description: "Configure PAM password quality, account lockout and crypto policies."
     description:
       - "This role configures PAM password quality, password history, hashing and account lockout."
-      - "On EL it also enables the matching C(authselect) features."
+      - "On EL it also enables the C(with-faillock), C(with-pwhistory) and C(without-nullok) C(authselect) features."
+      - "This requires C(manage_pam) and a selected profile that offers them, and C(with-faillock) also requires C(manage_faillock)."
       - "The system-wide crypto policy, including FIPS, is set where C(/etc/crypto-policies/config) exists."
     author:
       - "Thomas Sjögren (@konstruktoid)"
