@@ -14,7 +14,7 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
-- Security: the `ssh` role's `sshd_allow_groups` now defaults to `wheel` on the RedHat OS family and
+- Security, breaking: the `ssh` role's `sshd_allow_groups` now defaults to `wheel` on the RedHat OS family and
   stays `sudo` elsewhere. The previous default locked `wheel` administrators out of AlmaLinux hosts.
   With default variables, members of `wheel` can now log in over SSH there, and members of a locally
   created `sudo` group no longer can.
