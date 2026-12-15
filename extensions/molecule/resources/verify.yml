@@ -90,6 +90,14 @@
     - name: Verify automatic_updates role
       ansible.builtin.include_tasks:
         file: ../tests/verify_automatic_updates.yml
+      vars:
+        automatic_updates:
+          only_security: true
+          reboot: false
+          reboot_from_time: "2:00"
+          reboot_time_margin_mins: 20
+          custom_origins: []
+          upgrade_time: "2:30"
 
     - name: Verify systemdconf role
       ansible.builtin.include_tasks:

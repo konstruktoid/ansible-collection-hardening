@@ -2,6 +2,12 @@
 
 Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, `pwquality`) and system-wide crypto-policies to enforce password quality requirements, hashing algorithm, account lockout, and FIPS mode.
 
+With `crypto_policy` set to `FIPS`, the role uses `fips-mode-setup` where it exists. EL 10 does not
+ship it, FIPS mode can only be enabled when the system is installed, so there the role sets the
+FIPS crypto policy when the kernel already runs in FIPS mode and fails otherwise. These steps, and
+the kernel check, only run when `/etc/crypto-policies/config` does not already hold the configured
+policy, so a host whose policy is already `FIPS` is not checked again.
+
 ## Requirements
 
 - Ansible-core >= 2.18
@@ -118,11 +124,16 @@ usersubstr: 3
 30. Set crypto policy
 31. Get crypto-policies value
 32. Update crypto-policies
-33. Set FIPS mode
-34. Add cracklib password list
-35. Add local information to password list
-36. Get all local user accounts
-37. Add local usernames to password list
+33. Enable FIPS mode
+34. Read the kernel FIPS mode
+35. Stat fips-mode-setup
+36. Fail when FIPS mode cannot be enabled on a running system
+37. Set the FIPS crypto policy
+38. Set FIPS mode
+39. Add cracklib password list
+40. Add local information to password list
+41. Get all local user accounts
+42. Add local usernames to password list
 
 ## Handlers
 

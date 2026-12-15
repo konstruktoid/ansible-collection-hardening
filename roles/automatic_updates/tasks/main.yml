@@ -161,3 +161,57 @@
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
         - unattended_upgrades_status.status is defined
         - unattended_upgrades_status.status.LoadState == "loaded"
+
+- name: Configure the automatic upgrade timer
+  become: true
+  when:
+    - ansible_facts.os_family in ["Debian", "RedHat"]
+  vars:
+    automatic_updates_timer: "{{ 'dnf-automatic.timer' if ansible_facts.os_family == 'RedHat' else 'apt-daily-upgrade.timer' }}"
+    automatic_updates_upgrade_time: "{{ automatic_updates.upgrade_time | default('') | string }}"
+  block:
+    # The drop-in clears the distribution's trigger first, and systemd ignores an
+    # invalid OnCalendar line, so a bad time would leave the timer with no schedule.
+    - name: Assert that the upgrade time is a time of day
+      ansible.builtin.assert:
+        that:
+          - automatic_updates_upgrade_time is match("^([01]?[0-9]|2[0-3]):[0-5][0-9]$")
+        fail_msg: >-
+          automatic_updates.upgrade_time is "{{ automatic_updates_upgrade_time }}", but
+          has to be a quoted time of day as H:MM or HH:MM, for example "3:00".
+      when:
+        - automatic_updates_upgrade_time | length > 0
+
+    - name: Create the upgrade timer drop-in directory
+      ansible.builtin.file:
+        path: "/etc/systemd/system/{{ automatic_updates_timer }}.d"
+        state: directory
+        mode: "0755"
+        owner: root
+        group: root
+      when:
+        - automatic_updates_upgrade_time | length > 0
+
+    - name: Configure the upgrade timer time
+      ansible.builtin.copy:
+        content: |
+          [Timer]
+          OnCalendar=
+          OnCalendar=*-*-* {{ automatic_updates_upgrade_time }}
+        dest: "/etc/systemd/system/{{ automatic_updates_timer }}.d/zz-automatic-updates-hardening.conf"
+        mode: "0644"
+        owner: root
+        group: root
+      notify:
+        - Reload systemd for the upgrade timer
+      when:
+        - automatic_updates_upgrade_time | length > 0
+
+    - name: Remove the upgrade timer time when not in use
+      ansible.builtin.file:
+        path: "/etc/systemd/system/{{ automatic_updates_timer }}.d/zz-automatic-updates-hardening.conf"
+        state: absent
+      notify:
+        - Reload systemd for the upgrade timer
+      when:
+        - automatic_updates_upgrade_time | length == 0
