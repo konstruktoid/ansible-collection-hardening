@@ -52,3 +52,19 @@
     - Unattended-Upgrade::.*-[sS]ecurity";
   when:
     - ansible_facts.os_family == "Debian"
+
+- name: Verify the upgrade timer fires only at upgrade_time
+  ansible.builtin.command:
+    cmd: systemctl show {{ automatic_updates_verify_timer }} --property=TimersCalendar --value # noqa: command-instead-of-module
+  register: automatic_updates_verify_calendar
+  changed_when: false
+  failed_when: >-
+    automatic_updates_verify_calendar.stdout | regex_findall('OnCalendar=([^;}]+)') | map('trim') | list
+    != ["*-*-* %02d:%02d:00" | format(automatic_updates_verify_time[0] | int, automatic_updates_verify_time[1] | int)]
+  vars:
+    automatic_updates_verify_timer: "{{ 'apt-daily-upgrade.timer' if ansible_facts.os_family == 'Debian' else 'dnf-automatic.timer' }}"
+    automatic_updates_verify_time: "{{ automatic_updates.upgrade_time.split(':') }}"
+  when:
+    - ansible_facts.os_family in ["Debian", "RedHat"]
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+    - (automatic_updates.upgrade_time | default("")) | length > 0
