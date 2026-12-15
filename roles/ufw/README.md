@@ -26,7 +26,7 @@ Defined in `roles/ufw/defaults/main.yml`.
 | `disable_ipv6` | `false` | If True, IPv6 support is disabled. |
 | `ufw_admin_net` | `[]` | Only the network(s) defined in `ufw_admin_net` are allowed to connect to `ufw_ports`. Must be set when `ufw_ports` is not empty, the role fails otherwise. Managed rules for removed networks or ports are deleted. |
 | `ufw_ports` | `[22]` | The ports that hosts in `ufw_admin_net` may connect to, typically SSH. |
-| `ufw_outgoing_traffic` | complex, see below | Allowed outgoing ports and protocols. |
+| `ufw_outgoing_traffic` | complex, see below | Allowed outgoing ports and protocols. Each entry is a port number, or a mapping with `port` and an optional `proto`. Without `proto` the rule covers both TCP and UDP. |
 | `ufw_rate_limit` | `false` | If True, connections from `ufw_admin_net` to `ufw_ports` are rate limited instead of allowed. No other incoming traffic is accepted. |
 
 `conntrack_sysctl_settings` default value:

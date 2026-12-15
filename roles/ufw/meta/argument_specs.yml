@@ -11,6 +11,7 @@ argument_specs:
         description: >-
           Only the network(s) defined in C(ufw_admin_net) are allowed to connect to C(ufw_ports).
           Must be set when C(ufw_ports) is not empty, the role fails otherwise.
+          Managed rules for removed networks or ports are deleted.
         type: "list"
         elements: "str"
         default: []
@@ -21,8 +22,11 @@ argument_specs:
         default:
           - 22
       ufw_outgoing_traffic:
-        description: "Allowed outgoing ports and protocols."
+        description: >-
+          Allowed outgoing ports and protocols. Each entry is a port number, or a mapping with C(port) and
+          an optional C(proto). Without C(proto) the rule covers both TCP and UDP.
         type: "list"
+        elements: "raw"
         default:
           - { "port": 22, "proto": "tcp" }
           - 53

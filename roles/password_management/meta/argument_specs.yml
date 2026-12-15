@@ -1,10 +1,11 @@
 ---
 argument_specs:
   main:
-    short_description: "AlmaLinux, Debian and Ubuntu hardening."
+    short_description: "Configure PAM password quality, account lockout and crypto policies."
     description:
-      - "AlmaLinux, Debian and Ubuntu hardening."
-      - "Focused on using systemd services and options."
+      - "This role configures PAM password quality, password history, hashing and account lockout."
+      - "On EL it also enables the matching C(authselect) features."
+      - "The system-wide crypto policy, including FIPS, is set where C(/etc/crypto-policies/config) exists."
     author:
       - "Thomas Sjögren (@konstruktoid)"
     options:

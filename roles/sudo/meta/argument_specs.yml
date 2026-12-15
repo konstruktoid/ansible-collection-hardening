@@ -16,7 +16,7 @@ argument_specs:
         type: "int"
         default: 1
         description:
-          - "Number of minutes a password prompt remains valid for sudo authentication."
+          - "Number of minutes before the sudo password prompt times out."
       sudo_timestamp_timeout:
         type: "int"
         default: 5

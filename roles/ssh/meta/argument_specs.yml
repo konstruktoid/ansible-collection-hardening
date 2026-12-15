@@ -241,22 +241,66 @@ argument_specs:
         description: "Add a conditional block for addresses. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        elements: "dict"
         default: []
+        options:
+          address:
+            description: "Address pattern for the Match line."
+            type: "str"
+            required: true
+          rules:
+            description: "sshd_config directives that apply to the match."
+            type: "list"
+            elements: "str"
+            required: true
       sshd_match_groups:
         description: "Add a conditional block for groups. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set
           in the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        elements: "dict"
         default: []
+        options:
+          group:
+            description: "Group pattern for the Match line."
+            type: "str"
+            required: true
+          rules:
+            description: "sshd_config directives that apply to the match."
+            type: "list"
+            elements: "str"
+            required: true
       sshd_match_local_ports:
         description: "Add a conditional block for ports. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        elements: "dict"
         default: []
+        options:
+          port:
+            description: "Local port pattern for the Match line."
+            type: "str"
+            required: true
+          rules:
+            description: "sshd_config directives that apply to the match."
+            type: "list"
+            elements: "str"
+            required: true
       sshd_match_users:
         description: "Add a conditional block for users. If all of the criteria on the Match line are satisfied, the rules/parameters defined override those set in
           the global section of the config file, until either another Match line or the end of the file."
         type: "list"
+        elements: "dict"
         default: []
+        options:
+          user:
+            description: "User pattern for the Match line."
+            type: "str"
+            required: true
+          rules:
+            description: "sshd_config directives that apply to the match."
+            type: "list"
+            elements: "str"
+            required: true
       sshd_max_auth_tries:
         description: "Specifies the maximum number of authentication attempts permitted per connection."
         type: "int"

@@ -33,7 +33,7 @@ argument_specs:
             description: "If 1, the system disables IPv6 on all interfaces."
             type: "int"
           net.ipv6.conf.default.disable_ipv6:
-            description: "If 1, the system disables IPv6 on the default interface."
+            description: "If 1, the system disables IPv6 on interfaces created later."
             type: "int"
       ipv6_sysctl_settings:
         type: "dict"
@@ -77,23 +77,23 @@ argument_specs:
               - 1
               - 2
           net.ipv6.conf.default.accept_ra:
-            description: "If 0, the system does not accept IPv6 router advertisements on the default interface."
+            description: "If 0, the system does not accept IPv6 router advertisements on interfaces created later."
             type: "int"
           net.ipv6.conf.default.accept_ra_defrtr:
-            description: "If 0, the system does not accept default routers from IPv6 router advertisements on the default interface."
+            description: "If 0, the system does not accept default routers from IPv6 router advertisements on interfaces created later."
             type: "int"
           net.ipv6.conf.default.accept_ra_pinfo:
-            description: "If 0, the system does not accept prefix information from IPv6 router advertisements on the default interface."
+            description: "If 0, the system does not accept prefix information from IPv6 router advertisements on interfaces created later."
             type: "int"
           net.ipv6.conf.default.accept_ra_rtr_pref:
-            description: "If 0, the system does not accept router preference from IPv6 router advertisements on the default interface."
+            description: "If 0, the system does not accept router preference from IPv6 router advertisements on interfaces created later."
             type: "int"
           net.ipv6.conf.default.accept_redirects:
-            description: "If 0, the system does not accept IPv6 redirects on the default interface."
+            description: "If 0, the system does not accept IPv6 redirects on interfaces created later."
             type: "int"
             default: 0
           net.ipv6.conf.default.accept_source_route:
-            description: "If 0, deny forwarding of IPv6 Source Routed Packets on the default interface."
+            description: "If 0, deny forwarding of IPv6 Source Routed Packets on interfaces created later."
             type: "int"
             default: 0
           net.ipv6.conf.default.autoconf:
@@ -113,7 +113,7 @@ argument_specs:
             type: "int"
             default: 0
           net.ipv6.conf.default.use_tempaddr:
-            description: "Preference for IPv6 Privacy Extensions on the default interface."
+            description: "Preference for IPv6 Privacy Extensions on interfaces created later."
             type: "int"
             default: 2
             choices:
@@ -337,30 +337,30 @@ argument_specs:
             description: "If 1, indicates that the media is shared with different subnets, overrides secure_redirects."
             type: "int"
           net.ipv4.conf.default.accept_redirects:
-            description: "If 0, the system does not accept IPv4 redirects on the default interface."
+            description: "If 0, the system does not accept IPv4 redirects on interfaces created later."
             type: "int"
           net.ipv4.conf.default.accept_source_route:
-            description: "If 0, deny IPv4 source routing on the default interface."
+            description: "If 0, deny IPv4 source routing on interfaces created later."
             type: "int"
           net.ipv4.conf.default.log_martians:
-            description: "If 1, log packets with un-routable source addresses to the kernel log on the default interface."
+            description: "If 1, log packets with un-routable source addresses to the kernel log on interfaces created later."
             type: "int"
           net.ipv4.conf.default.rp_filter:
-            description: "Set the reverse path filtering mode for the default interface."
+            description: "Set the reverse path filtering mode for interfaces created later."
             type: "int"
             choices:
               - 0
               - 1
               - 2
           net.ipv4.conf.default.secure_redirects:
-            description: "If 1, accept ICMP redirect messages only to gateways listed in the interface's current gateway list on the default interface. Overridden
+            description: "If 1, accept ICMP redirect messages only to gateways listed in the interface's current gateway list on interfaces created later. Overridden
               by shared_media."
             type: "int"
           net.ipv4.conf.default.send_redirects:
-            description: "If 0, the system does not send ICMP redirect messages on the default interface."
+            description: "If 0, the system does not send ICMP redirect messages on interfaces created later."
             type: "int"
           net.ipv4.conf.default.shared_media:
-            description: "If 1, indicates that the media is shared with different subnets, overrides secure_redirects on the default interface."
+            description: "If 1, indicates that the media is shared with different subnets, overrides secure_redirects on interfaces created later."
             type: "int"
           net.ipv4.icmp_echo_ignore_broadcasts:
             description: "If 1, the system ignores ICMP echo requests sent to broadcast addresses."

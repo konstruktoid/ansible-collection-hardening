@@ -25,7 +25,7 @@ Defined in `roles/sudo/defaults/main.yml`.
 | --- | --- | --- |
 | `sudo_su_group` | `"sugroup"` | Group whose members may use `su`, enforced with `pam_wheel` in `/etc/pam.d/su`. |
 | `sudo_logfile` | `"/var/log/sudo.log"` | Path to the sudo log file. |
-| `sudo_passwd_timeout` | `1` | Number of minutes before sudo prompts for a password again. |
+| `sudo_passwd_timeout` | `1` | Number of minutes before the sudo password prompt times out. |
 | `sudo_timestamp_timeout` | `5` | Number of minutes sudo credential caching remains valid. |
 
 ## Tasks

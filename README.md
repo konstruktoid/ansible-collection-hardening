@@ -46,8 +46,9 @@ ansible-galaxy collection install -r requirements.yml
 | Ubuntu | resolute |
 
 Platform support is declared per role in `roles/<role>/meta/main.yml` and is
-verified in CI against AlmaLinux 10, Debian trixie, and Ubuntu resolute
-container images (`extensions/molecule/docker/molecule.yml`).
+verified in CI against AlmaLinux 10, Debian trixie, and Ubuntu resolute, both
+as container images (`extensions/molecule/docker/molecule.yml`) and as QEMU
+virtual machines (`extensions/molecule/default/molecule.yml`).
 
 ## Installation
 

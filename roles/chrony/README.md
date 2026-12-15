@@ -79,7 +79,7 @@ Defined in `roles/chrony/defaults/main.yml`.
 | `chrony_server_enabled` | `false` | If True, the host serves time to the networks listed in `chrony_server_allow`. It requires `chrony_port` to be a real port. |
 | `chrony_service` | `"chrony.service"` on the Debian family, `"chronyd.service"` otherwise | Name of the chrony systemd unit. |
 | `chrony_sourcedirs` | `[]` | Directories scanned for additional source files, `sourcedir` directives. |
-| `chrony_sources` | `[{"address": "time.cloudflare.com", "type": "server", "options": ["iburst", "nts"]}, {"address": "ntppool1.time.nl", "type": "server", "options": ["iburst", "nts"]}, {"address": "nts.netnod.se", "type": "server", "options": ["iburst", "nts"]}, {"address": "ptbtime1.ptb.de", "type": "server", "options": ["iburst", "nts"]}]` | Time sources. Every source is emitted as `<type> <address> <options>`. |
+| `chrony_sources` | `[{"address": "time.cloudflare.com", "type": "server", "options": ["iburst", "nts"]}, {"address": "ntppool1.time.nl", "type": "server", "options": ["iburst", "nts"]}, {"address": "nts.netnod.se", "type": "server", "options": ["iburst", "nts"]}, {"address": "ptbtime1.ptb.de", "type": "server", "options": ["iburst", "nts"]}]` | Time sources. Every source is emitted as `<type> <address> <options>` and needs all three keys, where `type` is either `server` or `pool` and `options` is a list. |
 | `chrony_user` | `"_chrony"` on the Debian family, `"chrony"` otherwise | User chronyd drops its privileges to. |
 
 ## Notes
