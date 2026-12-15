@@ -48,6 +48,13 @@
   removes permanent and runtime rich rules in `firewalld_zone` that accept a TCP source on a port in
   `firewalld_ports` but are not configured, including hand written ones of that form. `firewalld` does
   not remove rules for a port that is no longer listed in `firewalld_ports`.
+- Security, breaking: on EL the `password_management` role now enables the `authselect` features
+  `with-faillock`, `with-pwhistory` and `without-nullok` when an `authselect` profile is selected.
+  Before this change `faillock.conf` was written but `pam_faillock` was not in the PAM stack, and
+  `password_remember` was not applied, so failed logins never locked an account and old passwords
+  could be reused. Accounts, root included, are now locked after `faillock.deny` failures. The role
+  also writes `password_remember` and `enforce_for_root` to `/etc/security/pwhistory.conf` on all
+  platforms.
 - The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
   `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
   (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
