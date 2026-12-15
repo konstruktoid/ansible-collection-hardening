@@ -14,10 +14,10 @@
   events.
 - The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
   the reboot time stays the same between runs.
-- The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
-  missing from the configuration file instead of skipping them, and writes the initial policy before
-  starting the daemon. A restart applies the existing policy to connected devices, so a device plugged
-  in after the policy was generated can be blocked.
+- `crypto_policy: FIPS` no longer calls `fips-mode-setup` on EL 10, which does not ship it. When
+  the kernel already runs in FIPS mode the role sets the FIPS crypto policy, otherwise it fails with
+  a message that FIPS mode has to be enabled when the system is installed. The kernel check only
+  runs when the configured crypto policy is not already set.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
@@ -28,6 +28,13 @@
   removes permanent and runtime rich rules in `firewalld_zone` that accept a TCP source on a port in
   `firewalld_ports` but are not configured, including hand written ones of that form. `firewalld` does
   not remove rules for a port that is no longer listed in `firewalld_ports`.
+- The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
+  `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
+  (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
+  updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
+  the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
+  the distribution schedule. Changing or removing it can start an upgrade run within an hour,
+  and on EL with `reboot` true a reboot, so apply the change in a maintenance window.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
@@ -82,6 +89,10 @@
   exists. It does not remove them from hosts converged by earlier releases. To do that, run
   `systemctl disable --now aidecheck.timer`, delete `/etc/systemd/system/aidecheck.service` and
   `/etc/systemd/system/aidecheck.timer`, and run `systemctl daemon-reload`.
+- The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
+  missing from the configuration file instead of skipping them, and writes the initial policy before
+  starting the daemon. A restart applies the existing policy to connected devices, so a device plugged
+  in after the policy was generated can be blocked.
 
 ## 0.6.1 (2026-11-22)
 
