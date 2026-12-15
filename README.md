@@ -64,15 +64,16 @@ collections:
 
 ### Verifying a release
 
-Each GitHub release carries the collection archive, a SHA-256 list of the files under `roles/`
-and SLSA provenance (`.intoto.jsonl`) covering both. Download the release's archive from Galaxy and
-check it against the provenance with
+GitHub releases after 0.6.1 carry the collection archive, a SHA-256 list of the files under `roles/`
+and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the release's archive from
+Galaxy and the provenance from GitHub, then check the archive with
 [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
 
 ```console
 ansible-galaxy collection download konstruktoid.hardening:X.Y.Z
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/multiple.intoto.jsonl
 slsa-verifier verify-artifact collections/konstruktoid-hardening-X.Y.Z.tar.gz \
-  --provenance-path <provenance>.intoto.jsonl \
+  --provenance-path multiple.intoto.jsonl \
   --source-uri github.com/konstruktoid/ansible-collection-hardening \
   --source-tag vX.Y.Z
 ```
