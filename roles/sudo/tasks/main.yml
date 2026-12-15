@@ -153,13 +153,36 @@
     name: "{{ sudo_su_group }}"
     state: present
 
+- name: Check whether su has a pam_rootok line
+  become: true
+  ansible.builtin.command:
+    cmd: grep -Eq '^auth[[:space:]]+sufficient[[:space:]]+pam_rootok\.so' /etc/pam.d/su
+  register: sudo_su_rootok
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Earlier releases put pam_wheel above pam_rootok, which required root to be a member of the group.
+- name: Remove a pam_wheel line placed above pam_rootok
+  become: true
+  ansible.builtin.replace:
+    path: /etc/pam.d/su
+    regexp: '^auth\s+required\s+pam_wheel\.so[^\n]*\n(?=(?:[^\n]*\n)*?auth\s+sufficient\s+pam_rootok\.so)'
+    replace: ""
+    mode: "0644"
+    owner: root
+    group: root
+  when:
+    - sudo_su_rootok.rc == 0
+
 - name: Configure su group
   become: true
   ansible.builtin.lineinfile:
     dest: /etc/pam.d/su
     regexp: "^auth\\s+required\\s+pam_wheel\\.so(\\s+.*)?$"
     line: "auth required pam_wheel.so use_uid group={{ sudo_su_group }}"
-    insertbefore: BOF
+    insertafter: "{{ '^auth\\s+sufficient\\s+pam_rootok\\.so' if sudo_su_rootok.rc == 0 else omit }}"
+    insertbefore: "{{ omit if sudo_su_rootok.rc == 0 else 'BOF' }}"
     mode: "0644"
     state: present
     create: true

@@ -98,6 +98,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_trusted_user_ca_keys_file` | `"/etc/ssh/trusted-user-ca-keys.pem"` | Specifies a file containing public keys of certificate authorities that are trusted to sign user certificates for authentication. |
 | `sshd_update_moduli` | `false` | Specifies whether the moduli file should be updated. |
 | `sshd_update_moduli_url` | `"https://raw.githubusercontent.com/konstruktoid/ssh-moduli/main/moduli"` | Specifies the URL to download the moduli file from. |
+| `sshd_update_moduli_checksum` | `""` | Checksum of the moduli file, as "<algorithm>:<hash>". If set, a downloaded file that does not match is rejected. |
 | `sshd_use_dns` | `false` | Specifies whether sshd should look up the remote host name, and to check that the resolved host name for the remote IP address maps back to the very same IP address. |
 | `sshd_use_pam` | `true` | If true, this will enable PAM authentication. |
 | `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |
