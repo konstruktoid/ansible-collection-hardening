@@ -125,6 +125,9 @@
   exists. It does not remove them from hosts converged by earlier releases. To do that, run
   `systemctl disable --now aidecheck.timer`, delete `/etc/systemd/system/aidecheck.service` and
   `/etc/systemd/system/aidecheck.timer`, and run `systemctl daemon-reload`.
+- The `ssh` role's `sshd_match_*` entries and the `chrony` role's `chrony_sources` entries are now
+  checked against `argument_specs`, so an entry with a missing or unknown key fails before anything
+  is changed. Entries with extra keys, which were ignored before, now fail.
 - The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
   missing from the configuration file instead of skipping them, and writes the initial policy before
   starting the daemon. A restart applies the existing policy to connected devices, so a device plugged

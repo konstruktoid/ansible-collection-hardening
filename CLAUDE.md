@@ -56,9 +56,9 @@ There is no per-role test setup: all roles are exercised together via
 
 ## Architecture
 
-- `roles/<name>/{defaults,meta,tasks}/main.yml` — standard Ansible role layout. Most roles have
-  no `handlers/`, `templates/`, or `vars/`; config is applied via `lineinfile`/`replace`/`copy`
-  etc. directly against system files, not templates.
+- `roles/<name>/{defaults,meta,tasks}/main.yml` — standard Ansible role layout. About
+  two thirds of the roles also have `templates/` or `handlers/`, none has `vars/`; roles without
+  templates mostly use modules such as `lineinfile`, `replace` and `file` directly on the host.
 - `roles/<name>/meta/main.yml` declares `galaxy_info.platforms` per role — keep this in sync with
   any OS-conditional logic added to that role's tasks.
 - `extensions/molecule/` holds the single molecule setup shared by all roles, with scenarios

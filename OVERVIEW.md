@@ -12,7 +12,7 @@ The collection is not a single role or playbook. It consists of
 approximately 40 independent, single-purpose roles under `roles/`, each
 responsible for one hardening domain: SSH configuration, sudo policy, PAM
 and password quality, auditd rules, kernel and network sysctl settings,
-firewalling (UFW), filesystem mount options, kernel module blocklisting,
+firewalling (UFW and firewalld), filesystem mount options, kernel module blocklisting,
 systemd-journald and logind configuration, package management policy, and
 others. A consumer installs the collection and applies whichever roles are
 relevant to their fleet; there is no umbrella role that must be applied in
@@ -42,9 +42,9 @@ roles, one per hardening domain, such as `ssh`, `sudo`,
 `mount`, `ufw`, `journald`, `usbguard`, `apparmor`, `package_management`,
 `login_defs`, and `umask`, among others. Each role follows the standard
 Ansible role layout, uses role-prefixed variable names, and declares its own
-supported platforms independently. Most roles edit system configuration
-files directly rather than rendering templates, which keeps the relationship
-between a task and the resulting file change direct and auditable.
+supported platforms independently. About half of the roles render
+configuration templates. Most of the others edit system configuration files or
+permissions directly, and a few manage other state, such as user accounts.
 
 The **test harness** is a shared framework used by every role rather than a
 per-role testing setup. It provides interchangeable provisioning scenarios,
@@ -99,7 +99,7 @@ compliance audit, attestation, or certification.
 It does not cover every operating system or every hardening domain
 universally. Platform coverage is declared per role; some roles, such as
 `apparmor`, `apport`, `ufw`, and `motd_news`, are specific to Debian and
-Ubuntu and have no AlmaLinux or EL equivalent. The collection is scoped to
+Ubuntu, while `firewalld` and `selinux` are specific to AlmaLinux and EL. The collection is scoped to
 systemd-based Linux and does not address non-systemd distributions, other
 operating systems, container or Kubernetes hardening, or cloud-provider-
 specific controls.

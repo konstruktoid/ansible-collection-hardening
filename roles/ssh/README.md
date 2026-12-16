@@ -61,10 +61,10 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_log_level` | `"verbose"` | Gives the verbosity level that is used when logging messages from sshd. |
 | `sshd_login_grace_time` | `20` | The server disconnects after this time if the user has not successfully logged in. |
 | `sshd_macs` | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com", "hmac-sha2-512", "hmac-sha2-256"]` | Specifies the available MAC (Message Authentication Code) algorithms. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
-| `sshd_match_addresses` | `[]` | Add a conditional block for addresses. |
-| `sshd_match_groups` | `[]` | Add a conditional block for groups. |
-| `sshd_match_local_ports` | `[]` | Add a conditional block for ports. |
-| `sshd_match_users` | `[]` | Add a conditional block for users. |
+| `sshd_match_addresses` | `[]` | Add a conditional block for addresses. Each entry needs `address` and `rules`, see [Match blocks](#match-blocks). |
+| `sshd_match_groups` | `[]` | Add a conditional block for groups. Each entry needs `group` and `rules`, see [Match blocks](#match-blocks). |
+| `sshd_match_local_ports` | `[]` | Add a conditional block for ports. Each entry needs `port` and `rules`, see [Match blocks](#match-blocks). |
+| `sshd_match_users` | `[]` | Add a conditional block for users. Each entry needs `user` and `rules`, see [Match blocks](#match-blocks). |
 | `sshd_max_auth_tries` | `3` | Specifies the maximum number of authentication attempts permitted per connection. |
 | `sshd_max_sessions` | `3` | Specifies the maximum number of open sessions permitted per network connection. |
 | `sshd_max_startups` | `"10:30:60"` | Specifies the maximum number of concurrent unauthenticated connections to the SSH daemon. |
@@ -104,6 +104,31 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |
 | `sshd_x11_forwarding` | `false` | Specifies whether X11 forwarding is permitted. |
 | `use_crypto_policies` | `true` | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. Ignored on the Debian OS family, which has no system crypto policy for sshd, so the role's algorithm lists are always written there. |
+
+### Match blocks
+
+Each entry in `sshd_match_addresses`, `sshd_match_groups`, `sshd_match_users` and
+`sshd_match_local_ports` becomes one `Match` block, written in that order. `rules` is the list of
+`sshd_config` directives in the block:
+
+```yaml
+sshd_match_addresses:
+  - address: "192.0.2.0/24"
+    rules:
+      - "PasswordAuthentication no"
+sshd_match_groups:
+  - group: "sftpusers"
+    rules:
+      - "ForceCommand internal-sftp"
+sshd_match_users:
+  - user: "backup"
+    rules:
+      - "MaxSessions 1"
+sshd_match_local_ports:
+  - port: 2222
+    rules:
+      - "AuthenticationMethods publickey"
+```
 
 ## Tasks
 

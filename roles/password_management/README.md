@@ -1,6 +1,6 @@
 # password_management
 
-Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, `pwquality`) and system-wide crypto-policies to enforce password quality requirements, hashing algorithm, account lockout, and FIPS mode.
+Configures PAM (`common-auth`, `common-account`, `common-password`, `faillock`, `pwhistory`, `pwquality`, and the `authselect` features on EL) and system-wide crypto-policies to enforce password quality requirements, hashing algorithm, account lockout, and FIPS mode.
 
 With `crypto_policy` set to `FIPS`, the role uses `fips-mode-setup` where it exists. EL 10 does not
 ship it, FIPS mode can only be enabled when the system is installed, so there the role sets the

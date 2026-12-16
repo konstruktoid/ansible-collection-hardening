@@ -87,6 +87,23 @@ argument_specs:
           - { "address": "ntppool1.time.nl", "type": "server", "options": ["iburst", "nts"] }
           - { "address": "nts.netnod.se", "type": "server", "options": ["iburst", "nts"] }
           - { "address": "ptbtime1.ptb.de", "type": "server", "options": ["iburst", "nts"] }
+        options:
+          address:
+            description: "Host name or address of the time source."
+            type: "str"
+            required: true
+          type:
+            description: "Directive to write for the source."
+            type: "str"
+            required: true
+            choices:
+              - "pool"
+              - "server"
+          options:
+            description: "Options appended to the directive, for example C(iburst) and C(nts)."
+            type: "list"
+            elements: "str"
+            required: true
       chrony_sourcedirs:
         description:
           - "Directories scanned for additional source files, C(sourcedir) directives."

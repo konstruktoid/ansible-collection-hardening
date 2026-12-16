@@ -21,7 +21,7 @@ Defined in `roles/firewalld/defaults/main.yml`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `firewalld_zone` | `public` | The firewalld zone to set as default-deny and apply `firewalld_admin_net`/`firewalld_ports` to. |
-| `firewalld_admin_net` | `[]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. Must be set when `firewalld_ports` is not empty, the role fails otherwise. Rich rules in `firewalld_zone` that accept another source on a port in `firewalld_ports` are removed. |
+| `firewalld_admin_net` | `[]` | Only the network(s) defined in `firewalld_admin_net` are allowed to connect to `firewalld_ports`. Must be set when `firewalld_ports` is not empty, the role fails otherwise. TCP rich rules in `firewalld_zone` for another source on a port in `firewalld_ports` are removed, if they only have a source address, a port, `accept` and an optional `limit`. Rules with other elements, such as `log`, are kept. Nothing is removed in containers. |
 | `firewalld_ports` | `[22]` | Specifies the port number(s) that firewalld should accept incoming connections on. This is typically used for SSH (port 22) or other services you want to allow access to. |
 | `firewalld_log_denied` | `unicast` | `firewall-cmd --set-log-denied` value. One of `all`, `unicast`, `broadcast`, `multicast` or `off`. |
 | `firewalld_rate_limit` | `false` | If True, rate limiting is enabled for incoming administrator connections. |
