@@ -65,7 +65,7 @@ collections:
 
 ### Verifying a release
 
-GitHub releases after 0.6.1 carry the collection archive, a SHA-256 list of the files under `roles/`
+GitHub releases from 0.7.0 carry the collection archive, a SHA-256 list of the files under `roles/`
 and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the release's archive from
 Galaxy and the provenance from GitHub, then check the archive with
 [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
