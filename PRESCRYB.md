@@ -48,7 +48,7 @@ Or, for Claude Desktop (`claude_desktop_config.json`):
 | `check_cves` | Batch-matches package versions against [OSV.dev](https://osv.dev), with ecosystem-aware matching rather than name-only matching. |
 | `fetch_advisory` | Fetches the current NVD record for one CVE. |
 | `map_compliance` | Maps a free-text topic (for example, `"ssh"`, `"sudo"`, `"kernel modules"`) to CIS/DISA STIG topic areas, the matching `konstruktoid.hardening` role if one exists, and the MITRE ATT&CK techniques and mitigations it addresses. |
-| `lookup_cce` / `list_cce_targets` | Returns NIST Common Configuration Enumeration entries for a platform. Coverage is limited to RHEL-family and SUSE; Debian, Ubuntu, Alpine, and Arch have no upstream CCE data. |
+| `lookup_cce` / `list_cce_targets` | Returns NIST Common Configuration Enumeration entries for a platform. Coverage is limited to RHEL-family, up to RHEL 8, and SUSE; Debian, Ubuntu, Alpine, and Arch have no upstream CCE data. |
 | `generate_playbook` | Renders a suggest-only Ansible playbook: CVE fixes become package-upgrade tasks, and compliance areas become `roles:` references into this collection where a match exists. |
 
 Typical workflow: `inventory_host`, then `check_cves`, then optionally
@@ -246,12 +246,17 @@ buffer overflow in `lzma_index_decoder()` for a crafted zero-record Index,
 fixed upstream in 5.8.3 but not yet present in this `trixie` snapshot's
 package version at scan time.
 
-### NIST CCE lookup (AlmaLinux: `rhel8`)
+### NIST CCE lookup (`rhel8` only)
 
-AlmaLinux 10 has no dedicated CCE export; the closest usable target is
-`rhel8`. `lookup_cce(target="rhel8", keyword="ssh")` returned 58 matches
-(29 shown, truncated), including concrete, actionable checks beyond what
-`map_compliance`'s topic-level mapping provides, for example:
+There is no CCE export for AlmaLinux 10 or RHEL 10. The newest RHEL export is
+`rhel8`, which NIST last updated in October 2020. Do not use it as a baseline
+for AlmaLinux 10, because some of its values differ from current guidance. For
+example, it sets the maximum password age to 60 days, while the DISA RHEL 10
+STIG V1R3 sets 180.
+
+This example only shows what the tool returns.
+`lookup_cce(target="rhel8", keyword="ssh")` returned 58 matches (29 shown,
+truncated), including:
 
 - `CCE-82901-0` / `CCE-82898-8` / `CCE-82894-7`: `/etc/ssh/sshd_config`
   should be owned by `root:root`, mode `0600`.
@@ -261,5 +266,6 @@ AlmaLinux 10 has no dedicated CCE export; the closest usable target is
 - `CCE-80953-3`: `kernel.yama.ptrace_scope = 1` to prevent compromised
   binaries from tracing other processes' SSH sessions.
 
-Compare these against what `roles/ssh` and `roles/sysctl` in this
-collection already enforce before treating any of these as a gap.
+For AlmaLinux 10, check each setting against the current CIS Benchmark or the
+DISA RHEL 10 STIG, and against what `roles/ssh` and `roles/sysctl` in this
+collection already enforce, before treating it as a gap.
