@@ -1,43 +1,7 @@
 # Change Log
 
-## Unreleased
+## 0.7.0 (2026-12-16)
 
-- Security: the `auditd` role comments out rules that point into a directory missing on the host.
-  The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
-  after a reboot, seen on Debian 13. To enable them, run the role again after the directory appears
-  and reboot, since the rules are immutable by default. Containers are skipped, they do not load
-  audit rules.
-
-- Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
-  directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
-  `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
-  events.
-- The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
-  the reboot time stays the same between runs.
-- `crypto_policy: FIPS` no longer calls `fips-mode-setup` on EL 10, which does not ship it. When
-  the kernel already runs in FIPS mode the role sets the FIPS crypto policy, otherwise it fails with
-  a message that FIPS mode has to be enabled when the system is installed. The kernel check only
-  runs when the configured crypto policy is not already set.
-- The `aide` database tasks and the `auditd`, `disable_ipv6` and `selinux` GRUB tasks on the RedHat
-  OS family now report `changed` when they change something. The GRUB tasks run only when a kernel
-  entry needs the change.
-- The `kernel_modules` role now owns the whole of `/etc/modprobe.d/blacklist-blocked.conf`, so removing
-  a module from a blocklist also unblocks it. Lines added to that file by hand are removed.
-- `login_defs.umask_value` now defaults to `umask_value` of the `umask` role. Both roles write
-  `UMASK` in `/etc/login.defs`, so setting only `umask_value` made the two roles overwrite each
-  other on every run.
-- The `password_management` role now keeps a backup of `/etc/pam.d/common-account`, `common-auth`,
-  `common-password` and `login` before replacing them. The files are still replaced as a whole, so
-  entries added by other tools such as SSSD or a second factor have to be restored from the backup.
-- The `postfix` role no longer writes a literal backslash before `$myhostname` in `smtpd_banner`.
-- Security: the new `sshd_update_moduli_checksum` variable lets `sshd_update_moduli` reject a
-  downloaded moduli file that does not match a pinned checksum. The default URL follows the `main`
-  branch of a repository, so without a checksum the file can change between runs.
-- The `sudo` role now places the `pam_wheel` line in `/etc/pam.d/su` after `pam_rootok`, and moves a
-  line written by an earlier release. Root can use `su` without being a member of `sudo_su_group`.
-  Other users still have to be members.
-- The molecule scenarios converge and verify the `timesyncd` role on Debian again, and `chrony` on
-  AlmaLinux and Ubuntu. `timesyncd` had not been tested since `chrony` replaced it in the converge.
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and
   `ufw_ports`/`firewalld_ports` is not. The old defaults, `192.168.0.0/24` and `192.168.1.0/24`,
@@ -55,13 +19,6 @@
   could be reused. Accounts, root included, are now locked after `faillock.deny` failures. The role
   also writes `password_remember` and `enforce_for_root` to `/etc/security/pwhistory.conf` on all
   platforms.
-- The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
-  `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
-  (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
-  updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
-  the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
-  the distribution schedule. Changing or removing it can start an upgrade run within an hour,
-  and on EL with `reboot` true a reboot, so apply the change in a maintenance window.
 - Security, breaking: the `ssh` role now always writes `RequiredRSASize` on OpenSSH 9.1 and later,
   set by the new `sshd_required_rsa_size_auth` variable (default: `sshd_required_rsa_size`, `4096`).
   Before this change the directive was only written when `use_crypto_policies` was `false`, so with
@@ -91,12 +48,25 @@
   connections from these hosts to servers without them fail. To allow other algorithms, change the lists.
   Older, unsupported releases whose OpenSSH does not know the post-quantum names in `sshd_kex_algorithms`
   may now fail validation.
-- The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
-  working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
 - Security, breaking: the `ssh` role's `sshd_allow_groups` now defaults to `wheel` on the RedHat OS family and
   stays `sudo` elsewhere. The previous default locked `wheel` administrators out of AlmaLinux hosts.
   With default variables, members of `wheel` can now log in over SSH there, and members of a locally
   created `sudo` group no longer can.
+- Breaking: the `ssh` role's `sshd_match_*` entries and the `chrony` role's `chrony_sources` entries are now
+  checked against `argument_specs`, so an entry with a missing or unknown key fails before anything
+  is changed. Entries with extra keys, which were ignored before, now fail.
+- Security: the `auditd` role comments out rules that point into a directory missing on the host.
+  The kernel rejects such a rule, which failed `audit-rules.service` and left `auditd` stopped
+  after a reboot, seen on Debian 13. To enable them, run the role again after the directory appears
+  and reboot, since the rules are immutable by default. Containers are skipped, they do not load
+  audit rules.
+- Security: the `auditd` rules for `/etc/audisp`, `/etc/audit`, `/var/log/audit`, the `/etc/cron.*`
+  directories, `/var/spool/cron/crontabs`, `/etc/postfix` and `/etc/init` now use `dir=` instead of
+  `path=` where the directory exists, so changes to files inside it are recorded. Expect more audit
+  events.
+- Security: the new `sshd_update_moduli_checksum` variable lets `sshd_update_moduli` reject a
+  downloaded moduli file that does not match a pinned checksum. The default URL follows the `main`
+  branch of a repository, so without a checksum the file can change between runs.
 - Security: set `Acquire::Retries "0";` through `apt_options` in the `package_management` role to
   mitigate CVE-2026-109518, APT root code execution by a package swapped during a retried download.
   Upgrade `apt` as well, this setting is not the fix. A transient download error now fails the APT
@@ -106,6 +76,38 @@
   provenance covered only the checksum list, so the archive installed from Galaxy could not be
   verified. Publish the archive attached to the release to Galaxy, a locally built archive does not
   match the attested hash.
+- The `automatic_updates` role derives the random reboot time margin from the inventory hostname, so
+  the reboot time stays the same between runs.
+- `crypto_policy: FIPS` no longer calls `fips-mode-setup` on EL 10, which does not ship it. When
+  the kernel already runs in FIPS mode the role sets the FIPS crypto policy, otherwise it fails with
+  a message that FIPS mode has to be enabled when the system is installed. The kernel check only
+  runs when the configured crypto policy is not already set.
+- The `aide` database tasks and the `auditd`, `disable_ipv6` and `selinux` GRUB tasks on the RedHat
+  OS family now report `changed` when they change something. The GRUB tasks run only when a kernel
+  entry needs the change.
+- The `kernel_modules` role now owns the whole of `/etc/modprobe.d/blacklist-blocked.conf`, so removing
+  a module from a blocklist also unblocks it. Lines added to that file by hand are removed.
+- `login_defs.umask_value` now defaults to `umask_value` of the `umask` role. Both roles write
+  `UMASK` in `/etc/login.defs`, so setting only `umask_value` made the two roles overwrite each
+  other on every run.
+- The `password_management` role now keeps a backup of `/etc/pam.d/common-account`, `common-auth`,
+  `common-password` and `login` before replacing them. The files are still replaced as a whole, so
+  entries added by other tools such as SSSD or a second factor have to be restored from the backup.
+- The `postfix` role no longer writes a literal backslash before `$myhostname` in `smtpd_banner`.
+- The `sudo` role now places the `pam_wheel` line in `/etc/pam.d/su` after `pam_rootok`, and moves a
+  line written by an earlier release. Root can use `su` without being a member of `sudo_su_group`.
+  Other users still have to be members.
+- The molecule scenarios converge and verify the `timesyncd` role on Debian again, and `chrony` on
+  AlmaLinux and Ubuntu. `timesyncd` had not been tested since `chrony` replaced it in the converge.
+- The `automatic_updates` role gains `automatic_updates.upgrade_time`, which moves
+  `apt-daily-upgrade.timer` or `dnf-automatic.timer` from the distribution's 06:00 with a drop-in
+  (issue #149). On Debian and Ubuntu a reboot set by `reboot_from_time` can then follow the
+  updates the same night instead of the next day. On EL, where dnf-automatic reboots straight after
+  the upgrade when `reboot` is true, it moves that reboot too. It is empty by default, which leaves
+  the distribution schedule. Changing or removing it can start an upgrade run within an hour,
+  and on EL with `reboot` true a reboot, so apply the change in a maintenance window.
+- The `ssh` role's `sshd_host_key_algorithms` now includes `rsa-sha2-512`, so plain RSA host keys keep
+  working where the list is written. It is last, so the ssh client prefers Ed25519 and ECDSA host keys.
 - The `package_management` role now changes `deb.debian.org`, `security.debian.org`,
   `archive.ubuntu.com`, `security.ubuntu.com` and `ports.ubuntu.com` APT sources from HTTP to HTTPS
   and installs `ca-certificates`. Set `package_management_https_sources: false` if a caching proxy
@@ -125,13 +127,12 @@
   exists. It does not remove them from hosts converged by earlier releases. To do that, run
   `systemctl disable --now aidecheck.timer`, delete `/etc/systemd/system/aidecheck.service` and
   `/etc/systemd/system/aidecheck.timer`, and run `systemctl daemon-reload`.
-- The `ssh` role's `sshd_match_*` entries and the `chrony` role's `chrony_sources` entries are now
-  checked against `argument_specs`, so an entry with a missing or unknown key fails before anything
-  is changed. Entries with extra keys, which were ignored before, now fail.
 - The `usbguard` role now restarts the daemon when its configuration changes, adds settings that are
   missing from the configuration file instead of skipping them, and writes the initial policy before
   starting the daemon. A restart applies the existing policy to connected devices, so a device plugged
   in after the policy was generated can be blocked.
+- The collection archive no longer contains `OVERVIEW.md`, `PRESCRYB.md`, `SECURITY.md` or
+  `requirements.yml`. `ansible-galaxy` installs the required collections from the collection metadata.
 
 ## 0.6.1 (2026-11-22)
 
