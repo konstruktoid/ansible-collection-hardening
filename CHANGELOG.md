@@ -1,6 +1,6 @@
 # Change Log
 
-## 0.7.0 (2026-12-16)
+## 0.7.0 (2026-12-17)
 
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and
   the `ufw` and `firewalld` roles fail before changing anything when the list is empty and

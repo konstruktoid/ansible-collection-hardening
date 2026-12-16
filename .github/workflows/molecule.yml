@@ -86,10 +86,12 @@ jobs:
           retention-days: 14
 
   tox-qemu:
+    # The ruleset for main requires a check with this exact name. If the name changes, update the ruleset too,
+    # otherwise pull requests wait for a check that never reports.
     name: Test stable releases on QEMU virtual machines
     runs-on: ubuntu-26.04
-    # The first run took 19 minutes, so this leaves room for slow image downloads and mirrors.
-    timeout-minutes: 45
+    # A run has taken 34 minutes, so this leaves room for slow image downloads and mirrors.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
