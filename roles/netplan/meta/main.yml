@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: netplan
   author: konstruktoid
-  description: Ensure netplan configuration permissions
+  description: "Ensure netplan configuration permissions."
   license: apache
   min_ansible_version: "2.18"
   platforms:

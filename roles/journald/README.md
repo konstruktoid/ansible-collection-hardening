@@ -42,8 +42,8 @@ Defined in `roles/journald/defaults/main.yml`.
 4. Stat journald tmpfiles configuration directory
 5. Set restrictive permissions on journal files
 6. Apply journald tmpfiles permissions
-7. Ensure logrotate and xz is installed on Debian-based systems
-8. Ensure logrotate and xz is installed on RedHat-based systems
+7. Ensure logrotate and xz are installed on Debian-based systems
+8. Ensure logrotate and xz are installed on RedHat-based systems
 9. Configure logrotate(8)
 10. Configure logrotate timers
 11. Ensure rsyslog is installed on Debian-based systems

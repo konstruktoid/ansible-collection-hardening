@@ -20,7 +20,7 @@ asked to touch, and both are able to pass every check while doing damage.
 ## Auto-fix is a reformatter, not only a rule fixer
 
 `ansible-lint --fix` loads each file through a round-tripping YAML library and writes it back out.
-Anything the library normalises is rewritten, whether or not a rule ever flagged it. Running it on a
+Anything the library normalizes is rewritten, whether or not a rule ever flagged it. Running it on a
 repository that already lints clean therefore still produces a diff.
 
 The reproducible case is a blank line following a flow-style value. Given this input, which lints

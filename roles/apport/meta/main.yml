@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: apport
   author: konstruktoid
-  description: Manage Apport
+  description: "Manage Apport."
   license: apache
   min_ansible_version: "2.18"
   platforms:

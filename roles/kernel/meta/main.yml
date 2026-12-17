@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: kernel
   author: konstruktoid
-  description: "Kernel hardening through boot parameters and sysctl."
+  description: "Kernel hardening through boot parameters."
   license: apache
   min_ansible_version: "2.18"
   platforms:

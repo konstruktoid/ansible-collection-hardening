@@ -64,7 +64,7 @@ apply the change in a maintenance window.
 11. Set base time and margin for reboot calculation
 12. Calculate random margin
 13. Calculate total minutes for reboot
-14. Translates to hours, and minutes
+14. Convert to hours and minutes
 15. Configure unattended-upgrades
 16. Configure unattended-upgrades for custom_origins
 17. Remove unattended-upgrades custom origins config when not in use
