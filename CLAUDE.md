@@ -54,6 +54,19 @@ There is no per-role test setup: all roles are exercised together via
 `verify_<role>.yml` and, if it needs scenario-specific variables, its `vars:` block in
 `converge.yml`.
 
+## Control changes and evidence
+
+- For a changed default, an exception, or a skipped control, state in the pull request: the
+  benchmark, its version, and the control ID where it has been verified, the old and new value,
+  and the strongest argument against the change.
+- In a new or changed `verify_<role>.yml`, take expected values from the benchmark text, not from
+  the role's defaults. A verifier that reads the default passes when the default is wrong.
+- Show a new or changed verifier failing without the role change before showing it pass.
+- Assert effective state where a tool reports it, for example `sshd -T` or `sysctl -n`, not only
+  the content of the file the role wrote.
+- Many verifiers, including those for sysctl, kernel modules, mounts, and auditd, skip checks in
+  containers. A passing `docker` run is not evidence for them: use the `default` scenario.
+
 ## Architecture
 
 - `roles/<name>/{defaults,meta,tasks}/main.yml` — standard Ansible role layout. About
