@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: tcpwrappers
   author: konstruktoid
-  description: tcpwrappers, hosts.allow and hosts.deny, management
+  description: "tcpwrappers, hosts.allow and hosts.deny, management."
   license: apache
   min_ansible_version: "2.18"
   platforms:

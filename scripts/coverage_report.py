@@ -118,7 +118,7 @@ def cell(text: object) -> str:
 
 
 def render_markdown(report: dict[str, Any]) -> str:
-    """Render the report as GitHub flavoured Markdown."""
+    """Render the report as GitHub Flavored Markdown."""
     totals = report["totals"]
     out = ["## Molecule task coverage", ""]
     if report["inventory_mismatch"]:

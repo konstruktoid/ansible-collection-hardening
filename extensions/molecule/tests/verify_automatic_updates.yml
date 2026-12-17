@@ -16,7 +16,7 @@
       ansible.builtin.set_fact:
         total_minutes: "{{ (reboot_base_time[0] | int) * 60 + (reboot_base_time[1] | int) + (random_margin | int) }}"
 
-    - name: Translates to hours, and minutes
+    - name: Convert to hours and minutes
       ansible.builtin.set_fact:
         reboot_hour: "{{ ((total_minutes | int) // 60) % 24 }}"
         reboot_minute: "{{ (total_minutes | int) % 60 }}"

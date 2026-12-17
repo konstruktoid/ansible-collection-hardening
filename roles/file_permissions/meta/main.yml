@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: file_permissions
   author: konstruktoid
-  description: Ensure account database and bootloader configuration permissions
+  description: "Restrict the ownership and permissions of the account databases and of the bootloader configuration files."
   license: apache
   min_ansible_version: "2.18"
   platforms:

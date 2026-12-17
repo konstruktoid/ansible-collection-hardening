@@ -189,7 +189,7 @@
   blocked for longer, still within the `max:` cap.
 - Add `PerSourcePenaltyExemptList`, set from the new `sshd_per_source_penalty_exempt_list`
   variable (default `[]`, directive omitted). Use it for monitoring or jump hosts that
-  must never be penalised.
+  must never be penalized.
 - Block the `act_pedit`, `ah4`, `ah6`, `nlmon` and `pppoe` kernel modules in the
   `kernel_modules` role. The public ZDI-CAN-33367 `skb_zerocopy` root exploit needs
   `nlmon` and `act_pedit`, and DirtyAH6 (CVE-2026-80844) and PPPoEject (CVE-2026-68121)
@@ -378,7 +378,7 @@
   makes the resulting provenance unverifiable.
 - Replace `callback_whitelist: profile_tasks` with
   `callbacks_enabled: ansible.posix.profile_tasks` in every Molecule scenario. `ansible-core`
-  removed the `callback_whitelist` name in favour of `CALLBACKS_ENABLED`, so the setting was
+  removed the `callback_whitelist` name in favor of `CALLBACKS_ENABLED`, so the setting was
   ignored and the scenarios reported no task timings at all.
 
 ## 0.2.0 (2026-07-23)

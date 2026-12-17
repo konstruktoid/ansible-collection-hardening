@@ -1,6 +1,6 @@
 # file_permissions
 
-Ensure account database and bootloader configuration permissions.
+Restrict the ownership and permissions of the account databases and of the bootloader configuration files.
 
 The role restricts the ownership and permissions of the account databases and of
 the bootloader configuration files, so that credentials and boot parameters are

@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: resolvedconf
   author: konstruktoid
-  description: "systemd-resolved configuration"
+  description: "systemd-resolved configuration."
   license: apache
   min_ansible_version: "2.18"
   platforms:

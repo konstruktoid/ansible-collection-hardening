@@ -72,7 +72,7 @@
     - tmpfiles_d.stat.exists
     - journald_tmpfiles_config is changed
 
-- name: Ensure logrotate and xz is installed on Debian-based systems
+- name: Ensure logrotate and xz are installed on Debian-based systems
   become: true
   ansible.builtin.apt:
     name:
@@ -83,7 +83,7 @@
   when:
     - ansible_facts.os_family == "Debian"
 
-- name: Ensure logrotate and xz is installed on RedHat-based systems
+- name: Ensure logrotate and xz are installed on RedHat-based systems
   become: true
   ansible.builtin.dnf:
     name:
