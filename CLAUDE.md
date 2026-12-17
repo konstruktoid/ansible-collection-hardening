@@ -59,9 +59,14 @@ There is no per-role test setup: all roles are exercised together via
 - For a changed default, an exception, or a skipped control, state in the pull request: the
   benchmark, its version, and the control ID where it has been verified, the old and new value,
   and the strongest argument against the change.
-- In a new or changed `verify_<role>.yml`, take expected values from the benchmark text, not from
-  the role's defaults. A verifier that reads the default passes when the default is wrong.
-- Show a new or changed verifier failing without the role change before showing it pass.
+- In a new or changed `verify_<role>.yml`, write expected values as literals: from the benchmark
+  text for a benchmark control, or from the scenario's explicit inputs in `converge.yml` and
+  `verify.yml` for site-specific values such as `dns_domains`. `verify.yml` loads every role's
+  `defaults/main.yml`, so a `{{ variable }}` in a verifier reads the default, and passes when the
+  default is wrong.
+- Show a new or changed verifier failing before showing it pass: without the role change, or, for
+  a verifier-only change, against a host where `prepare.yml` or a manual step has reverted the
+  setting.
 - Assert effective state where a tool reports it, for example `sshd -T` or `sysctl -n`, not only
   the content of the file the role wrote.
 - Many verifiers, including those for sysctl, kernel modules, mounts, and auditd, skip checks in
