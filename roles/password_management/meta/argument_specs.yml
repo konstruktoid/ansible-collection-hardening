@@ -95,28 +95,104 @@ argument_specs:
           unlock_time:
             description: "Allow access after N seconds to user accounts after the account is locked."
             type: "int"
+      pwquality_dcredit:
+        description: "The maximum credit for having digits in the new password."
+        type: "int"
+        default: 0
+      pwquality_dictcheck:
+        description: "Check whether the password matches a word in a dictionary."
+        type: "bool"
+        default: true
+      pwquality_dictpath:
+        description: "The path to the dictionary file used for password strength checking."
+        type: "path"
+        default: ""
+      pwquality_difok:
+        description: "The number of characters that must be different between the new password and the old one."
+        type: "int"
+        default: 8
+      pwquality_enforce_for_root:
+        description: "The module will return error on failed check even if the user changing the password is root."
+        type: "bool"
+        default: true
+      pwquality_enforcing:
+        description: "Reject the password if it fails the checks, otherwise only print the warning."
+        type: "bool"
+        default: true
+      pwquality_gecoscheck:
+        description: "Check whether the password matches a word in the GECOS field of the user account."
+        type: "bool"
+        default: true
+      pwquality_lcredit:
+        description: "The maximum credit for having lowercase letters in the new password."
+        type: "int"
+        default: 0
+      pwquality_local_users_only:
+        description: "The module will not test the password quality for users that are not present in the C(/etc/passwd) file."
+        type: "bool"
+        default: true
+      pwquality_maxclassrepeat:
+        description: "Reject passwords which contain more than N consecutive characters of the same class."
+        type: "int"
+        default: 0
+      pwquality_maxrepeat:
+        description: "Reject passwords which contain more than N consecutive characters."
+        type: "int"
+        default: 3
+      pwquality_maxsequence:
+        description: "Reject passwords which contain monotonic character sequences longer than N."
+        type: "int"
+        default: 3
+      pwquality_minclass:
+        description: "The minimum number of character classes that must be present in the new password."
+        type: "int"
+        default: 0
+      pwquality_minlen:
+        description: "The minimum length of the new password."
+        type: "int"
+        default: 15
+      pwquality_ocredit:
+        description: "This is the maximum credit for having other characters in the new password."
+        type: "int"
+        default: 0
+      pwquality_retry:
+        description: "The number of times the user is allowed to retry entering a password that passes the checks."
+        type: "int"
+        default: 3
+      pwquality_ucredit:
+        description: "The maximum credit for having uppercase letters in the new password."
+        type: "int"
+        default: 0
+      pwquality_usercheck:
+        description: "Check whether the password (with possible modifications) contains the user name in some form."
+        type: "bool"
+        default: true
+      pwquality_usersubstr:
+        description: "Check whether the password contains a substring of at least N length"
+        type: "int"
+        default: 3
       pwquality:
         type: "dict"
         default:
-          dcredit: -1
-          dictcheck: true
-          dictpath: ""
-          difok: 8
-          enforce_for_root: true
-          enforcing: true
-          gecoscheck: true
-          lcredit: -1
-          local_users_only: true
-          maxclassrepeat: 4
-          maxrepeat: 3
-          maxsequence: 3
-          minclass: 4
-          minlen: 15
-          ocredit: -1
-          retry: 3
-          ucredit: -1
-          usercheck: true
-          usersubstr: 3
+          dcredit: "{{ pwquality_dcredit }}"
+          dictcheck: "{{ pwquality_dictcheck }}"
+          dictpath: "{{ pwquality_dictpath }}"
+          difok: "{{ pwquality_difok }}"
+          enforce_for_root: "{{ pwquality_enforce_for_root }}"
+          enforcing: "{{ pwquality_enforcing }}"
+          gecoscheck: "{{ pwquality_gecoscheck }}"
+          lcredit: "{{ pwquality_lcredit }}"
+          local_users_only: "{{ pwquality_local_users_only }}"
+          maxclassrepeat: "{{ pwquality_maxclassrepeat }}"
+          maxrepeat: "{{ pwquality_maxrepeat }}"
+          maxsequence: "{{ pwquality_maxsequence }}"
+          minclass: "{{ pwquality_minclass }}"
+          minlen: "{{ pwquality_minlen }}"
+          ocredit: "{{ pwquality_ocredit }}"
+          retry: "{{ pwquality_retry }}"
+          ucredit: "{{ pwquality_ucredit }}"
+          usercheck: "{{ pwquality_usercheck }}"
+          usersubstr: "{{ pwquality_usersubstr }}"
         description: "pwquality configuration options."
         options:
           dcredit:
@@ -192,3 +268,27 @@ argument_specs:
         description: "The number of previous passwords to remember and not allow the user to reuse."
         type: "int"
         default: 24
+      password_remember_enforce_for_root:
+        description: "If True, the password history also applies when root changes a password."
+        type: "bool"
+        default: true
+      password_sha512_rounds:
+        description: "The number of hashing rounds when the algorithm is sha512."
+        type: "int"
+        default: 65536
+      password_yescrypt_cost_factor:
+        description: "The cost factor when the hashing algorithm is yescrypt."
+        type: "int"
+        default: 11
+      manage_password_filter:
+        description:
+          - "If True, reject new passwords that are in a list of compromised passwords."
+          - "Requires C(manage_pam: true), and on EL a selected C(authselect) profile. On EL C(passwdqc) is installed from EPEL."
+        type: "bool"
+        default: true
+      password_filter_file:
+        description:
+          - "Path on the managed host to a filter file created with pwqfilter."
+          - "If empty, the role builds one from the password list it installs."
+        type: "str"
+        default: ""

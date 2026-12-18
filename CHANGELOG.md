@@ -1,5 +1,28 @@
 # Change Log
 
+## Unreleased
+
+- Security, breaking: new password defaults, in the direction of NIST SP 800-63B-4. Passwords no longer
+  expire and character classes are no longer required. Benchmarks that require either will report findings
+  until the old values are set:
+  - `login_defs.pass_max_days` from `60` to `99999`, and `login_defs.pass_min_days` from `1` to `0`
+  - `pwquality.minclass` and `pwquality.maxclassrepeat` from `4` to `0`
+  - `pwquality.dcredit`, `lcredit`, `ocredit` and `ucredit` from `-1` to `0`
+
+  Existing accounts keep the ageing they were created with. To remove it, run
+  `chage --maxdays 99999 --mindays 0 <user>`.
+- Security, breaking: the `password_management` role now rejects new passwords that are in a list of
+  compromised passwords, using `pam_passwdqc`. The default list is the one shipped with the role. Set
+  `password_filter_file` to use a larger one, or `manage_password_filter` to `false` to turn the check off.
+  On EL the role now installs `epel-release` and `passwdqc` from EPEL, and fails if it cannot.
+- Every option in the `login_defs` and `pwquality` mappings now has a variable of its own, for example
+  `login_defs_pass_max_days` and `pwquality_minlen`, so one value can be changed without repeating the
+  mapping. Playbooks that override a whole mapping keep working.
+- The password hashing rounds, `INACTIVE` in `/etc/default/useradd` and `enforce_for_root` for the password
+  history are now variables: `password_sha512_rounds`, `password_yescrypt_cost_factor`,
+  `login_defs_sha_crypt_min_rounds`, `login_defs_sha_crypt_max_rounds`, `login_defs_yescrypt_cost_factor`,
+  `useradd_inactive` and `password_remember_enforce_for_root`. The defaults are unchanged.
+
 ## 0.7.0 (2026-12-17)
 
 - Security, breaking: `ufw_admin_net` and `firewalld_admin_net` now default to an empty list, and

@@ -48,6 +48,99 @@
   when:
     - manage_faillock | bool
 
+- name: Add cracklib password list
+  become: true
+  ansible.builtin.copy:
+    src: usr/share/dict/passwords.list
+    dest: /usr/share/dict/passwords
+    mode: "0644"
+    owner: root
+    group: root
+  notify:
+    - Update Debian cracklib
+    - Update RedHat cracklib
+
+- name: Get the selected authselect profile
+  become: true
+  ansible.builtin.command:
+    cmd: authselect current --raw
+  register: password_management_authselect_current
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - ansible_facts.os_family == "RedHat"
+    - manage_pam
+
+# The PAM stack rejects every password change if the filter is missing, so it is in place before
+# the stack refers to it.
+- name: Configure the compromised password filter
+  become: true
+  when:
+    - manage_pam
+    - manage_password_filter | bool
+    - ansible_facts.os_family == "Debian" or password_management_authselect_current.rc | default(1) == 0
+  block:
+    - name: Set the password filter path
+      ansible.builtin.set_fact:
+        password_management_filter: "{{ password_filter_file | default('/etc/security/passwords.pwq', true) }}"
+
+    # pwquality sets the quality rules, so every passwdqc rule except the minimum length and the filter is off.
+    - name: Set the pam_passwdqc options
+      ansible.builtin.set_fact:
+        password_management_filter_options: >-
+          filter={{ password_management_filter }}
+          min={{ ([pwquality.minlen | string] * 5) | join(',') }} max=256
+          passphrase=0 match=0 similar=permit random=0 retry=1
+          enforce={{ 'none' if not pwquality.enforcing | bool else 'everyone' if pwquality.enforce_for_root | bool else 'users' }}
+
+    - name: Install epel-release for passwdqc
+      ansible.builtin.dnf:
+        name: epel-release
+        state: present
+        update_cache: true
+      when:
+        - ansible_facts.os_family == "RedHat"
+        - "'pam_passwdqc' not in ansible_facts.packages or 'passwdqc-utils' not in ansible_facts.packages"
+
+    - name: Install passwdqc
+      ansible.builtin.package:
+        name: "{{ ['libpam-passwdqc', 'passwdqc'] if ansible_facts.os_family == 'Debian' else ['pam_passwdqc', 'passwdqc-utils'] }}"
+        state: present
+
+    - name: Stat the password list and the password filter
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: password_management_filter_stat
+      loop:
+        - /usr/share/dict/passwords
+        - "{{ password_management_filter }}"
+
+    # pwqfilter fills a filter to at most 98 percent of its capacity.
+    - name: Build the password filter
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          umask 022
+          pwqfilter --create="$(( $(wc -l < /usr/share/dict/passwords) * 11 / 10 ))" \
+            --output={{ password_management_filter }}.new < /usr/share/dict/passwords
+          mv {{ password_management_filter }}.new {{ password_management_filter }}
+        executable: /bin/bash
+      register: password_management_filter_build
+      changed_when: password_management_filter_build.rc == 0
+      when:
+        - password_filter_file | length == 0
+        - not password_management_filter_stat.results[1].stat.exists or
+          password_management_filter_stat.results[1].stat.mtime < password_management_filter_stat.results[0].stat.mtime
+
+    # An empty filter is valid, but rejects nothing.
+    - name: Check that the password filter can be read and is not empty
+      ansible.builtin.command:
+        cmd: pwqfilter --status --filter={{ password_management_filter }}
+      register: password_management_filter_status
+      changed_when: false
+      failed_when: password_management_filter_status.rc != 0 or 'usage 0 ' in password_management_filter_status.stdout
+
 - name: Debian OS family PAM configuration
   become: true
   when:
@@ -96,14 +189,6 @@
     - ansible_facts.os_family == "RedHat"
     - manage_pam
   block:
-    - name: Get the selected authselect profile
-      ansible.builtin.command:
-        cmd: authselect current --raw
-      register: password_management_authselect_current
-      changed_when: false
-      failed_when: false
-      check_mode: false
-
     - name: Get the features of the authselect profile
       ansible.builtin.command:
         cmd: authselect list-features {{ password_management_authselect_current.stdout.split()[0] }}
@@ -161,13 +246,58 @@
       ansible.builtin.replace:
         path: "{{ item }}"
         regexp: (\s+{{ password_algorithm }}.*?(?=\s+rounds=\d+|$))(\s+rounds=\d+)*
-        replace: \1 rounds={{ "65536" if (password_algorithm == "sha512") else "11" }}
+        replace: \1 rounds={{ password_sha512_rounds if (password_algorithm == "sha512") else password_yescrypt_cost_factor }}
         mode: "0644"
         owner: root
         group: root
       loop:
         - /etc/pam.d/password-auth
         - /etc/pam.d/system-auth
+
+    - name: Read the authselect PAM files
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      register: password_management_authselect_files
+      loop:
+        - /etc/pam.d/password-auth
+        - /etc/pam.d/system-auth
+      when:
+        - manage_password_filter | bool
+        - password_management_authselect_current.rc == 0
+
+    # Without this line the filter would end up after pam_deny, where it has no effect.
+    - name: Check that the PAM files use pam_pwquality
+      ansible.builtin.assert:
+        that:
+          - item.content | b64decode is search('(?m)^password\\s+requisite\\s+pam_pwquality\\.so')
+        fail_msg: >-
+          {{ item.item }} has no pam_pwquality line to place the password filter after. Use an
+          authselect profile that has one, or set manage_password_filter to false.
+        quiet: true
+      loop: "{{ password_management_authselect_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when:
+        - item is not skipped
+
+    # pam_localuser skips the filter for users from for example SSSD, whose password pam_pwquality has not read.
+    - name: Configure the password filter in the PAM files
+      ansible.builtin.blockinfile:
+        path: "{{ item }}"
+        block: |
+          password    [default=1 ignore=ignore success=ok]         pam_localuser.so
+          password    requisite                                    pam_passwdqc.so {{ password_management_filter_options | default('') }} use_authtok
+        marker: "# {mark} Managed by Ansible role {{ ansible_role_name }}"
+        insertafter: '^password\s+requisite\s+pam_pwquality\.so'
+        state: "{{ 'present' if manage_password_filter | bool else 'absent' }}"
+        mode: "0644"
+        owner: root
+        group: root
+      loop:
+        - /etc/pam.d/password-auth
+        - /etc/pam.d/system-auth
+      when:
+        - password_management_authselect_current.rc == 0
 
 - name: Configure pwhistory.conf
   become: true
@@ -176,7 +306,7 @@
     content: |
       # Managed by Ansible role {{ ansible_role_name }}
       remember = {{ password_remember | int }}
-      enforce_for_root
+      {{ 'enforce_for_root' if password_remember_enforce_for_root | bool else '' }}
     mode: "0644"
     owner: root
     group: root
@@ -290,18 +420,6 @@
           when:
             - password_management_fips_enabled.content | default('') | b64decode | trim != "1"
             - password_management_fips_mode_setup.stat.exists
-
-- name: Add cracklib password list
-  become: true
-  ansible.builtin.copy:
-    src: usr/share/dict/passwords.list
-    dest: /usr/share/dict/passwords
-    mode: "0644"
-    owner: root
-    group: root
-  notify:
-    - Update Debian cracklib
-    - Update RedHat cracklib
 
 - name: Add local information to password list
   become: true

@@ -1,15 +1,49 @@
 ---
-# login.defs configuration options.
+# The permissions assigned to a newly created user's home directory.
+login_defs_home_mode: "0700"
+
+# Maximum number of login retries in case of bad password.
+login_defs_login_retries: 5
+
+# Max time in seconds for login.
+login_defs_login_timeout: 60
+
+# The maximum number of days a password may be used. 99999 means that passwords do not expire.
+login_defs_pass_max_days: 99999
+
+# The minimum number of days allowed between password changes.
+login_defs_pass_min_days: 0
+
+# The minimum length of the new password.
+login_defs_pass_min_length: 15
+
+# The number of days before password expiration that the user will be warned about the impending expiration.
+login_defs_pass_warn_age: 7
+
+# Sets the default umask value, the umask role's umask_value if set.
+login_defs_umask_value: "{{ umask_value | default('0077') }}"
+
+# If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user.
+login_defs_usergroups_enabled: true
+
+# login.defs configuration options. Set the login_defs_* variables to change single options.
+# Overriding this mapping replaces all of it, so every key has to be present.
 login_defs:
-  home_mode: "0700" # The permissions assigned to a newly created user's home directory.
-  login_retries: 5 # Maximum number of login retries in case of bad password.
-  login_timeout: 60 # Max time in seconds for login.
-  pass_max_days: 60 # The maximum number of days a password may be used. If the password is older than this, a password change will be forced.
-  pass_min_days: 1 # The minimum number of days allowed between password changes.
-  pass_min_length: 15 # The minimum length of the new password.
-  pass_warn_age: 7 # The number of days before password expiration that the user will be warned about the impending expiration.
-  umask_value: "{{ umask_value | default('0077') }}" # Sets the default umask value, the umask role's umask_value if set.
-  usergroups_enabled: true # If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user.
+  home_mode: "{{ login_defs_home_mode }}"
+  login_retries: "{{ login_defs_login_retries }}"
+  login_timeout: "{{ login_defs_login_timeout }}"
+  pass_max_days: "{{ login_defs_pass_max_days }}"
+  pass_min_days: "{{ login_defs_pass_min_days }}"
+  pass_min_length: "{{ login_defs_pass_min_length }}"
+  pass_warn_age: "{{ login_defs_pass_warn_age }}"
+  umask_value: "{{ login_defs_umask_value }}"
+  usergroups_enabled: "{{ login_defs_usergroups_enabled }}"
+
+# The maximum and minimum number of SHA rounds, and the yescrypt cost factor.
+# The first and last follow the password_management role's variables if set.
+login_defs_sha_crypt_max_rounds: "{{ password_sha512_rounds | default(65536) }}"
+login_defs_sha_crypt_min_rounds: 10000
+login_defs_yescrypt_cost_factor: "{{ password_yescrypt_cost_factor | default(11) }}"
 
 # /etc/login.defs template location.
 login_defs_template: "etc/login.defs.j2"
