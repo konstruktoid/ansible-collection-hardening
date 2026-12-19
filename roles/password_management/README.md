@@ -167,45 +167,46 @@ The filter is not used for users who are not in `/etc/passwd`, or without a sele
 15. Set the password filter path
 16. Set the pam_passwdqc options
 17. Install epel-release for passwdqc
-18. Install passwdqc
+18. Install the password filter tools
 19. Stat the password list and the password filter
 20. Build the password filter
 21. Get the password filter status
 22. Get the password filter size
 23. Check that the password filter is complete and not empty
-24. Debian OS family PAM configuration
-25. Configure common-password
-26. Configure common-auth
-27. Configure common-account
-28. Configure login
-29. RedHat OS family PAM configuration
-30. Get the features of the authselect profile
-31. Enable authselect features
-32. Check RedHat PAM files for nullok removal
-33. Remove 'nullok'
-34. Set hashing algorithm for password
-35. Set rounds
-36. Read the authselect PAM files
-37. Check that the PAM files use pam_pwquality
-38. Configure the password filter in the PAM files
-39. Configure pwhistory.conf
-40. Install and configure pwquality
-41. Install pwquality
-42. Configure pwquality
-43. Stat libuser configuration
-44. Set libuser crypt_style
-45. Set crypto policy
-46. Get crypto-policies value
-47. Update crypto-policies
-48. Enable FIPS mode
-49. Read the kernel FIPS mode
-50. Stat fips-mode-setup
-51. Fail when FIPS mode cannot be enabled on a running system
-52. Set the FIPS crypto policy
-53. Set FIPS mode
-54. Add local information to password list
-55. Get all local user accounts
-56. Add local usernames to password list
+24. Install the passwdqc PAM module
+25. Debian OS family PAM configuration
+26. Configure common-password
+27. Configure common-auth
+28. Configure common-account
+29. Configure login
+30. RedHat OS family PAM configuration
+31. Get the features of the authselect profile
+32. Enable authselect features
+33. Check RedHat PAM files for nullok removal
+34. Remove 'nullok'
+35. Set hashing algorithm for password
+36. Set rounds
+37. Read the authselect PAM files
+38. Check that the PAM files use pam_pwquality
+39. Configure the password filter in the PAM files
+40. Configure pwhistory.conf
+41. Install and configure pwquality
+42. Install pwquality
+43. Configure pwquality
+44. Stat libuser configuration
+45. Set libuser crypt_style
+46. Set crypto policy
+47. Get crypto-policies value
+48. Update crypto-policies
+49. Enable FIPS mode
+50. Read the kernel FIPS mode
+51. Stat fips-mode-setup
+52. Fail when FIPS mode cannot be enabled on a running system
+53. Set the FIPS crypto policy
+54. Set FIPS mode
+55. Add local information to password list
+56. Get all local user accounts
+57. Add local usernames to password list
 
 ## Handlers
 

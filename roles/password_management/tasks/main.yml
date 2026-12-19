@@ -112,9 +112,11 @@
         - ansible_facts.os_family == "RedHat"
         - "'pam_passwdqc' not in ansible_facts.packages or 'passwdqc-utils' not in ansible_facts.packages"
 
-    - name: Install passwdqc
+    # libpam-passwdqc adds itself to common-password when it is installed, so it has to wait until the
+    # filter has been checked.
+    - name: Install the password filter tools
       ansible.builtin.package:
-        name: "{{ ['libpam-passwdqc', 'passwdqc'] if ansible_facts.os_family == 'Debian' else ['pam_passwdqc', 'passwdqc-utils'] }}"
+        name: "{{ 'passwdqc' if ansible_facts.os_family == 'Debian' else 'passwdqc-utils' }}"
         state: present
 
     - name: Stat the password list and the password filter
@@ -170,6 +172,11 @@
         quiet: true
       when:
         - password_management_filter_status is not skipped
+
+    - name: Install the passwdqc PAM module
+      ansible.builtin.package:
+        name: "{{ 'libpam-passwdqc' if ansible_facts.os_family == 'Debian' else 'pam_passwdqc' }}"
+        state: present
 
 - name: Debian OS family PAM configuration
   become: true
