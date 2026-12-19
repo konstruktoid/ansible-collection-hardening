@@ -81,9 +81,12 @@ def main() -> None:
     parser.add_argument("--source", type=Path, help="use a local copy of ignis-10M.txt instead of downloading it")
     args = parser.parse_args()
 
-    current = set(PASSWORD_LIST.read_bytes().split(b"\n")[:-1])
+    current = {line for line in PASSWORD_LIST.read_bytes().split(b"\n") if line}
     merged = current | {line for line in read_source(args.source).splitlines() if is_wanted(line)}
-    PASSWORD_LIST.write_bytes(b"".join(password + b"\n" for password in sorted(merged)))
+    # The list is also the input of the next run, so an interrupted write must not leave a partial one.
+    new_list = PASSWORD_LIST.with_suffix(".new")
+    new_list.write_bytes(b"".join(password + b"\n" for password in sorted(merged)))
+    new_list.replace(PASSWORD_LIST)
 
     print(
         f"{len(merged)} passwords, {len(merged - current)} added, "
