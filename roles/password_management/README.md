@@ -123,8 +123,13 @@ log in with a password at the same time. Existing hashes keep their cost until t
 offline and compares the whole password. Passwords longer than 256 characters are also rejected. Only new
 passwords are checked, stored hashes cannot be.
 
-By default the filter holds the list shipped with the role, about 245 000 passwords. It misses many
-compromised passwords. For better coverage, build a filter from the
+By default the filter holds the list shipped with the role, about 329 000 passwords. About 90 000 of them have
+at least 15 characters, most of them from the 10 million most common passwords in
+[Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public). `scripts/build_password_list.py` in the repository
+adds them to the list, without email addresses, phone numbers and similar entries.
+
+The list misses many compromised passwords, and no list catches simple variations such as `Summer2026Summer!`.
+For better coverage, build a filter from the
 [Pwned Passwords](https://haveibeenpwned.com/Passwords) NTLM hashes, copy it to the hosts and set
 `password_filter_file`:
 
@@ -227,4 +232,5 @@ The filter is not used for users who are not in `/etc/passwd`, or without a sele
 
 ## License
 
-Apache-2.0
+Apache-2.0. The password list contains entries from Pwdb-Public, which has an MIT license, see
+[`files/LICENSE.Pwdb-Public`](files/LICENSE.Pwdb-Public).
