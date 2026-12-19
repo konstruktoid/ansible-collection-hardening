@@ -11,18 +11,56 @@ argument_specs:
         description: "/etc/login.defs template location."
         type: "path"
         default: "etc/login.defs.j2"
+      login_defs_home_mode:
+        description: "The permissions assigned to a newly created user's home directory."
+        type: "str"
+        default: "0700"
+      login_defs_login_retries:
+        description: "Maximum number of login retries in case of bad password."
+        type: "int"
+        default: 5
+      login_defs_login_timeout:
+        description: "Max time in seconds for login."
+        type: "int"
+        default: 60
+      login_defs_pass_max_days:
+        description: "The maximum number of days a password may be used. If the password is older than this, a password change will be forced."
+        type: "int"
+        default: 99999
+      login_defs_pass_min_days:
+        description: "The minimum number of days allowed between password changes. If a user tries to change their password before this time."
+        type: "int"
+        default: 0
+      login_defs_pass_min_length:
+        description: "The minimum acceptable size for a new password."
+        type: "int"
+        default: 15
+      login_defs_pass_warn_age:
+        description: "The number of days before password expiration that the user will be warned about the impending expiration."
+        type: "int"
+        default: 7
+      login_defs_umask_value:
+        description: >-
+          The UMASK value in login.defs. Defaults to C(umask_value) of the umask role, which
+          writes the same line, so that the two roles do not overwrite each other.
+        type: "str"
+        default: "{{ umask_value | default('0077') }}"
+      login_defs_usergroups_enabled:
+        description: "If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user."
+        type: "bool"
+        default: true
       login_defs:
         type: "dict"
         default:
-          home_mode: "0700"
-          login_retries: 5
-          login_timeout: 60
-          pass_max_days: 60
-          pass_min_days: 1
-          pass_min_length: 15
-          pass_warn_age: 7
-          umask_value: "{{ umask_value | default('0077') }}"
-          usergroups_enabled: true
+          home_mode: "{{ login_defs_home_mode }}"
+          login_retries: "{{ login_defs_login_retries }}"
+          login_timeout: "{{ login_defs_login_timeout }}"
+          pass_max_days: "{{ login_defs_pass_max_days }}"
+          pass_min_days: "{{ login_defs_pass_min_days }}"
+          pass_min_length: "{{ login_defs_pass_min_length }}"
+          pass_warn_age: "{{ login_defs_pass_warn_age }}"
+          umask_value: "{{ login_defs_umask_value }}"
+          usergroups_enabled: "{{ login_defs_usergroups_enabled }}"
         description: "login.defs configuration options."
         options:
           home_mode:
@@ -54,3 +92,15 @@ argument_specs:
           usergroups_enabled:
             description: "If True, userdel will remove the user's group if it's empty, and useradd will create by default a group with the name of the user."
             type: "bool"
+      login_defs_sha_crypt_max_rounds:
+        description: "The maximum number of SHA rounds. Defaults to C(password_sha512_rounds) of the password_management role if set."
+        type: "int"
+        default: "{{ password_sha512_rounds | default(65536) }}"
+      login_defs_sha_crypt_min_rounds:
+        description: "The minimum number of SHA rounds."
+        type: "int"
+        default: 10000
+      login_defs_yescrypt_cost_factor:
+        description: "The yescrypt cost factor. Defaults to C(password_yescrypt_cost_factor) of the password_management role if set."
+        type: "int"
+        default: "{{ password_yescrypt_cost_factor | default(11) }}"

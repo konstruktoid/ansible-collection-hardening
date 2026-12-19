@@ -22,6 +22,7 @@ Defined in `roles/adduser/defaults/main.yml`.
 | --- | --- | --- |
 | `adduser_conf_template` | `"etc/adduser.conf.j2"` | adduser.conf template location. |
 | `useradd_template` | `"etc/default/useradd.j2"` | useradd template location. |
+| `useradd_inactive` | `30` | The number of days after a password expires until the account is disabled. |
 
 ## Tasks
 

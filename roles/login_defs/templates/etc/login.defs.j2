@@ -25,8 +25,8 @@ PASS_MAX_DAYS {{ login_defs.pass_max_days }}
 PASS_MIN_DAYS {{ login_defs.pass_min_days }}
 PASS_MIN_LEN {{ login_defs.pass_min_length }}
 PASS_WARN_AGE {{ login_defs.pass_warn_age }}
-SHA_CRYPT_MAX_ROUNDS 65536
-SHA_CRYPT_MIN_ROUNDS 10000
+SHA_CRYPT_MAX_ROUNDS {{ login_defs_sha_crypt_max_rounds }}
+SHA_CRYPT_MIN_ROUNDS {{ login_defs_sha_crypt_min_rounds }}
 SU_NAME su
 SYSLOG_SG_ENAB yes
 SYSLOG_SU_ENAB yes
@@ -35,5 +35,5 @@ TTYPERM 0600
 UID_MAX 60000
 UID_MIN 1000
 UMASK {{ login_defs.umask_value | default(umask_value | default('0077')) }}
-USERGROUPS_ENAB {{ 'yes' if login_defs.usergroups_enabled else 'no' }}
-YESCRYPT_COST_FACTOR 11
+USERGROUPS_ENAB {{ 'yes' if login_defs.usergroups_enabled | bool else 'no' }}
+YESCRYPT_COST_FACTOR {{ login_defs_yescrypt_cost_factor }}
