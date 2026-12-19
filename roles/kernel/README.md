@@ -54,12 +54,12 @@ present but not active.
 7. Configure page table isolation using grubby
 8. Configure clearing of freed memory
 9. Configure clearing of freed memory using grubby
-10. Configure SLUB debugger poisoning
-11. Configure SLUB debugger poisoning using grubby
-12. Remove SLUB debugger poisoning
-13. Remove SLUB debugger poisoning using grubby
-14. Get kernel command lines
-15. Remove slub_debug=P from the kernel command lines
+10. Get kernel command lines
+11. Set init_on_free in the kernel command lines
+12. Configure SLUB debugger poisoning
+13. Configure SLUB debugger poisoning using grubby
+14. Remove SLUB debugger poisoning
+15. Remove SLUB debugger poisoning using grubby
 16. Configure kernel lockdown
 17. Set kernel lockdown mode as fact
 18. Configure kernel lockdown mode

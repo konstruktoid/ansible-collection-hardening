@@ -96,15 +96,27 @@
         - Update GRUB
 
     - name: Configure clearing of freed memory using grubby
-      ansible.builtin.shell:
-        cmd: |
-          grubby --update-kernel=ALL --remove-args="init_on_free"
-          grubby --update-kernel=ALL --args="init_on_free={{ '1' if kernel_init_on_free else '0' }}"
-      register: kernel_grubby_init_on_free
-      changed_when: false
       when:
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+      block:
+        - name: Get kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --info=ALL
+          register: kernel_grubby_info
+          changed_when: false
+          check_mode: false
+
+        - name: Set init_on_free in the kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --update-kernel=ALL --args="init_on_free={{ '1' if kernel_init_on_free else '0' }}"
+          register: kernel_grubby_init_on_free
+          changed_when: kernel_grubby_init_on_free.rc == 0
+          when:
+            - >-
+              kernel_grubby_info.stdout_lines | select('match', '^args=')
+              | reject('search', '[" ]init_on_free=' ~ ('1' if kernel_init_on_free else '0') ~ '[" ]')
+              | list | length > 0
 
     - name: Configure SLUB debugger poisoning
       ansible.builtin.lineinfile:
@@ -145,27 +157,17 @@
         - Update GRUB
 
     - name: Remove SLUB debugger poisoning using grubby
+      ansible.builtin.command:
+        cmd: grubby --update-kernel=ALL --remove-args="slub_debug=P"
+      register: kernel_grubby_slub_debug
+      changed_when: kernel_grubby_slub_debug.rc == 0
       when:
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
         - not slub_debugger_poisoning
-      block:
-        - name: Get kernel command lines
-          ansible.builtin.command:
-            cmd: grubby --info=ALL
-          register: kernel_grubby_info
-          changed_when: false
-          check_mode: false
-
-        - name: Remove slub_debug=P from the kernel command lines
-          ansible.builtin.command:
-            cmd: grubby --update-kernel=ALL --remove-args="slub_debug=P"
-          register: kernel_grubby_slub_debug
-          changed_when: kernel_grubby_slub_debug.rc == 0
-          when:
-            - >-
-              kernel_grubby_info.stdout_lines | select('match', '^args=')
-              | select('search', '[" ]slub_debug=P[" ]') | list | length > 0
+        - >-
+          kernel_grubby_info.stdout_lines | select('match', '^args=')
+          | select('search', '[" ]slub_debug=P[" ]') | list | length > 0
 
     - name: Configure kernel lockdown
       when:

@@ -30,8 +30,8 @@
   from hosts hardened by earlier releases. Reboot to apply the change. The RHEL 10 STIG also requires
   `page_poison=1` (RHEL-10-701000), see the role README before setting it.
 - Security, breaking: the `sysctl` role now sets `kernel.kexec_load_disabled` to `1`. kdump and `systemctl kexec`
-  stop working, and the value cannot be changed back without a reboot. If you override
-  `generic_sysctl_settings`, add the key to your mapping.
+  can no longer load a kernel image, and the value cannot be changed back without a reboot. An image that is
+  already loaded stays usable until then. If you override `generic_sysctl_settings`, add the key to your mapping.
 
 ## 0.7.0 (2026-12-17)
 
