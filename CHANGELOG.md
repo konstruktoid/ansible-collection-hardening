@@ -24,6 +24,14 @@
   `useradd_inactive` and `password_remember_enforce_for_root`. The defaults are unchanged.
 - Documented that the default yescrypt cost factor, 11, needs 1 GiB of free memory for each password that is
   set or checked. Password changes and logins can fail on hosts with less than 2 GiB of memory.
+- Security, breaking: the `kernel` role now sets `init_on_free=1`, with the new `kernel_init_on_free` variable, and
+  `enable_page_poisoning` and `slub_debugger_poisoning` default to `false`. `slub_debug=P` made the kernel print
+  unhashed addresses, and `page_poison=1` makes the kernel ignore `init_on_free`. The role removes `slub_debug=P`
+  from hosts hardened by earlier releases. Reboot to apply the change. The RHEL 10 STIG also requires
+  `page_poison=1` (RHEL-10-701000), see the role README before setting it.
+- Security, breaking: the `sysctl` role now sets `kernel.kexec_load_disabled` to `1`. kdump and `systemctl kexec`
+  stop working, and the value cannot be changed back without a reboot. If you override
+  `generic_sysctl_settings`, add the key to your mapping.
 
 ## 0.7.0 (2026-12-17)
 
