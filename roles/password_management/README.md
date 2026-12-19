@@ -134,7 +134,8 @@ pwqfilter --create="$(( $(wc -l < ntlm-hashes.txt) * 11 / 10 ))" --hash-ntlm-cp1
 
 `--create` sets the capacity, which has to be larger than the number of hashes.
 
-The role fails before it changes the PAM configuration if the file is missing, empty, truncated or not a filter.
+The role fails before it changes the PAM configuration if the file is missing, empty, truncated, not a filter,
+or created from hashes without a `--hash-*` option.
 
 On EL `passwdqc` is only available from EPEL, so the role installs `epel-release` unless `pam_passwdqc`
 and `passwdqc-utils` are already installed. Without access to EPEL, install the two packages from a
@@ -161,49 +162,50 @@ The filter is not used for users who are not in `/etc/passwd`, or without a sele
 10. Configure faillock.conf
 11. Add cracklib password list
 12. Get the selected authselect profile
-13. Configure the compromised password filter
-14. Set the password filter path
-15. Set the pam_passwdqc options
-16. Install epel-release for passwdqc
-17. Install passwdqc
-18. Stat the password list and the password filter
-19. Build the password filter
-20. Get the password filter status
-21. Get the password filter size
-22. Check that the password filter is complete and not empty
-23. Debian OS family PAM configuration
-24. Configure common-password
-25. Configure common-auth
-26. Configure common-account
-27. Configure login
-28. RedHat OS family PAM configuration
-29. Get the features of the authselect profile
-30. Enable authselect features
-31. Check RedHat PAM files for nullok removal
-32. Remove 'nullok'
-33. Set hashing algorithm for password
-34. Set rounds
-35. Read the authselect PAM files
-36. Check that the PAM files use pam_pwquality
-37. Configure the password filter in the PAM files
-38. Configure pwhistory.conf
-39. Install and configure pwquality
-40. Install pwquality
-41. Configure pwquality
-42. Stat libuser configuration
-43. Set libuser crypt_style
-44. Set crypto policy
-45. Get crypto-policies value
-46. Update crypto-policies
-47. Enable FIPS mode
-48. Read the kernel FIPS mode
-49. Stat fips-mode-setup
-50. Fail when FIPS mode cannot be enabled on a running system
-51. Set the FIPS crypto policy
-52. Set FIPS mode
-53. Add local information to password list
-54. Get all local user accounts
-55. Add local usernames to password list
+13. Warn that the password filter is not used
+14. Configure the compromised password filter
+15. Set the password filter path
+16. Set the pam_passwdqc options
+17. Install epel-release for passwdqc
+18. Install passwdqc
+19. Stat the password list and the password filter
+20. Build the password filter
+21. Get the password filter status
+22. Get the password filter size
+23. Check that the password filter is complete and not empty
+24. Debian OS family PAM configuration
+25. Configure common-password
+26. Configure common-auth
+27. Configure common-account
+28. Configure login
+29. RedHat OS family PAM configuration
+30. Get the features of the authselect profile
+31. Enable authselect features
+32. Check RedHat PAM files for nullok removal
+33. Remove 'nullok'
+34. Set hashing algorithm for password
+35. Set rounds
+36. Read the authselect PAM files
+37. Check that the PAM files use pam_pwquality
+38. Configure the password filter in the PAM files
+39. Configure pwhistory.conf
+40. Install and configure pwquality
+41. Install pwquality
+42. Configure pwquality
+43. Stat libuser configuration
+44. Set libuser crypt_style
+45. Set crypto policy
+46. Get crypto-policies value
+47. Update crypto-policies
+48. Enable FIPS mode
+49. Read the kernel FIPS mode
+50. Stat fips-mode-setup
+51. Fail when FIPS mode cannot be enabled on a running system
+52. Set the FIPS crypto policy
+53. Set FIPS mode
+54. Add local information to password list
+55. Get all local user accounts
+56. Add local usernames to password list
 
 ## Handlers
 

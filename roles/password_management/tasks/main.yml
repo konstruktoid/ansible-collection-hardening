@@ -72,6 +72,15 @@
     - ansible_facts.os_family == "RedHat"
     - manage_pam
 
+- name: Warn that the password filter is not used
+  ansible.builtin.debug:
+    msg: "No authselect profile is selected, new passwords are not checked against the list of compromised passwords."
+  when:
+    - ansible_facts.os_family == "RedHat"
+    - manage_pam
+    - manage_password_filter | bool
+    - password_management_authselect_current.rc != 0
+
 # The PAM stack rejects every password change if the filter is missing, so it is in place before
 # the stack refers to it.
 - name: Configure the compromised password filter
@@ -143,18 +152,21 @@
     - name: Get the password filter size
       ansible.builtin.stat:
         path: "{{ password_management_filter }}"
+        follow: true
         get_checksum: false
       register: password_management_filter_size
 
     # An empty filter rejects nothing and a truncated one rejects every password, but pwqfilter --status
     # only reads the header. The file is a 64 byte header and 4 bytes for each entry of the capacity.
+    # pam_passwdqc also rejects every password if the filter does not name its hash type.
     - name: Check that the password filter is complete and not empty
       ansible.builtin.assert:
         that:
           - "'usage 0 ' not in password_management_filter_status.stdout"
+          - password_management_filter_status.stdout is search('Hash type (MD4|NTLM CP1252),')
           - password_management_filter_size.stat.size == 64 + 4 *
             (password_management_filter_status.stdout | regex_search('Capacity ([0-9]+)', '\\1') | first | int)
-        fail_msg: "{{ password_management_filter }} is empty or truncated."
+        fail_msg: "{{ password_management_filter }} is empty, truncated or created without a hash type."
         quiet: true
       when:
         - password_management_filter_status is not skipped
