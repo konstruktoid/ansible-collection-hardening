@@ -97,6 +97,7 @@ password_remember: 24
 password_remember_enforce_for_root: true
 
 # The number of hashing rounds when the algorithm is sha512, and the cost factor when it is yescrypt.
+# Cost factor 11 needs 1 GiB of free memory for each password that is set or checked.
 password_sha512_rounds: 65536
 password_yescrypt_cost_factor: 11
 

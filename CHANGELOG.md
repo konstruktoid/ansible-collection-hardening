@@ -22,6 +22,8 @@
   history are now variables: `password_sha512_rounds`, `password_yescrypt_cost_factor`,
   `login_defs_sha_crypt_min_rounds`, `login_defs_sha_crypt_max_rounds`, `login_defs_yescrypt_cost_factor`,
   `useradd_inactive` and `password_remember_enforce_for_root`. The defaults are unchanged.
+- Documented that the default yescrypt cost factor, 11, needs 1 GiB of free memory for each password that is
+  set or checked. Password changes and logins can fail on hosts with less than 2 GiB of memory.
 
 ## 0.7.0 (2026-12-17)
 

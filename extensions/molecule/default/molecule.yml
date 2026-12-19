@@ -19,14 +19,14 @@ platforms:
     ssh_user: ubuntu
     ssh_user_group: sudo
     ssh_port: 22202
-    memory: 1024
+    memory: 2048
     cpus: 2
   - name: trixie
     image_url: "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2"
     ssh_user: debian
     ssh_user_group: sudo
     ssh_port: 22203
-    memory: 1024
+    memory: 2048
     cpus: 2
 provisioner:
   name: ansible

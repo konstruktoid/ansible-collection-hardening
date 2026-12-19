@@ -277,7 +277,7 @@ argument_specs:
         type: "int"
         default: 65536
       password_yescrypt_cost_factor:
-        description: "The cost factor when the hashing algorithm is yescrypt."
+        description: "The cost factor when the hashing algorithm is yescrypt. 11 needs 1 GiB of free memory for each password that is set or checked."
         type: "int"
         default: 11
       manage_password_filter:
