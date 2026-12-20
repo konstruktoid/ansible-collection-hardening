@@ -151,6 +151,7 @@ argument_specs:
           kernel.core_pattern: "|/bin/false"
           kernel.core_uses_pid: 1
           kernel.dmesg_restrict: 1
+          kernel.kexec_load_disabled: 1
           kernel.kptr_restrict: 2
           kernel.panic: 60
           kernel.panic_on_oops: 1
@@ -207,6 +208,11 @@ argument_specs:
           kernel.dmesg_restrict:
             description: "If 1, unprivileged users are prevented from using dmesg to view messages from the kernel’s log buffer."
             type: "int"
+          kernel.kexec_load_disabled:
+            description: "If 1, no new kernel image can be loaded with kexec, which kdump also needs. The kernel rejects 0, remove the key to allow kexec."
+            type: "int"
+            choices:
+              - 1
           kernel.kptr_restrict:
             description: "Whether restrictions are placed on exposing kernel addresses via /proc and other interfaces."
             type: "int"

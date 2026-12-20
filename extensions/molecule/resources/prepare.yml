@@ -32,6 +32,28 @@
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
+    - name: Configure the slub_debug=P of earlier releases for the kernel role to remove
+      become: true
+      ansible.builtin.copy:
+        content: |
+          GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX slub_debug=P"
+        dest: /etc/default/grub.d/99-hardening-slub-debug.cfg
+        owner: root
+        group: root
+        mode: "0640"
+      when:
+        - ansible_facts.os_family == "Debian"
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+    - name: Configure the slub_debug=P of earlier releases for the kernel role to remove using grubby
+      become: true
+      ansible.builtin.command:
+        cmd: grubby --update-kernel=ALL --args="slub_debug=P"
+      changed_when: true
+      when:
+        - ansible_facts.os_family == "RedHat"
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
     - name: Install compilers for the compilers role to restrict
       become: true
       ansible.builtin.package:

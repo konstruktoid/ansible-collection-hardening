@@ -80,6 +80,44 @@
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
+    - name: Configure clearing of freed memory
+      ansible.builtin.lineinfile:
+        line: GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX init_on_free={{ '1' if kernel_init_on_free else '0' }}"
+        regexp: "^GRUB_CMDLINE_LINUX="
+        dest: /etc/default/grub.d/99-hardening-init-on-free.cfg
+        state: present
+        create: true
+        mode: "0640"
+        owner: root
+        group: root
+      when:
+        - ansible_facts.os_family == "Debian"
+      notify:
+        - Update GRUB
+
+    - name: Configure clearing of freed memory using grubby
+      when:
+        - ansible_facts.os_family == "RedHat"
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+      block:
+        - name: Get kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --info=ALL
+          register: kernel_grubby_info
+          changed_when: false
+          check_mode: false
+
+        - name: Set init_on_free in the kernel command lines
+          ansible.builtin.command:
+            cmd: grubby --update-kernel=ALL --args="init_on_free={{ '1' if kernel_init_on_free else '0' }}"
+          register: kernel_grubby_init_on_free
+          changed_when: kernel_grubby_init_on_free.rc == 0
+          when:
+            - >-
+              kernel_grubby_info.stdout_lines | select('match', '^args=')
+              | reject('search', '[" ]init_on_free=' ~ ('1' if kernel_init_on_free else '0') ~ '[" ]')
+              | list | length > 0
+
     - name: Configure SLUB debugger poisoning
       ansible.builtin.lineinfile:
         line: GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX slub_debug=P"
@@ -107,6 +145,29 @@
         - ansible_facts.os_family == "RedHat"
         - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
         - slub_debugger_poisoning
+
+    - name: Remove SLUB debugger poisoning
+      ansible.builtin.file:
+        path: /etc/default/grub.d/99-hardening-slub-debug.cfg
+        state: absent
+      when:
+        - ansible_facts.os_family == "Debian"
+        - not slub_debugger_poisoning
+      notify:
+        - Update GRUB
+
+    - name: Remove SLUB debugger poisoning using grubby
+      ansible.builtin.command:
+        cmd: grubby --update-kernel=ALL --remove-args="slub_debug=P"
+      register: kernel_grubby_slub_debug
+      changed_when: kernel_grubby_slub_debug.rc == 0
+      when:
+        - ansible_facts.os_family == "RedHat"
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+        - not slub_debugger_poisoning
+        - >-
+          kernel_grubby_info.stdout_lines | select('match', '^args=')
+          | select('search', '[" ]slub_debug=P[" ]') | list | length > 0
 
     - name: Configure kernel lockdown
       when:

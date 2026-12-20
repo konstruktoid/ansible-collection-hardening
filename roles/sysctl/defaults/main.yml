@@ -12,6 +12,7 @@ generic_sysctl_settings:
   kernel.core_pattern: "|/bin/false" # Specify a core dumpfile pattern name.
   kernel.core_uses_pid: 1 # If 1, the core dump file name will include the PID of the process that created it.
   kernel.dmesg_restrict: 1 # If 1, unprivileged users are prevented from using dmesg to view messages from the kernel’s log buffer.
+  kernel.kexec_load_disabled: 1 # If 1, no new kernel image can be loaded with kexec, which kdump also needs. Cannot be set back to 0 without a reboot.
   kernel.kptr_restrict: 2 # Whether restrictions are placed on exposing kernel addresses via /proc and other interfaces.
   kernel.panic: 60 # The value in this file determines the behaviour of the kernel on a panic.
   kernel.panic_on_oops: 1 # If 1, Panic immediately. If the panic sysctl is also non-zero then the machine will be rebooted.

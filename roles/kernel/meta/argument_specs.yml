@@ -12,7 +12,11 @@ argument_specs:
         type: "bool"
         default: false
       enable_page_poisoning:
-        description: "Enable kernel page poisoning."
+        description: "Enable kernel page poisoning. It makes the kernel ignore init_on_free and init_on_alloc."
+        type: "bool"
+        default: false
+      kernel_init_on_free:
+        description: "Clear freed pages and heap objects (init_on_free). Has no effect while page poisoning is enabled."
         type: "bool"
         default: true
       kernel_lockdown:
@@ -30,6 +34,6 @@ argument_specs:
         type: "bool"
         default: true
       slub_debugger_poisoning:
-        description: "Enable SLUB debugger poisoning."
+        description: "Enable SLUB debugger poisoning. It makes the kernel print unhashed addresses."
         type: "bool"
-        default: true
+        default: false
