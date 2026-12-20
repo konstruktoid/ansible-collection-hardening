@@ -65,14 +65,14 @@ net.ipv4.conf.all.accept_redirects: 0
 net.ipv4.conf.all.accept_source_route: 0
 net.ipv4.conf.all.log_martians: 1
 net.ipv4.conf.all.rp_filter: 1
-net.ipv4.conf.all.secure_redirects: 1
+net.ipv4.conf.all.secure_redirects: 0
 net.ipv4.conf.all.send_redirects: 0
 net.ipv4.conf.all.shared_media: 1
 net.ipv4.conf.default.accept_redirects: 0
 net.ipv4.conf.default.accept_source_route: 0
 net.ipv4.conf.default.log_martians: 1
 net.ipv4.conf.default.rp_filter: 1
-net.ipv4.conf.default.secure_redirects: 1
+net.ipv4.conf.default.secure_redirects: 0
 net.ipv4.conf.default.send_redirects: 0
 net.ipv4.conf.default.shared_media: 1
 net.ipv4.icmp_echo_ignore_broadcasts: 1
@@ -117,6 +117,15 @@ net.ipv6.conf.default.use_tempaddr: 2
 ```
 
 ## Notes
+
+The redirect settings (`accept_redirects`, `send_redirects`, `secure_redirects` and `shared_media`) are also
+written for interfaces that already exist, with the value set for `net.ipv4.conf.default` or
+`net.ipv6.conf.default`. The kernel does not apply `all` and `default` to them: an IPv4 redirect is accepted if
+either `all` or the interface allows it, and for IPv6 only the value of the interface counts. To use another value
+for one interface, add its key, such as `net.ipv4.conf.eth0.accept_redirects`, to the mapping.
+
+`secure_redirects: 0` follows the CIS Benchmarks. It only matters where redirects are accepted and `shared_media`
+is `0`, and there `1` is the stricter value.
 
 `net.mptcp.enabled: 0` stops applications from opening Multipath TCP sockets; programs that ask for
 MPTCP, such as Go listeners, are expected to fall back to plain TCP. It removes the MPTCP listener

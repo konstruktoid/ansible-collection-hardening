@@ -2,8 +2,16 @@
 # Managed by Ansible role {{ ansible_role_name }}
 
 ### IPV4 related settings
-{% for key, value in ipv4_sysctl_settings.items() %}
+{# A change of ip_forward makes the kernel reset conf.all.accept_redirects, so it has to be written first. #}
+{% if 'net.ipv4.ip_forward' in ipv4_sysctl_settings %}
+net.ipv4.ip_forward = {{ ipv4_sysctl_settings['net.ipv4.ip_forward'] }}
+{% endif %}
+{% for key, value in ipv4_sysctl_settings.items() if key != 'net.ipv4.ip_forward' %}
 {{ key }} = {{ value }}
+{% endfor %}
+{# An interface that has an address keeps its own value, and a redirect is accepted if all or the interface allows it. #}
+{% for key, value in ipv4_sysctl_settings.items() if key is match('net\\.ipv4\\.conf\\.default\\.(\\w+_redirects|shared_media)$') %}
+{{ key | replace('.default.', '.*.') }} = {{ value }}
 {% endfor %}
 
 ### Generic sysctl hardening

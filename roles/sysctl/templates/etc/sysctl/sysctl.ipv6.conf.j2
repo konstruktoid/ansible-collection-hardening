@@ -15,4 +15,8 @@ net.ipv6.conf.{{ ipv6_default_interface | regex_replace("\\.", "/") }}.accept_ra
 {% for key, value in ipv6_sysctl_settings.items() %}
 {{ key }} = {{ value }}
 {% endfor %}
+{# The kernel only reads the value of the interface, and default does not change interfaces that already exist. #}
+{% if 'net.ipv6.conf.default.accept_redirects' in ipv6_sysctl_settings %}
+net.ipv6.conf.*.accept_redirects = {{ ipv6_sysctl_settings['net.ipv6.conf.default.accept_redirects'] }}
+{% endif %}
 {% endif %}
