@@ -152,6 +152,19 @@
         - system_has_ipv6
         - disable_ipv6
 
+- name: Verify that the forwarding settings are configured
+  become: true
+  ansible.builtin.command:
+    cmd: grep -Fx "{{ item.setting }} = 0" "{{ sysctl_conf_dir }}/{{ item.file }}"
+  changed_when: false
+  loop:
+    - { file: zz-main-hardening.conf, setting: net.ipv4.conf.all.forwarding }
+    - { file: zz-main-hardening.conf, setting: net.ipv4.conf.all.route_localnet }
+    - { file: zz-main-hardening.conf, setting: net.ipv4.conf.default.forwarding }
+    - { file: zz-ipv6-hardening.conf, setting: net.ipv6.conf.default.forwarding }
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
 - name: Verify that redirects are disabled on every interface
   become: true
   when:

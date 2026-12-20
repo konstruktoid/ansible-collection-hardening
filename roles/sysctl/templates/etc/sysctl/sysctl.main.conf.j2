@@ -2,11 +2,12 @@
 # Managed by Ansible role {{ ansible_role_name }}
 
 ### IPV4 related settings
-{# A change of ip_forward makes the kernel reset conf.all.accept_redirects, so it has to be written first. #}
-{% if 'net.ipv4.ip_forward' in ipv4_sysctl_settings %}
-net.ipv4.ip_forward = {{ ipv4_sysctl_settings['net.ipv4.ip_forward'] }}
-{% endif %}
-{% for key, value in ipv4_sysctl_settings.items() if key != 'net.ipv4.ip_forward' %}
+{# Both keys are the same setting. A change of it makes the kernel reset conf.all.accept_redirects, so write it first. #}
+{% set forwarding_keys = ['net.ipv4.ip_forward', 'net.ipv4.conf.all.forwarding'] %}
+{% for key in forwarding_keys if key in ipv4_sysctl_settings %}
+{{ key }} = {{ ipv4_sysctl_settings[key] }}
+{% endfor %}
+{% for key, value in ipv4_sysctl_settings.items() if key not in forwarding_keys %}
 {{ key }} = {{ value }}
 {% endfor %}
 {# An interface that has an address keeps its own value, and without forwarding either it or all is enough to accept redirects. #}
