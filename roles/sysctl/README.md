@@ -123,8 +123,9 @@ The redirect settings (`accept_redirects`, `send_redirects`, `secure_redirects` 
 written for interfaces that already exist, with the value set for `net.ipv4.conf.default` or
 `net.ipv6.conf.default`. The kernel does not apply `all` and `default` to them. An interface that does not forward
 accepts an IPv4 redirect if either `all` or the interface allows it, one that forwards only if both do. For IPv6
-only the value of the interface counts. To use another value for one interface, add its key, such as
-`net.ipv4.conf.eth0.accept_redirects`, to the mapping.
+only the value of the interface counts. To use another value for one interface, set its key, such as
+`net.ipv6.conf.eth0.accept_redirects`, in a file of your own in `/etc/sysctl.d`. The mappings only accept the
+keys listed above.
 
 `secure_redirects: 0` follows the CIS Benchmarks. It only matters where redirects are accepted and `shared_media`
 is `0`, and there `1` is the stricter value.
