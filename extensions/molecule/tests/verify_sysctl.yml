@@ -152,6 +152,51 @@
         - system_has_ipv6
         - disable_ipv6
 
+- name: Verify that redirects are disabled on every interface
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Get the redirect settings after the reboot
+      ansible.builtin.command:
+        cmd: sysctl -a -r "^net\\.ipv[46]\\.conf\\..+\\.(accept|secure|send)_redirects$"
+      register: sysctl_redirects_boot
+      changed_when: false
+
+    # The state of a host that forwards packets and is hardened while it runs.
+    - name: Enable forwarding and then redirects on every interface
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          echo 1 > /proc/sys/net/ipv4/ip_forward
+          for setting in /proc/sys/net/ipv[46]/conf/*/*_redirects; do
+            echo 1 > "${setting}"
+          done
+      changed_when: true
+
+    - name: Apply the sysctl configuration without a reboot
+      ansible.builtin.systemd_service:
+        name: systemd-sysctl
+        state: restarted
+
+    - name: Get the redirect settings of the running system
+      ansible.builtin.command:
+        cmd: sysctl -a -r "^net\\.ipv[46]\\.conf\\..+\\.(accept|secure|send)_redirects$"
+      register: sysctl_redirects_running
+      changed_when: false
+
+    - name: Verify that every redirect setting is 0
+      ansible.builtin.assert:
+        that:
+          - item.stdout is search("net\\.ipv4\\.conf\\.all\\.accept_redirects = 0")
+          - item.stdout_lines | reject("search", " = 0$") | length == 0
+        fail_msg: "Redirects are enabled: {{ item.stdout_lines | reject('search', ' = 0$') | list }}"
+      loop:
+        - "{{ sysctl_redirects_boot }}"
+        - "{{ sysctl_redirects_running }}"
+      loop_control:
+        label: "{{ item.end }}"
+
 - name: "Stat io_uring_disabled availability"
   become: true
   ansible.builtin.stat:

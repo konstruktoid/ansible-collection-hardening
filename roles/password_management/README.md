@@ -56,7 +56,7 @@ Defined in `roles/password_management/defaults/main.yml`.
 | `pwquality_conf_template` | `"etc/security/pwquality.conf.j2"` | pwquality.conf template location. |
 | `login_template` | `"etc/pam.d/login.j2"` | login template location |
 | `set_crypto_policy` | `true` | Set and use cryptographic policies if `/etc/crypto-policies/config` exists and `set_crypto_policy: true`. |
-| `crypto_policy` | `"DEFAULT"` | The cryptographic policy to set if `set_crypto_policy: true`. |
+| `crypto_policy` | `""` | The cryptographic policy to set if `set_crypto_policy: true`. If empty, the policy of the host is kept, except that `LEGACY` is replaced by `DEFAULT`. |
 | `manage_pam` | `true` | If True, manage PAM configuration files. |
 | `password_remember` | `24` | The number of previous passwords to remember and not allow the user to reuse. |
 | `password_remember_enforce_for_root` | `true` | If True, the password history also applies when root changes a password. |
@@ -201,17 +201,19 @@ The filter is not used for users who are not in `/etc/passwd`, or without a sele
 44. Stat libuser configuration
 45. Set libuser crypt_style
 46. Set crypto policy
-47. Get crypto-policies value
-48. Update crypto-policies
-49. Enable FIPS mode
-50. Read the kernel FIPS mode
-51. Stat fips-mode-setup
-52. Fail when FIPS mode cannot be enabled on a running system
-53. Set the FIPS crypto policy
-54. Set FIPS mode
-55. Add local information to password list
-56. Get all local user accounts
-57. Add local usernames to password list
+47. Check for the LEGACY crypto policy
+48. Replace the LEGACY crypto policy
+49. Get crypto-policies value
+50. Update crypto-policies
+51. Enable FIPS mode
+52. Read the kernel FIPS mode
+53. Stat fips-mode-setup
+54. Fail when FIPS mode cannot be enabled on a running system
+55. Set the FIPS crypto policy
+56. Set FIPS mode
+57. Add local information to password list
+58. Get all local user accounts
+59. Add local usernames to password list
 
 ## Handlers
 

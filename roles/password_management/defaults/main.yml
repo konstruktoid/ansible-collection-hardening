@@ -85,7 +85,8 @@ login_template: "etc/pam.d/login.j2"
 set_crypto_policy: true
 
 # The cryptographic policy to set if C(set_crypto_policy: true).
-crypto_policy: "DEFAULT"
+# If empty, the policy of the host is kept, except that LEGACY is replaced by DEFAULT.
+crypto_policy: ""
 
 # If True, manage PAM configuration files.
 manage_pam: true

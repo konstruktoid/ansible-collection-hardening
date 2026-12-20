@@ -32,14 +32,14 @@ ipv4_sysctl_settings:
   net.ipv4.conf.all.accept_source_route: 0 # If 0, deny IPv4 source routing.
   net.ipv4.conf.all.log_martians: 1 # If 1, log packets with un-routable source addresses to the kernel log.
   net.ipv4.conf.all.rp_filter: 1 # Set the reverse path filtering mode for all interfaces.
-  net.ipv4.conf.all.secure_redirects: 1 # If 1, accept messages only to gateways listed in the interface's current gateway list. Overridden by shared_media.
+  net.ipv4.conf.all.secure_redirects: 0 # If 1, accept messages only to gateways listed in the interface's current gateway list. Overridden by shared_media.
   net.ipv4.conf.all.send_redirects: 0 # If 0, the system does not send ICMP redirect messages.
   net.ipv4.conf.all.shared_media: 1 # If 1, indicates that the media is shared with different subnets, overrides secure_redirects.
   net.ipv4.conf.default.accept_redirects: 0 # If 0, the system does not accept IPv4 redirects on interfaces created later.
   net.ipv4.conf.default.accept_source_route: 0 # If 0, deny IPv4 source routing on interfaces created later.
   net.ipv4.conf.default.log_martians: 1 # If 1, log packets with un-routable source addresses to the kernel log on interfaces created later.
   net.ipv4.conf.default.rp_filter: 1 # Set the reverse path filtering mode for interfaces created later.
-  net.ipv4.conf.default.secure_redirects: 1 # If 1, accept redirects only to listed gateways on interfaces created later. Overridden by shared_media.
+  net.ipv4.conf.default.secure_redirects: 0 # If 1, accept redirects only to listed gateways on interfaces created later. Overridden by shared_media.
   net.ipv4.conf.default.send_redirects: 0 # If 0, the system does not send ICMP redirect messages on interfaces created later.
   net.ipv4.conf.default.shared_media: 1 # If 1, media is shared with different subnets on interfaces created later, overrides secure_redirects.
   net.ipv4.icmp_echo_ignore_broadcasts: 1 # If 1, the system ignores ICMP echo requests sent to broadcast addresses.
