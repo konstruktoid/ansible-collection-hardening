@@ -90,3 +90,24 @@
     - role: konstruktoid.hardening.aide
     - role: konstruktoid.hardening.password_management
     - role: konstruktoid.hardening.file_permissions
+  post_tasks:
+    # disable_ipv6 turns IPv6 off at the reboot in verify.yml, so the IPv6 settings have to be checked here.
+    # A converge after verify.yml has no IPv6 to check. Any other host without IPv6 fails.
+    - name: Verify the IPv6 settings of the running system
+      when:
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+        - ansible_facts.cmdline["ipv6.disable"] | default("0") != "1"
+      block:
+        - name: Get the IPv6 redirect and forwarding settings
+          become: true
+          ansible.builtin.command:
+            cmd: sysctl -a -r "^net\\.ipv6\\.conf\\..+\\.(accept_redirects|forwarding)$"
+          register: converge_ipv6_settings
+          changed_when: false
+
+        - name: Verify that every IPv6 redirect and forwarding setting is 0
+          ansible.builtin.assert:
+            that:
+              - converge_ipv6_settings.stdout_lines | length > 6
+              - converge_ipv6_settings.stdout_lines | reject("search", " = 0$") | length == 0
+            fail_msg: "Unexpected IPv6 settings: {{ converge_ipv6_settings.stdout_lines }}"

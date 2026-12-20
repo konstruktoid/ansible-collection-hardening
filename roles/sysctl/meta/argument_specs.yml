@@ -51,6 +51,7 @@ argument_specs:
           net.ipv6.conf.default.accept_source_route: 0
           net.ipv6.conf.default.autoconf: 0
           net.ipv6.conf.default.dad_transmits: 0
+          net.ipv6.conf.default.forwarding: 0
           net.ipv6.conf.default.max_addresses: 1
           net.ipv6.conf.default.router_solicitations: 0
           net.ipv6.conf.default.use_tempaddr: 2
@@ -104,6 +105,9 @@ argument_specs:
             description: "The amount of Duplicate Address Detection probes to send."
             type: "int"
             default: 0
+          net.ipv6.conf.default.forwarding:
+            description: "If 0, denies IPv6 forwarding on interfaces created later."
+            type: "int"
           net.ipv6.conf.default.max_addresses:
             description: "Maximum number of autoconfigured IPv6 addresses per interface."
             type: "int"
@@ -292,13 +296,16 @@ argument_specs:
         default:
           net.ipv4.conf.all.accept_redirects: 0
           net.ipv4.conf.all.accept_source_route: 0
+          net.ipv4.conf.all.forwarding: 0
           net.ipv4.conf.all.log_martians: 1
+          net.ipv4.conf.all.route_localnet: 0
           net.ipv4.conf.all.rp_filter: 1
           net.ipv4.conf.all.secure_redirects: 0
           net.ipv4.conf.all.send_redirects: 0
           net.ipv4.conf.all.shared_media: 1
           net.ipv4.conf.default.accept_redirects: 0
           net.ipv4.conf.default.accept_source_route: 0
+          net.ipv4.conf.default.forwarding: 0
           net.ipv4.conf.default.log_martians: 1
           net.ipv4.conf.default.rp_filter: 1
           net.ipv4.conf.default.secure_redirects: 0
@@ -323,8 +330,14 @@ argument_specs:
           net.ipv4.conf.all.accept_source_route:
             description: "If 0, deny IPv4 source routing."
             type: "int"
+          net.ipv4.conf.all.forwarding:
+            description: "If 1, the system forwards IPv4 packets between interfaces. The same kernel setting as net.ipv4.ip_forward."
+            type: "int"
           net.ipv4.conf.all.log_martians:
             description: "If 1, log packets with un-routable source addresses to the kernel log."
+            type: "int"
+          net.ipv4.conf.all.route_localnet:
+            description: "If 0, packets from other hosts to or from 127.0.0.0/8 are dropped."
             type: "int"
           net.ipv4.conf.all.rp_filter:
             description: "Set the reverse path filtering mode for all interfaces."
@@ -347,6 +360,9 @@ argument_specs:
             type: "int"
           net.ipv4.conf.default.accept_source_route:
             description: "If 0, deny IPv4 source routing on interfaces created later."
+            type: "int"
+          net.ipv4.conf.default.forwarding:
+            description: "If 1, interfaces created later forward IPv4 packets."
             type: "int"
           net.ipv4.conf.default.log_martians:
             description: "If 1, log packets with un-routable source addresses to the kernel log on interfaces created later."

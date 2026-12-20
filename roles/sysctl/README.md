@@ -64,13 +64,16 @@ user.max_user_namespaces: 0
 ```yaml
 net.ipv4.conf.all.accept_redirects: 0
 net.ipv4.conf.all.accept_source_route: 0
+net.ipv4.conf.all.forwarding: 0
 net.ipv4.conf.all.log_martians: 1
+net.ipv4.conf.all.route_localnet: 0
 net.ipv4.conf.all.rp_filter: 1
 net.ipv4.conf.all.secure_redirects: 0
 net.ipv4.conf.all.send_redirects: 0
 net.ipv4.conf.all.shared_media: 1
 net.ipv4.conf.default.accept_redirects: 0
 net.ipv4.conf.default.accept_source_route: 0
+net.ipv4.conf.default.forwarding: 0
 net.ipv4.conf.default.log_martians: 1
 net.ipv4.conf.default.rp_filter: 1
 net.ipv4.conf.default.secure_redirects: 0
@@ -112,6 +115,7 @@ net.ipv6.conf.default.accept_redirects: 0
 net.ipv6.conf.default.accept_source_route: 0
 net.ipv6.conf.default.autoconf: 0
 net.ipv6.conf.default.dad_transmits: 0
+net.ipv6.conf.default.forwarding: 0
 net.ipv6.conf.default.max_addresses: 1
 net.ipv6.conf.default.router_solicitations: 0
 net.ipv6.conf.default.use_tempaddr: 2
@@ -126,6 +130,10 @@ accepts an IPv4 redirect if either `all` or the interface allows it, one that fo
 only the value of the interface counts. To use another value for one interface, set its key, such as
 `net.ipv6.conf.eth0.accept_redirects`, in a file of your own in `/etc/sysctl.d`. The mappings only accept the
 keys listed above.
+
+`net.ipv4.ip_forward` and `net.ipv4.conf.all.forwarding` are the same kernel setting, and the second one is applied
+last. `net.ipv4.conf.default.forwarding` decides whether interfaces created later, such as container bridges,
+forward packets. Set all three to `1` on hosts that forward IPv4 packets, such as routers and container hosts.
 
 `secure_redirects: 0` follows the CIS Benchmarks. It only matters where redirects are accepted and `shared_media`
 is `0`, and there `1` is the stricter value.
