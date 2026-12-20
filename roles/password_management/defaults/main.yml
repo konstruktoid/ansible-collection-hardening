@@ -32,27 +32,48 @@ faillock_conf_template: "etc/security/faillock.conf.j2"
 # If True, enable and manage pwquality.
 manage_pwquality: true
 
-# pwquality configuration options.
+# pwquality configuration options. Set the pwquality_* variables to change single options.
+pwquality_dcredit: 0 # The maximum credit for having digits in the new password.
+pwquality_dictcheck: true # Check whether the password matches a word in a dictionary.
+pwquality_dictpath: "" # The path to the dictionary file used for password strength checking.
+pwquality_difok: 8 # The number of characters that must be different between the new password and the old one.
+pwquality_enforce_for_root: true # The module will return error on failed check even if the user changing the password is root.
+pwquality_enforcing: true # Reject the password if it fails the checks, otherwise only print the warning.
+pwquality_gecoscheck: true # Check whether the password matches a word in the GECOS field of the user account.
+pwquality_lcredit: 0 # The maximum credit for having lowercase letters in the new password.
+pwquality_local_users_only: true # The module will not test the password quality for users that are not present in the C(/etc/passwd) file.
+pwquality_maxclassrepeat: 0 # Reject passwords which contain more than N consecutive characters of the same class.
+pwquality_maxrepeat: 3 # Reject passwords which contain more than N consecutive characters.
+pwquality_maxsequence: 3 # Reject passwords which contain monotonic character sequences longer than N.
+pwquality_minclass: 0 # The minimum number of character classes that must be present in the new password.
+pwquality_minlen: 15 # The minimum length of the new password.
+pwquality_ocredit: 0 # This is the maximum credit for having other characters in the new password.
+pwquality_retry: 3 # The number of times the user is allowed to retry entering a password that passes the checks.
+pwquality_ucredit: 0 # The maximum credit for having uppercase letters in the new password.
+pwquality_usercheck: true # Check whether the password (with possible modifications) contains the user name in some form.
+pwquality_usersubstr: 3 # Check whether the password contains a substring of at least N length
+
+# Overriding this mapping replaces all of it, so every key has to be present.
 pwquality:
-  dcredit: -1 # The maximum credit for having digits in the new password.
-  dictcheck: true # Check whether the password matches a word in a dictionary.
-  dictpath: "" # The path to the dictionary file used for password strength checking.
-  difok: 8 # The number of characters that must be different between the new password and the old one.
-  enforce_for_root: true # The module will return error on failed check even if the user changing the password is root.
-  enforcing: true # Reject the password if it fails the checks, otherwise only print the warning.
-  gecoscheck: true # Check whether the password matches a word in the GECOS field of the user account.
-  lcredit: -1 # The maximum credit for having lowercase letters in the new password.
-  local_users_only: true # The module will not test the password quality for users that are not present in the C(/etc/passwd) file.
-  maxclassrepeat: 4 # Reject passwords which contain more than N consecutive characters of the same class.
-  maxrepeat: 3 # Reject passwords which contain more than N consecutive characters.
-  maxsequence: 3 # Reject passwords which contain monotonic character sequences longer than N.
-  minclass: 4 # The minimum number of character classes that must be present in the new password.
-  minlen: 15 # The minimum length of the new password.
-  ocredit: -1 # This is the maximum credit for having other characters in the new password.
-  retry: 3 # The number of times the user is allowed to retry entering a password that passes the checks.
-  ucredit: -1 # The maximum credit for having uppercase letters in the new password.
-  usercheck: true # Check whether the password (with possible modifications) contains the user name in some form.
-  usersubstr: 3 # Check whether the password contains a substring of at least N length
+  dcredit: "{{ pwquality_dcredit }}"
+  dictcheck: "{{ pwquality_dictcheck }}"
+  dictpath: "{{ pwquality_dictpath }}"
+  difok: "{{ pwquality_difok }}"
+  enforce_for_root: "{{ pwquality_enforce_for_root }}"
+  enforcing: "{{ pwquality_enforcing }}"
+  gecoscheck: "{{ pwquality_gecoscheck }}"
+  lcredit: "{{ pwquality_lcredit }}"
+  local_users_only: "{{ pwquality_local_users_only }}"
+  maxclassrepeat: "{{ pwquality_maxclassrepeat }}"
+  maxrepeat: "{{ pwquality_maxrepeat }}"
+  maxsequence: "{{ pwquality_maxsequence }}"
+  minclass: "{{ pwquality_minclass }}"
+  minlen: "{{ pwquality_minlen }}"
+  ocredit: "{{ pwquality_ocredit }}"
+  retry: "{{ pwquality_retry }}"
+  ucredit: "{{ pwquality_ucredit }}"
+  usercheck: "{{ pwquality_usercheck }}"
+  usersubstr: "{{ pwquality_usersubstr }}"
 
 # pwquality.conf template location.
 pwquality_conf_template: "etc/security/pwquality.conf.j2"
@@ -71,3 +92,19 @@ manage_pam: true
 
 # The number of previous passwords to remember and not allow the user to reuse.
 password_remember: 24
+
+# If True, the password history also applies when root changes a password.
+password_remember_enforce_for_root: true
+
+# The number of hashing rounds when the algorithm is sha512, and the cost factor when it is yescrypt.
+# Cost factor 11 needs 1 GiB of free memory for each password that is set or checked.
+password_sha512_rounds: 65536
+password_yescrypt_cost_factor: 11
+
+# If True, reject new passwords that are in a list of compromised passwords. Requires
+# C(manage_pam: true), and on EL a selected authselect profile. On EL passwdqc is installed from EPEL.
+manage_password_filter: true
+
+# Path on the managed host to a filter file created with pwqfilter. If empty, the role builds one
+# from the password list it installs.
+password_filter_file: ""
