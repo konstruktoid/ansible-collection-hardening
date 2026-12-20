@@ -18,7 +18,7 @@ platforms:
     ssh_user: ubuntu
     ssh_user_group: sudo
     ssh_port: 22302
-    memory: 1024
+    memory: 2048
     cpus: 2
   - name: forky
     image_url: "https://cloud.debian.org/images/cloud/forky/daily/latest/debian-14-generic-amd64-daily.qcow2"
@@ -26,7 +26,7 @@ platforms:
     ssh_user: debian
     ssh_user_group: sudo
     ssh_port: 22303
-    memory: 1024
+    memory: 2048
     cpus: 2
 provisioner:
   name: ansible
