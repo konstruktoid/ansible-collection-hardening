@@ -71,3 +71,23 @@
       loop:
         - { src: /usr/lib/snapd/snap-fixture, dest: /usr/local/bin/cc-99 }
         - { src: /nonexistent/compiler-fixture, dest: /usr/local/bin/cc-98 }
+
+    - name: Configure a crypto policy for the password_management role to keep
+      become: true
+      when:
+        - ansible_facts.os_family == "RedHat"
+        - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+      block:
+        - name: Create a crypto policy module
+          ansible.builtin.copy:
+            content: |
+              mac@SSH = -HMAC-MD5
+            dest: /etc/crypto-policies/policies/modules/MOLECULE.pmod
+            owner: root
+            group: root
+            mode: "0644"
+
+        - name: Set the crypto policy with the module
+          ansible.builtin.command:
+            cmd: update-crypto-policies --set DEFAULT:MOLECULE
+          changed_when: true

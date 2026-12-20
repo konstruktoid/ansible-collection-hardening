@@ -177,9 +177,11 @@ argument_specs:
             description: "Check whether the password contains a substring of at least N length"
             type: "int"
       crypto_policy:
-        description: "The cryptographic policy to set if C(set_crypto_policy: true)."
+        description:
+          - "The cryptographic policy to set if C(set_crypto_policy: true)."
+          - "If empty, the policy of the host is kept, except that LEGACY is replaced by DEFAULT."
         type: "str"
-        default: "DEFAULT"
+        default: ""
       set_crypto_policy:
         description: "If True, set crypto policy when config exists."
         type: "bool"

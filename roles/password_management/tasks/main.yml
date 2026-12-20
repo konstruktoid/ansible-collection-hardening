@@ -224,6 +224,27 @@
   when:
     - set_crypto_policy
   block:
+    - name: Check for the LEGACY crypto policy
+      ansible.builtin.command:
+        cmd: grep -iqE "^LEGACY(:|$)" /etc/crypto-policies/config
+      register: password_management_legacy_policy
+      changed_when: false
+      failed_when: password_management_legacy_policy.rc > 1
+      check_mode: false
+      when:
+        - crypto_policies_config
+        - crypto_policy | length == 0
+
+    - name: Replace the LEGACY crypto policy
+      ansible.builtin.command:
+        cmd: update-crypto-policies --set DEFAULT
+      register: password_management_replace_legacy
+      changed_when: password_management_replace_legacy.rc == 0
+      when:
+        - crypto_policies_config
+        - crypto_policy | length == 0
+        - password_management_legacy_policy.rc == 0
+
     - name: Get crypto-policies value
       environment:
         PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -234,6 +255,7 @@
       failed_when: crypto_policy_set.rc > 1
       when:
         - crypto_policies_config
+        - crypto_policy | length > 0
 
     - name: Update crypto-policies
       ansible.builtin.command:
@@ -243,12 +265,14 @@
       failed_when: update_crypto_policies.rc != 0
       when:
         - crypto_policies_config
+        - crypto_policy | length > 0
         - crypto_policy_set.rc != 0
         - crypto_policy.split(':')[0] | upper != "FIPS"
 
     - name: Enable FIPS mode
       when:
         - crypto_policies_config
+        - crypto_policy | length > 0
         - crypto_policy_set.rc != 0
         - crypto_policy.split(':')[0] | upper == "FIPS"
       block:
