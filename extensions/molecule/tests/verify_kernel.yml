@@ -48,28 +48,6 @@
         - ansible_facts.os_family == "Debian"
         - allow_virtual_system_calls
 
-    - name: Verify RedHat GRUB page poisoning settings
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          grubby --info="/boot/vmlinuz-$(uname -r)" | grep "page_poison=1"
-      register: audit_grubenv
-      changed_when: false
-      failed_when: audit_grubenv.rc != 0
-      when:
-        - ansible_facts.os_family == "RedHat"
-        - enable_page_poisoning
-
-    - name: Verify Debian GRUB page poisoning settings
-      ansible.builtin.shell:
-        cmd: grep "linux.*page_poison=1" /boot/grub/grub.cfg
-      register: page_grub_cfg
-      changed_when: false
-      failed_when: page_grub_cfg.rc != 0
-      when:
-        - ansible_facts.os_family == "Debian"
-        - enable_page_poisoning
-
     - name: Verify RedHat GRUB page table isolation settings
       ansible.builtin.shell:
         cmd: |
@@ -90,27 +68,51 @@
       when:
         - ansible_facts.os_family == "Debian"
 
-    - name: Verify RedHat GRUB SLUB debugger settings
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          grubby --info="/boot/vmlinuz-$(uname -r)" | grep "slub_debug=P"
-      register: audit_grubenv
+    - name: Get RedHat kernel command lines
+      ansible.builtin.command:
+        cmd: grubby --info=ALL
+      register: kernel_grubby_info
       changed_when: false
-      failed_when: audit_grubenv.rc != 0
       when:
         - ansible_facts.os_family == "RedHat"
-        - slub_debugger_poisoning
 
-    - name: Verify Debian GRUB SLUB debugger settings
-      ansible.builtin.shell:
-        cmd: grep "linux.*slub_debug=P" /boot/grub/grub.cfg
-      register: page_grub_cfg
+    - name: Get Debian kernel command lines
+      ansible.builtin.command:
+        cmd: grep -E "^[[:space:]]*linux[[:space:]]" /boot/grub/grub.cfg
+      register: kernel_grub_cfg
       changed_when: false
-      failed_when: page_grub_cfg.rc != 0
       when:
         - ansible_facts.os_family == "Debian"
-        - slub_debugger_poisoning
+
+    - name: Verify freed memory settings in the boot configuration
+      ansible.builtin.assert:
+        that:
+          - kernel_boot_lines | length > 0
+          - kernel_boot_lines | reject("search", "[ \"]init_on_free=1([ \"]|$)") | length == 0
+          - kernel_boot_lines | reject("search", "[ \"]page_poison=0([ \"]|$)") | length == 0
+          - kernel_boot_lines | select("search", "slub_debug") | length == 0
+        fail_msg: "Unexpected kernel command lines: {{ kernel_boot_lines }}"
+      vars:
+        kernel_boot_lines: >-
+          {{ kernel_grubby_info.stdout_lines | select("match", "^args=")
+          if ansible_facts.os_family == "RedHat"
+          else kernel_grub_cfg.stdout_lines }}
+
+    - name: Get the kernel log of the current boot
+      ansible.builtin.command:
+        cmd: journalctl --dmesg --boot --no-pager --output=cat
+      register: kernel_boot_log
+      changed_when: false
+
+    # page_poison=1 makes the kernel ignore init_on_free=1, so the command line alone does not show that it works.
+    - name: Verify that the running kernel clears freed memory and hashes addresses
+      ansible.builtin.assert:
+        that:
+          - kernel_boot_log.stdout is search("mem auto-init:.*heap free:on")
+          - kernel_boot_log.stdout is not search("shows unhashed kernel memory addresses")
+        fail_msg: >-
+          Expected freed memory to be cleared and addresses to be hashed:
+          {{ kernel_boot_log.stdout_lines | select("search", "mem auto-init|unhashed") | list }}
 
 - name: Verify kernel lockdown
   when:

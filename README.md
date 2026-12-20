@@ -115,7 +115,7 @@ role. See each role's `README.md` for its variables and example usage.
 | [`firewalld`](roles/firewalld/README.md) | An Ansible role to manage firewalld default-deny zone rules. | AlmaLinux/EL |
 | [`issue`](roles/issue/README.md) | Role to update /etc/issue and /etc/motd files using Jinja2 templates. | Debian, AlmaLinux/EL, Ubuntu |
 | [`journald`](roles/journald/README.md) | Configures systemd-journald storage, rotation, and file permissions; installs and configures rsyslog and logrotate for log forwarding and rotation; disables systemd-journal-remote. | Debian, AlmaLinux/EL, Ubuntu |
-| [`kernel`](roles/kernel/README.md) | Hardens the kernel through boot-time parameters: configures virtual syscalls (vsyscall), page poisoning, kernel page-table isolation, SLUB debug poisoning, and kernel lockdown mode, using GRUB or grubby depending on the platform. | Debian, AlmaLinux/EL, Ubuntu |
+| [`kernel`](roles/kernel/README.md) | Hardens the kernel through boot-time parameters: configures virtual syscalls (vsyscall), clearing of freed memory, page poisoning, kernel page-table isolation, SLUB debug poisoning, and kernel lockdown mode, using GRUB or grubby depending on the platform. | Debian, AlmaLinux/EL, Ubuntu |
 | [`kernel_modules`](roles/kernel_modules/README.md) | Kernel module blocklist/blacklist management for AlmaLinux, Debian and Ubuntu. | Debian, AlmaLinux/EL, Ubuntu |
 | [`limits`](roles/limits/README.md) | Configures PAM resource limits in `/etc/security/limits.conf` and systemd-coredump behavior in `coredump.conf`; disables the kdump crash-dump service. | Debian, AlmaLinux/EL, Ubuntu |
 | [`lock_root`](roles/lock_root/README.md) | Lock the root account and remove root SSH authorized_keys. | Debian, AlmaLinux/EL, Ubuntu |

@@ -44,6 +44,7 @@ fs.suid_dumpable: 0
 kernel.core_pattern: '|/bin/false'
 kernel.core_uses_pid: 1
 kernel.dmesg_restrict: 1
+kernel.kexec_load_disabled: 1
 kernel.kptr_restrict: 2
 kernel.panic: 60
 kernel.panic_on_oops: 1
@@ -125,6 +126,11 @@ MPTCP mitigates that flaw, so a patched kernel is still required. The setting is
 namespace and applies to the host namespace only; namespaces created later, such as those of
 containers, start with the kernel default of `1`. Set `net.mptcp.enabled: 1` in
 `generic_sysctl_settings` on hosts that use MPTCP.
+
+`kernel.kexec_load_disabled: 1` stops root from loading a kernel image to start without going through the firmware
+and boot loader. kdump and `systemctl kexec` can then not load or reload an image. An image loaded before the
+setting is applied stays usable until the next reboot. The kernel does not accept `0`, so to allow kexec again,
+remove the key from `generic_sysctl_settings` and reboot.
 
 ## Tasks
 

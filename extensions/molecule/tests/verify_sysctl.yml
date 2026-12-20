@@ -100,6 +100,22 @@
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
+- name: Verify that loading a new kernel is disabled
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Get kernel.kexec_load_disabled
+      become: true
+      ansible.builtin.command:
+        cmd: sysctl -n kernel.kexec_load_disabled
+      register: sysctl_kexec_load_disabled
+      changed_when: false
+
+    - name: Verify kernel.kexec_load_disabled
+      ansible.builtin.assert:
+        that:
+          - sysctl_kexec_load_disabled.stdout == "1"
+
 - name: IPv6 sysctl configuration
   become: true
   when:
