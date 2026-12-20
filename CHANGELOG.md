@@ -15,6 +15,8 @@
   compromised passwords, using `pam_passwdqc`. The default list is the one shipped with the role. Set
   `password_filter_file` to use a larger one, or `manage_password_filter` to `false` to turn the check off.
   On EL the role now installs `epel-release` and `passwdqc` from EPEL, and fails if it cannot.
+- Security: added 84 294 leaked passwords of at least 15 characters to the password list. Only 5 823 of the
+  old entries were long enough to be chosen with the default minimum length. Nothing was removed.
 - Every option in the `login_defs` and `pwquality` mappings now has a variable of its own, for example
   `login_defs_pass_max_days` and `pwquality_minlen`, so one value can be changed without repeating the
   mapping. Playbooks that override a whole mapping keep working.
