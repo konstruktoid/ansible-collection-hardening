@@ -132,7 +132,8 @@ only the value of the interface counts. To use another value for one interface, 
 keys listed above.
 
 `net.ipv4.ip_forward` and `net.ipv4.conf.all.forwarding` are the same kernel setting, and the second one is applied
-last. Set both to `1` on hosts that forward IPv4 packets, such as routers and container hosts.
+last. `net.ipv4.conf.default.forwarding` decides whether interfaces created later, such as container bridges,
+forward packets. Set all three to `1` on hosts that forward IPv4 packets, such as routers and container hosts.
 
 `secure_redirects: 0` follows the CIS Benchmarks. It only matters where redirects are accepted and `shared_media`
 is `0`, and there `1` is the stricter value.

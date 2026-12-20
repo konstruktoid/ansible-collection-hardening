@@ -41,8 +41,8 @@
 - The `sysctl` role now also sets `net.ipv4.conf.all.forwarding`, `net.ipv4.conf.default.forwarding`,
   `net.ipv4.conf.all.route_localnet` and `net.ipv6.conf.default.forwarding` to `0`, as the CIS Benchmarks
   require (`route_localnet` only on Debian and Ubuntu). These are the kernel defaults. If you copied the
-  `ipv4_sysctl_settings` mapping to set `net.ipv4.ip_forward` to `1`, do not add
-  `net.ipv4.conf.all.forwarding: 0`, it turns forwarding off again.
+  `ipv4_sysctl_settings` mapping to set `net.ipv4.ip_forward` to `1`, set both new IPv4 forwarding keys to `1` if
+  you add them. `0` turns forwarding off again, for all interfaces or for those created later.
 - `net.ipv4.conf.all.secure_redirects` and `net.ipv4.conf.default.secure_redirects` now default to `0`, as in the
   CIS Benchmarks. The values have no effect while `shared_media` is `1`, which is the default.
 - Security, breaking: `crypto_policy` in the `password_management` role now defaults to an empty string, which

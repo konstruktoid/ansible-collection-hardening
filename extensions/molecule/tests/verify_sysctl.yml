@@ -162,8 +162,10 @@
     - { file: zz-main-hardening.conf, setting: net.ipv4.conf.all.route_localnet }
     - { file: zz-main-hardening.conf, setting: net.ipv4.conf.default.forwarding }
     - { file: zz-ipv6-hardening.conf, setting: net.ipv6.conf.default.forwarding }
+  # The role does not write the IPv6 file when disable_ipv6 is true.
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+    - item.file != "zz-ipv6-hardening.conf" or not disable_ipv6
 
 - name: Verify that redirects are disabled on every interface
   become: true
