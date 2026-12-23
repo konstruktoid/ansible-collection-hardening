@@ -48,9 +48,10 @@ Test/lint dependencies: `pip install -r requirements.txt` (pins `ansible-core`, 
   `.github/workflows/molecule.yml` remains the PR gate.
 
 While iterating, run `ansible-lint` and only the stage the change affects. When those pass, run the
-full scenario once: `docker`, or `default` where the verifiers skip containers. A full cycle takes
-tens of minutes, so do not rerun a check that passed unless something it covers has changed since.
-Showing a verifier fail before it passes, as described below, is evidence rather than a rerun.
+full `docker` scenario once, and the full `default` scenario once as well where the verifiers skip
+containers. A full cycle takes tens of minutes, so do not rerun a check that passed unless something
+it covers has changed since. Showing a verifier fail before it passes, as described below, is
+evidence rather than a rerun.
 
 There is no per-role test setup: all roles are exercised together via
 `extensions/molecule/resources/converge.yml`, and verified via
