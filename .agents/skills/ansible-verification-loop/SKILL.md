@@ -103,14 +103,14 @@ than by reading the configuration. See
    [references/style-sweeps.md](references/style-sweeps.md) for the reproducible case), so a clean
    lint result before and after is not evidence that it changed nothing. Revert any hunk the change
    does not explain.
-3. Run `tox -e docker` and confirm exit code 0. This installs role dependencies
-   (`requirements.yml`), re-runs `ansible-lint`, then invokes `molecule test -s docker` to converge
-   and verify all roles in containers (almalinux10, ubuntu resolute, debian trixie), including an
-   idempotence check.
-   - While iterating on a single role, use `molecule converge -s docker` / `molecule verify -s
-     docker` instead of the full cycle to save time — but always finish with a full `tox -e docker`
-     (or `molecule test -s docker`, after installing `requirements.yml` and running `ansible-lint`
-     yourself) before treating the change as verified.
+3. Once steps 1 and 2 are clean, run `tox -e docker` and confirm exit code 0. This installs role
+   dependencies (`requirements.yml`), re-runs `ansible-lint`, then invokes `molecule test -s docker`
+   to converge and verify all roles in containers (almalinux10, ubuntu resolute, debian trixie),
+   including an idempotence check.
+   - While iterating, use `molecule converge -s docker` / `molecule verify -s docker` instead of the
+     full cycle. Finish with one full `tox -e docker` (or `molecule test -s docker`, after installing
+     `requirements.yml` and running `ansible-lint` yourself) before treating the change as verified.
+     Repeat the full cycle only if it fails, or if a file it covers changes after it passes.
    - A full cycle can run for tens of minutes, long enough to outlive the process that started it.
      Detach it so the run does not depend on whatever is watching it, bound it with a deadline so a
      hung `tox` or Molecule process cannot run forever, and poll for a sentinel file rather than for
@@ -137,11 +137,10 @@ than by reading the configuration. See
      `${run_dir}` is lost along with the shell that held it — a replacement watcher finds the run by
      globbing `ansible-verify-*` under the temporary directory and takes the newest match with no
      `run.done` in it as a run still going.
-4. If **any** of steps 1-3 fails: fix the issue and return to step 1. All are required gates, and a
-   lint failure counts against the budget exactly as a test failure does. This counts as one
-   attempt. One **attempt** is one full fix-and-rerun cycle: apply fixes for the findings from the
-   previous run, then rerun the verification commands to completion. Reading output or re-reading a
-   file without changing anything is not an attempt.
+4. If **any** of steps 1-3 fails: fix the issue, rerun the check that failed and any check the fix
+   could affect, then continue from there. All are required gates, and a lint failure counts against
+   the budget exactly as a test failure does. One **attempt** is one fix and the reruns it needs, to
+   completion. Reading output or re-reading a file without changing anything is not an attempt.
 5. Repeat until every check passes, bounded as follows:
    - Baseline the loop at 3 attempts.
    - Continue past 3 only while making measurable progress, meaning each cycle ends with strictly
@@ -152,7 +151,7 @@ than by reading the configuration. See
      up. Name the failing check, include its output, and state what was tried.
 
    Stop at 6 attempts regardless. "Strictly fewer findings" permits an unbounded run when each
-   cycle clears one finding out of many, and every cycle here costs a full container converge.
+   cycle clears one finding out of many, and most cycles here cost a container converge.
    Count findings per check rather than as one total, since `ansible-lint` and `molecule` report
    unrelated things: progress means the check that failed improved and no other check regressed.
 6. If Step 5 applied (`.gitignore` or `galaxy.yml` changed, or the collection is being prepared for

@@ -47,6 +47,11 @@ Test/lint dependencies: `pip install -r requirements.txt` (pins `ansible-core`, 
   `workflow_dispatch` only — never on `pull_request`, so it cannot become a required check.
   `.github/workflows/molecule.yml` remains the PR gate.
 
+While iterating, run `ansible-lint` and only the stage the change affects. When those pass, run the
+full scenario once: `docker`, or `default` where the verifiers skip containers. A full cycle takes
+tens of minutes, so do not rerun a check that passed unless something it covers has changed since.
+Showing a verifier fail before it passes, as described below, is evidence rather than a rerun.
+
 There is no per-role test setup: all roles are exercised together via
 `extensions/molecule/resources/converge.yml`, and verified via
 `extensions/molecule/tests/verify_<role>.yml` files included from
@@ -72,30 +77,10 @@ There is no per-role test setup: all roles are exercised together via
 - Many verifiers, including those for sysctl, kernel modules, mounts, and auditd, skip checks in
   containers. A passing `docker` run is not evidence for them: use the `default` scenario.
 
-## Architecture
+## Conventions
 
-- `roles/<name>/{defaults,meta,tasks}/main.yml` — standard Ansible role layout. About
-  two thirds of the roles also have `templates/` or `handlers/`, none has `vars/`; roles without
-  templates mostly use modules such as `lineinfile`, `replace` and `file` directly on the host.
 - `roles/<name>/meta/main.yml` declares `galaxy_info.platforms` per role — keep this in sync with
   any OS-conditional logic added to that role's tasks.
-- `extensions/molecule/` holds the single molecule setup shared by all roles, with scenarios
-  that differ only in how instances are provisioned (all converge/verify the same roles via
-  `resources/`):
-  - `default/` — uses `driver: name: default` and points its
-    `provisioner.playbooks.create`/`destroy` at the shared `resources/create_qemu.yml` and
-    `resources/destroy_qemu.yml`, which boot genericcloud qcow2 images directly via
-    `qemu-system-x86_64` and register them into a dynamic molecule inventory.
-  - `docker/` — `molecule.yml` platform matrix of containers, plus its own `create.yml`/
-    `destroy.yml` using `community.docker.docker_container`.
-  - `resources/converge.yml` — applies every role to the test hosts in a fixed order, with
-    scenario-only variable overrides (e.g. `sudo_su_group`, `ufw_admin_net`).
-  - `resources/prepare.yml` / `resources/verify.yml` — pre-test setup and the entrypoint that
-    includes per-role `tests/verify_<role>.yml` files.
-  - `resources/create_qemu.yml` / `resources/destroy_qemu.yml` — shared QEMU provisioning logic
-    for the `default` scenario (see above).
-- `meta/runtime.yml` sets `requires_ansible`; `galaxy.yml` declares collection metadata,
-  dependencies (`ansible.posix`, `community.crypto`, `community.general`), and `build_ignore`.
 - `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` are the
   authoritative security/quality rules for this repo — follow them for any change here too:
   - Module-first, always FQCN (`ansible.builtin.*`, `ansible.posix.*`, …), never bare module names.
