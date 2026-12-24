@@ -4,7 +4,7 @@ argument_specs:
     short_description: "Kernel module blocklist and blacklist"
     description:
       - "This role blocks and blacklists kernel modules."
-      - "It rebuilds the initramfs of every installed kernel when the blocks change or an image is older than them."
+      - "It rebuilds the initramfs of every installed kernel when the blocks change or an image is outdated."
     author:
       - "Thomas Sjögren (@konstruktoid)"
     options:

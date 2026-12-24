@@ -62,13 +62,25 @@
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
   block:
-    - name: Make an initramfs older than the configuration
+    # dracut removes the image when it fails to write it, update-initramfs keeps the old one.
+    - name: Remove the initramfs of the running kernel
       become: true
       ansible.builtin.file:
-        path: "{{ kernel_modules_initramfs.files[0].path }}"
+        path: "/boot/initramfs-{{ ansible_facts.kernel }}.img"
+        state: absent
+      changed_when: false
+      when:
+        - ansible_facts.os_family == "RedHat"
+
+    - name: Make the initramfs of the running kernel older than the configuration
+      become: true
+      ansible.builtin.file:
+        path: "/boot/initrd.img-{{ ansible_facts.kernel }}"
         modification_time: "202001010000.00"
         state: file
       changed_when: false
+      when:
+        - ansible_facts.os_family == "Debian"
 
     - name: Run the role with an unchanged configuration
       ansible.builtin.include_role:
@@ -81,16 +93,21 @@
   become: true
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  vars:
+    kernel_modules_initramfs_running: >-
+      {{ "/boot/initramfs-" ~ ansible_facts.kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+         else "/boot/initrd.img-" ~ ansible_facts.kernel }}
   block:
     - name: Stat the initramfs
       ansible.builtin.stat:
-        path: "{{ kernel_modules_initramfs.files[0].path }}"
+        path: "{{ kernel_modules_initramfs_running }}"
       register: kernel_modules_initramfs_repeated
 
-    - name: Verify the age of the initramfs
+    - name: Verify that the initramfs exists and is newer than the configuration
       ansible.builtin.assert:
         that:
-          - kernel_modules_initramfs_repeated.stat.mtime > kernel_modules_initramfs.files[0].mtime
+          - kernel_modules_initramfs_repeated.stat.exists
+          - kernel_modules_initramfs_repeated.stat.mtime >= kernel_modules_blocked_stat.stat.mtime
 
 - name: Verify that the role accepts empty lists
   ansible.builtin.include_role:

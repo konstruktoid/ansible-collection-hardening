@@ -47,10 +47,10 @@ The `blacklist` files in `/etc/modprobe.d/` and the `install <module> /bin/true`
 omitted from the lists can load again after the role has run. Lines added to `blacklist-blocked.conf`
 by hand are removed.
 
-When the files change, or when an image is older than the files, the initramfs of every installed
-kernel is rebuilt. A host that boots another kernel then does not load a blocked module before the
-root file system is mounted, and a rebuild that failed is repeated by the next run. This takes longer
-on hosts with many kernels. A host that never updates its images, for example because of
+The initramfs of every installed kernel is rebuilt when the files change, or when an image is older
+than the files or, on EL, missing. A host that boots another kernel then does not load a blocked
+module before the root file system is mounted, and a rebuild that failed is repeated by the next run.
+This takes longer on hosts with many kernels. A host that never updates its images, for example because of
 `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
 The rescue and kdump images, and images of removed kernels, are not rebuilt. dracut only copies
 `/etc/modprobe.d` into host-only images, so in a generic image the blocks do not apply until the
@@ -69,7 +69,7 @@ root file system is mounted.
 7. Allow USB-prefixed kernel modules if USBGuard is used
 8. Blacklist misc kernel modules
 9. Block blacklisted kernel modules
-10. Find initramfs images that are older than the kernel module configuration
+10. Find kernels without an initramfs that is newer than the kernel module configuration
 11. Rebuild the outdated initramfs images
 
 ## Handlers

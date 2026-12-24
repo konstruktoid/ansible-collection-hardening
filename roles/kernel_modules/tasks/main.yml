@@ -80,7 +80,7 @@
         - Rebuild initramfs
 
 # A rebuild that failed, or that another run never got to, would otherwise not be repeated when the files are unchanged.
-- name: Find initramfs images that are older than the kernel module configuration
+- name: Find kernels without an initramfs that is newer than the kernel module configuration
   become: true
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
@@ -113,25 +113,33 @@
           - "vmlinuz-*"
       register: kernel_modules_boot_files
 
-    # The images of kernels that are no longer installed are left out, because the handlers do not rebuild them.
+    # The handlers only rebuild installed kernels, and on the Debian family only those that have an image. dracut removes
+    # the image when it fails to write it, so on the RedHat family a kernel without an image counts as well.
     - name: Rebuild the outdated initramfs images
       ansible.builtin.debug:
-        msg: "Outdated: {{ kernel_modules_outdated_images }}"
+        msg: "Kernels with an outdated or missing initramfs: {{ kernel_modules_outdated_kernels }}"
       changed_when: true
       when:
         - kernel_modules_conf_files.files | length > 0
-        - kernel_modules_outdated_images | length > 0
+        - kernel_modules_outdated_kernels | length > 0
       vars:
-        kernel_modules_kernels: >-
-          {{ kernel_modules_dep_files.files | map(attribute="path") | map("dirname") | map("basename")
-             | intersect(kernel_modules_boot_files.files | map(attribute="path") | map("basename")
-                         | select("match", "vmlinuz-") | map("regex_replace", "^vmlinuz-", "")) }}
+        kernel_modules_image_name: "^(initrd[.]img-|initramfs-)|[.]img$"
         kernel_modules_images: >-
-          {{ (kernel_modules_kernels | map("regex_replace", "^(.+)$", "/boot/initramfs-\\1.img") | list)
-             + (kernel_modules_kernels | map("regex_replace", "^(.+)$", "/boot/initrd.img-\\1") | list) }}
-        kernel_modules_outdated_images: >-
-          {{ kernel_modules_boot_files.files | selectattr("path", "in", kernel_modules_images)
-             | selectattr("mtime", "lt", kernel_modules_conf_files.files | map(attribute="mtime") | max)
-             | map(attribute="path") | list }}
+          {{ kernel_modules_boot_files.files | rejectattr("path", "search", "/vmlinuz-") | list }}
+        kernel_modules_kernels: >-
+          {{ kernel_modules_dep_files.files | map(attribute="path") | map("dirname") | map("basename") | list
+             | intersect(kernel_modules_boot_files.files | map(attribute="path") | select("search", "/vmlinuz-")
+                         | map("basename") | map("regex_replace", "^vmlinuz-", "") | list) }}
+        kernel_modules_kernels_with_image: >-
+          {{ kernel_modules_images | map(attribute="path") | map("basename")
+             | map("regex_replace", kernel_modules_image_name, "") | list }}
+        kernel_modules_kernels_up_to_date: >-
+          {{ kernel_modules_images
+             | selectattr("mtime", "ge", kernel_modules_conf_files.files | map(attribute="mtime") | max)
+             | map(attribute="path") | map("basename") | map("regex_replace", kernel_modules_image_name, "") | list }}
+        kernel_modules_outdated_kernels: >-
+          {{ (kernel_modules_kernels if ansible_facts.os_family == "RedHat"
+              else kernel_modules_kernels | intersect(kernel_modules_kernels_with_image))
+             | difference(kernel_modules_kernels_up_to_date) }}
       notify:
         - Rebuild initramfs
