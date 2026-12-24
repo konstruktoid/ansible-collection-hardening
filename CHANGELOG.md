@@ -52,7 +52,7 @@
   gives no more protection than `2`.
 - Security, breaking: the `disable_wireless` role now blocks the `cfg80211` and `mac80211` kernel modules, with the new
   `disable_wireless_modules_blocklist` variable. Before this change the role did nothing on hosts without
-  NetworkManager, and on the others a Wi-Fi driver could load again after a reboot.
+  NetworkManager, and on the others a Wi-Fi driver could load again after a reboot. Reboot to apply the change.
 - Security, breaking: the `kernel_modules` role now also blocks `6lowpan`, `act_gate`, `amt`, `gtp`, `ieee802154`,
   `l2tp_core`, `memstick`, `videodev` and `x25`, because of flaws published on 2026-12-22. Hosts that use L2TP, GTP or
   AMT tunnels, or any video capture device, must remove the module from the list that contains it. The role README

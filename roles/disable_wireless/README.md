@@ -31,8 +31,11 @@ CVE-2026-157681 in `cfg80211`, CVE-2026-157685 in `mac80211` and CVE-2026-146315
 
 The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`. The initramfs of every installed
 kernel is rebuilt when that file changes. A Wi-Fi driver cannot load without `cfg80211`, so its own name does not have
-to be listed. Drivers that are already loaded stay loaded until the next reboot, unless NetworkManager is installed.
-The role then also turns off the Wi-Fi and WWAN radios and unloads the Wi-Fi drivers.
+to be listed.
+
+Reboot the host after the first run. `cfg80211` can already be loaded, also on hosts without Wi-Fi hardware, and until
+the reboot a Wi-Fi driver can then still load. On hosts with NetworkManager, the role also turns off the Wi-Fi and WWAN
+radios and unloads the Wi-Fi drivers right away.
 
 The role removes the network connection of a host that is managed over Wi-Fi. To allow Wi-Fi again:
 
