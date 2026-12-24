@@ -32,9 +32,9 @@ CVE-2026-157681 in `cfg80211`, CVE-2026-157685 in `mac80211` and CVE-2026-146315
 The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`. A Wi-Fi driver cannot load without
 `cfg80211`, so its own name does not have to be listed.
 
-The initramfs of every installed kernel is rebuilt when that file changes or when an image is older than the file, so a
-rebuild that failed is repeated by the next run. A host that never updates its images, for example because of
-`update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
+The initramfs of every installed kernel is rebuilt when that file changes, or when an image is older than the file or,
+on EL, missing. A rebuild that failed is repeated by the next run. A host that never updates its images, for example
+because of `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
 
 Reboot the host after the first run. `cfg80211` can already be loaded, also on hosts without Wi-Fi hardware, and until
 the reboot a Wi-Fi driver can then still load. On hosts with NetworkManager, the role also turns off the Wi-Fi and WWAN
@@ -57,7 +57,7 @@ Bluetooth.
 
 1. Ensure kmod is installed
 2. Block wireless kernel modules
-3. Find initramfs images that are older than the wireless module configuration
+3. Find kernels without an initramfs that is newer than the wireless module configuration
 4. Rebuild the outdated initramfs images
 5. Disable wireless interfaces
 6. Ensure nmcli is available

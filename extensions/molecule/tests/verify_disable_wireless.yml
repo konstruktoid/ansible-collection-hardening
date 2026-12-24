@@ -110,11 +110,15 @@
 - name: Verify that a missed initramfs rebuild is repeated
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  vars:
+    disable_wireless_initramfs_running: >-
+      {{ "/boot/initramfs-" ~ ansible_facts.kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+         else "/boot/initrd.img-" ~ ansible_facts.kernel }}
   block:
-    - name: Make an initramfs older than the configuration
+    - name: Make the initramfs of the running kernel older than the configuration
       become: true
       ansible.builtin.file:
-        path: "{{ disable_wireless_initramfs.files[0].path }}"
+        path: "{{ disable_wireless_initramfs_running }}"
         modification_time: "202001010000.00"
         state: file
       changed_when: false
@@ -130,13 +134,18 @@
   become: true
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  vars:
+    disable_wireless_initramfs_running: >-
+      {{ "/boot/initramfs-" ~ ansible_facts.kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+         else "/boot/initrd.img-" ~ ansible_facts.kernel }}
   block:
     - name: Stat the initramfs
       ansible.builtin.stat:
-        path: "{{ disable_wireless_initramfs.files[0].path }}"
+        path: "{{ disable_wireless_initramfs_running }}"
       register: disable_wireless_initramfs_repeated
 
-    - name: Verify the age of the initramfs
+    - name: Verify that the initramfs exists and is newer than the configuration
       ansible.builtin.assert:
         that:
-          - disable_wireless_initramfs_repeated.stat.mtime > disable_wireless_initramfs.files[0].mtime
+          - disable_wireless_initramfs_repeated.stat.exists
+          - disable_wireless_initramfs_repeated.stat.mtime >= disable_wireless_conf.stat.mtime
