@@ -53,8 +53,14 @@ known exploit.
 | `videodev` | All Video4Linux devices, and some touchpads and touchscreens, such as those that use `hid-rmi` | CVE-2026-146341, CVE-2026-146342, CVE-2026-146343, CVE-2026-157611, CVE-2026-157612 |
 | `x25` | X.25 networking | CVE-2026-146374 |
 
-Modules that depend on a blocked module cannot load either, for example `mac802154`, `l2tp_ppp` and `uvcvideo`. Newer
-kernels have `v4l2_common` built into `videodev`, so the first name has no effect there.
+Modules that depend on a blocked module cannot load either, for example `mac802154`, `l2tp_ppp` and `uvcvideo`. The
+last three flaws listed for `videodev` are in the buffer code it shares with DVB. DVB devices can only reach that code
+on kernels built with `CONFIG_DVB_MMAP`, which Ubuntu does not set. `v4l2_common` is part of `videodev` in the Ubuntu
+kernel, so the name has no effect there.
+
+An unprivileged user needs a user namespace to reach some of these flaws, such as CVE-2026-146375 and CVE-2026-156717.
+The `sysctl` role turns user namespaces off by default. The blocks also protect hosts that allow them, for example for
+rootless containers.
 
 To keep a module available, set the list that contains it to a complete list that omits it.
 Lists replace the defaults rather than merging with them.

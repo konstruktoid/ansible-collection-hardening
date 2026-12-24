@@ -237,8 +237,8 @@ argument_specs:
           kernel.perf_event_paranoid:
             description:
               - "Controls use of the performance events system by unprivileged users."
-              - >-
-                V(3) on Debian and V(4) on Debian and Ubuntu deny it completely. Other kernels treat both as V(2).
+              - "V(2) lets users open events for their own processes only."
+              - "V(4) denies all use on Debian and Ubuntu, V(3) only on Debian. Elsewhere they are the same as V(2)."
               - "The default is V(2) on the RedHat OS family and V(4) elsewhere."
             type: "int"
             choices:

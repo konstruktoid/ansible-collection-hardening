@@ -148,7 +148,7 @@
             # perf_event_attr: PERF_TYPE_SOFTWARE, size, and the flags disabled, exclude_kernel and exclude_hv
             attr = struct.pack("=IIQQQQQ", 1, 112, 0, 0, 0, 0, 0b1100001).ljust(112, bytes(1))
             libc = ctypes.CDLL(None, use_errno=True)
-            fd = libc.syscall({{ 241 if ansible_facts.architecture == "aarch64" else 298 }}, attr, 0, -1, -1, 0)
+            fd = libc.syscall({{ {"x86_64": 298, "aarch64": 241}[ansible_facts.architecture] }}, attr, 0, -1, -1, 0)
             print("opened" if fd >= 0 else errno.errorcode[ctypes.get_errno()])
       register: sysctl_perf_event_open
       changed_when: false

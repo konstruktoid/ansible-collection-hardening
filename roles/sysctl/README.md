@@ -151,12 +151,19 @@ and boot loader. kdump and `systemctl kexec` can then not load or reload an imag
 setting is applied stays usable until the next reboot. The kernel does not accept `0`, so to allow kexec again,
 remove the key from `generic_sysctl_settings` and reboot.
 
-`kernel.perf_event_paranoid: 4` stops unprivileged users from using `perf_event_open()` at all. The level comes from
-patches in the Debian and Ubuntu kernels, where `3` or higher (Debian) and `4` (Ubuntu) deny all access. Those kernels
-use that level by default. Level `2` still lets every user open events for their own processes, which exposes flaws
-such as CVE-2026-89791, CVE-2026-146294 and CVE-2026-157615. The EL kernel has no level above `2`, and RHEL-10-701040
-requires `2`, so an EL host needs a patched kernel. To let users profile their own processes, set the key to `2` in
-`generic_sysctl_settings`.
+`kernel.perf_event_paranoid: 4` stops unprivileged users from using `perf_event_open()` at all. Level `2` lets every
+user open events for their own processes, which exposes flaws such as CVE-2026-89791, CVE-2026-146294, CVE-2026-146299,
+CVE-2026-157519 and CVE-2026-157615. The levels above `2` are patches in the distribution kernels:
+
+| Level | Debian | Ubuntu | EL |
+| --- | --- | --- | --- |
+| `2` | Own processes only | Own processes only | Own processes only |
+| `3` | Denied, the kernel default | Same as `2` | Same as `2` |
+| `4` | Denied | Denied, the kernel default | Same as `2` |
+
+EL keeps `2` because RHEL-10-701040 (RHEL 10 STIG V1R2) requires that value and a higher one adds no protection. An EL
+host needs a patched kernel. An audit that requires exactly `2` on Debian or Ubuntu reports `4` as a finding. To let
+users profile their own processes, set the key to `2` in `generic_sysctl_settings`.
 
 ## Tasks
 
