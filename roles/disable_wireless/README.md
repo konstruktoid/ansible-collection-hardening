@@ -25,14 +25,19 @@ Defined in `roles/disable_wireless/defaults/main.yml`.
 
 ## Notes
 
-The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`, and the initramfs is rebuilt when
-that file changes. A Wi-Fi driver cannot load without `cfg80211`, so its own name does not have to be listed. Drivers
-that are already loaded stay loaded until the next reboot, unless NetworkManager is installed. The role then also
-turns off the Wi-Fi and WWAN radios and unloads the Wi-Fi drivers.
+The modules are blocked because turning a radio off does not stop its driver from loading at the next boot, and because
+the Wi-Fi code handles data from anyone within radio range. Flaws published on 2026-12-22 include CVE-2026-146313 and
+CVE-2026-157681 in `cfg80211`, CVE-2026-157685 in `mac80211` and CVE-2026-146315 in the `brcmfmac` driver.
+
+The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`. The initramfs of every installed
+kernel is rebuilt when that file changes. A Wi-Fi driver cannot load without `cfg80211`, so its own name does not have
+to be listed. Drivers that are already loaded stay loaded until the next reboot, unless NetworkManager is installed.
+The role then also turns off the Wi-Fi and WWAN radios and unloads the Wi-Fi drivers.
 
 The role removes the network connection of a host that is managed over Wi-Fi. To allow Wi-Fi again, set
 `disable_wireless_modules_blocklist` to `[]`, run the role, and turn the radios on with `nmcli radio all on`, or
-remove `/etc/modprobe.d/disablewireless.conf` and rebuild the initramfs.
+stop using the role, remove `/etc/modprobe.d/disablewireless.conf` and rebuild the initramfs. The role turns the
+radios off again each time it runs.
 
 WWAN modems and Bluetooth do not use these modules. The [`kernel_modules`](../kernel_modules/README.md) role blocks
 Bluetooth.
