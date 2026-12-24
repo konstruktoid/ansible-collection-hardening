@@ -116,6 +116,48 @@
         that:
           - sysctl_kexec_load_disabled.stdout == "1"
 
+- name: Verify that performance events are restricted
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Get kernel.perf_event_paranoid
+      ansible.builtin.command:
+        cmd: sysctl -n kernel.perf_event_paranoid
+      register: sysctl_perf_event_paranoid
+      changed_when: false
+
+    - name: Verify kernel.perf_event_paranoid
+      ansible.builtin.assert:
+        that:
+          - sysctl_perf_event_paranoid.stdout == ("2" if ansible_facts.os_family == "RedHat" else "4")
+
+    # Levels above 2 only exist in the Debian and Ubuntu kernels. Without their patch, 4 means the same as 2.
+    # The script opens a software event for its own process in user space only, which level 2 allows.
+    - name: Open a performance event as an unprivileged user
+      ansible.builtin.command:
+        argv:
+          - runuser
+          - "--user"
+          - nobody
+          - "--"
+          - "{{ ansible_facts.python.executable }}"
+          - "-c"
+          - |
+            import ctypes, errno, struct
+            # perf_event_attr: PERF_TYPE_SOFTWARE, size, and the flags disabled, exclude_kernel and exclude_hv
+            attr = struct.pack("=IIQQQQQ", 1, 112, 0, 0, 0, 0, 0b1100001).ljust(112, bytes(1))
+            libc = ctypes.CDLL(None, use_errno=True)
+            fd = libc.syscall({{ 241 if ansible_facts.architecture == "aarch64" else 298 }}, attr, 0, -1, -1, 0)
+            print("opened" if fd >= 0 else errno.errorcode[ctypes.get_errno()])
+      register: sysctl_perf_event_open
+      changed_when: false
+
+    - name: Verify that only the RedHat family lets an unprivileged user open the event
+      ansible.builtin.assert:
+        that:
+          - sysctl_perf_event_open.stdout == ("opened" if ansible_facts.os_family == "RedHat" else "EACCES")
+
 - name: IPv6 sysctl configuration
   become: true
   when:

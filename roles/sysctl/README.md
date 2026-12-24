@@ -48,7 +48,7 @@ kernel.kexec_load_disabled: 1
 kernel.kptr_restrict: 2
 kernel.panic: 60
 kernel.panic_on_oops: 1
-kernel.perf_event_paranoid: 2
+kernel.perf_event_paranoid: 4 # 2 on the RedHat OS family
 kernel.randomize_va_space: 2
 kernel.sysrq: 0
 kernel.unprivileged_bpf_disabled: 1
@@ -150,6 +150,13 @@ containers, start with the kernel default of `1`. Set `net.mptcp.enabled: 1` in
 and boot loader. kdump and `systemctl kexec` can then not load or reload an image. An image loaded before the
 setting is applied stays usable until the next reboot. The kernel does not accept `0`, so to allow kexec again,
 remove the key from `generic_sysctl_settings` and reboot.
+
+`kernel.perf_event_paranoid: 4` stops unprivileged users from using `perf_event_open()` at all. The level comes from
+patches in the Debian and Ubuntu kernels, where `3` or higher (Debian) and `4` (Ubuntu) deny all access. Those kernels
+use that level by default. Level `2` still lets every user open events for their own processes, which exposes flaws
+such as CVE-2026-89791, CVE-2026-146294 and CVE-2026-157615. The EL kernel has no level above `2`, and RHEL-10-701040
+requires `2`, so an EL host needs a patched kernel. To let users profile their own processes, set the key to `2` in
+`generic_sysctl_settings`.
 
 ## Tasks
 

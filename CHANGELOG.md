@@ -45,6 +45,10 @@
   you add them. `0` turns forwarding off again, for all interfaces or for those created later.
 - `net.ipv4.conf.all.secure_redirects` and `net.ipv4.conf.default.secure_redirects` now default to `0`, as in the
   CIS Benchmarks. The values have no effect while `shared_media` is `1`, which is the default.
+- Security, breaking: the `sysctl` role now sets `kernel.perf_event_paranoid` to `4` on Debian and Ubuntu, and accepts
+  the values `3` and `4`. Unprivileged users can then not use `perf_event_open()`. The old value, `2`, was lower than
+  the default of those kernels and exposed flaws such as CVE-2026-89791 and CVE-2026-146294. EL keeps `2`, as
+  RHEL-10-701040 requires. If you override `generic_sysctl_settings`, change the key in your mapping.
 - Security, breaking: `crypto_policy` in the `password_management` role now defaults to an empty string, which
   keeps the crypto policy of the host and only replaces `LEGACY` by `DEFAULT`. The old default, `DEFAULT`, also
   replaced stricter policies such as `FUTURE`, `FIPS` and `DEFAULT:NO-SHA1`. Set `crypto_policy: DEFAULT` to keep
