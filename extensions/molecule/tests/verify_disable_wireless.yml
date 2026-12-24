@@ -29,3 +29,51 @@
   when:
     - nmcli_check.rc == 0
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+- name: Get the modprobe configuration
+  become: true
+  ansible.builtin.command:
+    cmd: modprobe --showconfig
+  register: disable_wireless_showconfig
+  changed_when: false
+
+- name: Verify that the wireless modules are blocked
+  ansible.builtin.assert:
+    that:
+      - ("install " ~ item ~ " /bin/true") in disable_wireless_showconfig.stdout_lines
+      - ("blacklist " ~ item) in disable_wireless_showconfig.stdout_lines
+  loop:
+    - cfg80211
+    - mac80211
+
+- name: Verify that wireless modules cannot be loaded
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    # iwlwifi has no install command of its own, but needs cfg80211. A host does not have all of the modules.
+    - name: Load the wireless modules and a driver
+      ansible.builtin.command:
+        cmd: "modprobe {{ item }}"
+      register: disable_wireless_load
+      changed_when: false
+      failed_when: false
+      loop:
+        - cfg80211
+        - mac80211
+        - iwlwifi
+
+    - name: Get the loaded modules
+      ansible.builtin.slurp:
+        src: /proc/modules
+      register: disable_wireless_loaded
+
+    - name: Verify that no wireless module is loaded
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_loaded_modules | length == 0
+        fail_msg: "Loaded: {{ disable_wireless_loaded_modules }}"
+      vars:
+        disable_wireless_loaded_modules: >-
+          {{ (disable_wireless_loaded.content | b64decode).splitlines() | map("split") | map("first")
+             | select("in", ["cfg80211", "iwlwifi", "mac80211"]) }}

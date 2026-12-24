@@ -1,4 +1,26 @@
 ---
+- name: Ensure kmod is installed
+  become: true
+  ansible.builtin.package:
+    name: "kmod"
+    state: present
+
+- name: Block wireless kernel modules
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/disablewireless.conf"
+    content: |
+      # Managed by Ansible role {{ ansible_role_name }}
+      {% for module in disable_wireless_modules_blocklist | unique %}
+      blacklist {{ module }}
+      install {{ module }} /bin/true
+      {% endfor %}
+    mode: "0644"
+    owner: "root"
+    group: "root"
+  notify:
+    - Rebuild initramfs
+
 - name: Disable wireless interfaces
   environment:
     PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -49,7 +71,7 @@
           changed_when: false
           failed_when: false
 
-        - name: Disable wireless kernel modules
+        - name: Unload wireless kernel modules
           become: true
           community.general.modprobe:
             name: "{{ item }}"
