@@ -51,6 +51,35 @@
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
   block:
+    - name: Stat the wireless module configuration
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/disablewireless.conf
+      register: disable_wireless_conf
+
+    - name: Find the initramfs images
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+        # The rescue and kdump images are not made by the commands that the role runs.
+        excludes:
+          - "*kdump*"
+          - "*rescue*"
+      register: disable_wireless_initramfs
+
+    - name: Verify that every initramfs is newer than the wireless module configuration
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_initramfs.files | length > 0
+          - disable_wireless_initramfs_old | length == 0
+        fail_msg: "Not rebuilt: {{ disable_wireless_initramfs_old }}"
+        success_msg: "Rebuilt: {{ disable_wireless_initramfs.files | map(attribute='path') | list }}"
+      vars:
+        disable_wireless_initramfs_old: >-
+          {{ disable_wireless_initramfs.files | selectattr("mtime", "lt", disable_wireless_conf.stat.mtime)
+             | map(attribute="path") | list }}
+
     # iwlwifi has no install command of its own, but needs cfg80211. A host does not have all of the modules.
     - name: Load the wireless modules and a driver
       ansible.builtin.command:

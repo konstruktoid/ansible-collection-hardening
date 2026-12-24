@@ -19,7 +19,7 @@
     owner: "root"
     group: "root"
   notify:
-    - Rebuild initramfs
+    - Rebuild initramfs for the wireless blocks
 
 - name: Disable wireless interfaces
   environment:

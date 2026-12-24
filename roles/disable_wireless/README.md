@@ -34,10 +34,13 @@ kernel is rebuilt when that file changes. A Wi-Fi driver cannot load without `cf
 to be listed. Drivers that are already loaded stay loaded until the next reboot, unless NetworkManager is installed.
 The role then also turns off the Wi-Fi and WWAN radios and unloads the Wi-Fi drivers.
 
-The role removes the network connection of a host that is managed over Wi-Fi. To allow Wi-Fi again, set
-`disable_wireless_modules_blocklist` to `[]`, run the role, and turn the radios on with `nmcli radio all on`, or
-stop using the role, remove `/etc/modprobe.d/disablewireless.conf` and rebuild the initramfs. The role turns the
-radios off again each time it runs.
+The role removes the network connection of a host that is managed over Wi-Fi. To allow Wi-Fi again:
+
+1. Set `disable_wireless_modules_blocklist` to `[]` and run the role a last time, or remove
+   `/etc/modprobe.d/disablewireless.conf` and rebuild the initramfs of every kernel.
+2. Stop using the role, because it turns the radios off each time it runs.
+3. On hosts with NetworkManager, turn the radios on with `nmcli radio all on`.
+4. Reboot, or load the Wi-Fi driver.
 
 WWAN modems and Bluetooth do not use these modules. The [`kernel_modules`](../kernel_modules/README.md) role blocks
 Bluetooth.
@@ -59,8 +62,8 @@ Bluetooth.
 
 ## Handlers
 
-- Rebuild initramfs on Debian
-- Rebuild initramfs on RedHat
+- Rebuild initramfs for the wireless blocks on Debian
+- Rebuild initramfs for the wireless blocks on RedHat
 
 ## Example playbook
 

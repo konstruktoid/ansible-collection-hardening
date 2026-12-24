@@ -1,18 +1,19 @@
 ---
-- name: Rebuild initramfs on Debian # noqa: no-changed-when
+# Ansible only runs the last handler of a name, so these names must differ from the ones in kernel_modules.
+- name: Rebuild initramfs for the wireless blocks on Debian # noqa: no-changed-when
   become: true
   ansible.builtin.command:
     cmd: update-initramfs -u -k all
-  listen: Rebuild initramfs
+  listen: Rebuild initramfs for the wireless blocks
   when:
     - ansible_facts.os_family == "Debian"
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
 
-- name: Rebuild initramfs on RedHat # noqa: no-changed-when
+- name: Rebuild initramfs for the wireless blocks on RedHat # noqa: no-changed-when
   become: true
   ansible.builtin.command:
     cmd: dracut --regenerate-all --force
-  listen: Rebuild initramfs
+  listen: Rebuild initramfs for the wireless blocks
   when:
     - ansible_facts.os_family == "RedHat"
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
