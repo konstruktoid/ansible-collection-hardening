@@ -106,3 +106,37 @@
         disable_wireless_loaded_modules: >-
           {{ (disable_wireless_loaded.content | b64decode).splitlines() | map("split") | map("first")
              | select("in", ["cfg80211", "iwlwifi", "mac80211"]) }}
+
+- name: Verify that a missed initramfs rebuild is repeated
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Make an initramfs older than the configuration
+      become: true
+      ansible.builtin.file:
+        path: "{{ disable_wireless_initramfs.files[0].path }}"
+        modification_time: "202001010000.00"
+        state: file
+      changed_when: false
+
+    - name: Run the role with an unchanged configuration
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.disable_wireless
+
+- name: Run the handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify that the initramfs was rebuilt
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the initramfs
+      ansible.builtin.stat:
+        path: "{{ disable_wireless_initramfs.files[0].path }}"
+      register: disable_wireless_initramfs_repeated
+
+    - name: Verify the age of the initramfs
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_initramfs_repeated.stat.mtime > disable_wireless_initramfs.files[0].mtime

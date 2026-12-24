@@ -4,6 +4,7 @@ argument_specs:
     short_description: "Disable wireless interfaces and kernel modules"
     description:
       - "Block the wireless kernel modules, and turn off the wireless interfaces on hosts with NetworkManager."
+      - "The initramfs of every installed kernel is rebuilt when the blocks change or an image is older than them."
     author:
       - "Thomas Sjögren (@konstruktoid)"
     options:

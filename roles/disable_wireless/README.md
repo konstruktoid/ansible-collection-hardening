@@ -29,9 +29,12 @@ The modules are blocked because turning a radio off does not stop its driver fro
 the Wi-Fi code handles data from anyone within radio range. Flaws published on 2026-12-22 include CVE-2026-146313 and
 CVE-2026-157681 in `cfg80211`, CVE-2026-157685 in `mac80211` and CVE-2026-146315 in the `brcmfmac` driver.
 
-The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`. The initramfs of every installed
-kernel is rebuilt when that file changes. A Wi-Fi driver cannot load without `cfg80211`, so its own name does not have
-to be listed.
+The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf`. A Wi-Fi driver cannot load without
+`cfg80211`, so its own name does not have to be listed.
+
+The initramfs of every installed kernel is rebuilt when that file changes or when an image is older than the file, so a
+rebuild that failed is repeated by the next run. A host that never updates its images, for example because of
+`update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
 
 Reboot the host after the first run. `cfg80211` can already be loaded, also on hosts without Wi-Fi hardware, and until
 the reboot a Wi-Fi driver can then still load. On hosts with NetworkManager, the role also turns off the Wi-Fi and WWAN
@@ -54,14 +57,16 @@ Bluetooth.
 
 1. Ensure kmod is installed
 2. Block wireless kernel modules
-3. Disable wireless interfaces
-4. Ensure nmcli is available
-5. Turn off and disable wireless interfaces
-6. Check Wi-Fi radio state
-7. Check WWAN radio state
-8. Turn off wireless interfaces
-9. Get kernel modules
-10. Unload wireless kernel modules
+3. Find initramfs images that are older than the wireless module configuration
+4. Rebuild the outdated initramfs images
+5. Disable wireless interfaces
+6. Ensure nmcli is available
+7. Turn off and disable wireless interfaces
+8. Check Wi-Fi radio state
+9. Check WWAN radio state
+10. Turn off wireless interfaces
+11. Get kernel modules
+12. Unload wireless kernel modules
 
 ## Handlers
 

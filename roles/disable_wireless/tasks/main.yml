@@ -21,6 +21,60 @@
   notify:
     - Rebuild initramfs for the wireless blocks
 
+# A rebuild that failed, or that another run never got to, would otherwise not be repeated when the files are unchanged.
+- name: Find initramfs images that are older than the wireless module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the wireless module configuration
+      ansible.builtin.find:
+        paths: "/etc/modprobe.d"
+        patterns:
+          - "disablewireless.conf"
+      register: disable_wireless_conf_files
+
+    - name: Find the installed kernel modules
+      ansible.builtin.find:
+        paths: "/lib/modules"
+        patterns:
+          - "modules.dep"
+        recurse: true
+        depth: 2
+      register: disable_wireless_dep_files
+
+    - name: Find the kernels and initramfs images
+      ansible.builtin.find:
+        paths: "/boot"
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+          - "vmlinuz-*"
+      register: disable_wireless_boot_files
+
+    # The images of kernels that are no longer installed are left out, because the handlers do not rebuild them.
+    - name: Rebuild the outdated initramfs images
+      ansible.builtin.debug:
+        msg: "Outdated: {{ disable_wireless_outdated_images }}"
+      changed_when: true
+      when:
+        - disable_wireless_conf_files.files | length > 0
+        - disable_wireless_outdated_images | length > 0
+      vars:
+        disable_wireless_kernels: >-
+          {{ disable_wireless_dep_files.files | map(attribute="path") | map("dirname") | map("basename")
+             | intersect(disable_wireless_boot_files.files | map(attribute="path") | map("basename")
+                         | select("match", "vmlinuz-") | map("regex_replace", "^vmlinuz-", "")) }}
+        disable_wireless_images: >-
+          {{ (disable_wireless_kernels | map("regex_replace", "^(.+)$", "/boot/initramfs-\\1.img") | list)
+             + (disable_wireless_kernels | map("regex_replace", "^(.+)$", "/boot/initrd.img-\\1") | list) }}
+        disable_wireless_outdated_images: >-
+          {{ disable_wireless_boot_files.files | selectattr("path", "in", disable_wireless_images)
+             | selectattr("mtime", "lt", disable_wireless_conf_files.files | map(attribute="mtime") | max)
+             | map(attribute="path") | list }}
+      notify:
+        - Rebuild initramfs for the wireless blocks
+
 - name: Disable wireless interfaces
   environment:
     PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
