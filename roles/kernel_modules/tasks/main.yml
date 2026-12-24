@@ -12,6 +12,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablefs.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in fs_modules_blocklist | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -25,6 +26,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablenet.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in net_modules_blocklist | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -52,6 +54,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablemod.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist) | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -65,6 +68,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/blacklist-blocked.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in (fs_modules_blocklist + net_modules_blocklist
              + (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist)) | sort | unique %}
           install {{ module }} /bin/true

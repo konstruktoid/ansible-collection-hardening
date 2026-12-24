@@ -49,6 +49,11 @@
   keeps the crypto policy of the host and only replaces `LEGACY` by `DEFAULT`. The old default, `DEFAULT`, also
   replaced stricter policies such as `FUTURE`, `FIPS` and `DEFAULT:NO-SHA1`. Set `crypto_policy: DEFAULT` to keep
   the old behaviour.
+- Security: the `kernel_modules` role now rebuilds the initramfs of every installed kernel. Before this change it
+  rebuilt one, so a host that booted another kernel could load a blocked module early in the boot. The files that the
+  role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts.
+- Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
+  `misc_modules_blocklist` or `net_modules_blocklist` was empty.
 
 ## 0.7.0 (2026-12-17)
 

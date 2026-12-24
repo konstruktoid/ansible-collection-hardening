@@ -24,6 +24,50 @@
     (misc_modules_usbguard | default([]) if usbguard_installed | default(false)
     else misc_modules_blocklist | default([]))) | sort | unique }}
 
+- name: Verify that the role accepts empty lists
+  ansible.builtin.include_role:
+    name: konstruktoid.hardening.kernel_modules
+    apply:
+      check_mode: true
+  vars:
+    fs_modules_blocklist: []
+    misc_modules_blocklist: []
+    net_modules_blocklist: []
+
+- name: Verify that every initramfs is newer than the kernel module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the blocked kernel module configuration
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/blacklist-blocked.conf
+      register: kernel_modules_blocked_stat
+
+    - name: Find the initramfs images
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+        # The rescue and kdump images are not made by the commands that the role runs.
+        excludes:
+          - "*kdump*"
+          - "*rescue*"
+      register: kernel_modules_initramfs
+
+    - name: Verify the age of the initramfs images
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_initramfs.files | length > 0
+          - kernel_modules_initramfs_old | length == 0
+        fail_msg: "Not rebuilt: {{ kernel_modules_initramfs_old }}"
+        success_msg: "Rebuilt: {{ kernel_modules_initramfs.files | map(attribute='path') | list }}"
+      vars:
+        kernel_modules_initramfs_old: >-
+          {{ kernel_modules_initramfs.files | selectattr("mtime", "lt", kernel_modules_blocked_stat.stat.mtime)
+             | map(attribute="path") | list }}
+
 - name: Read the blocked kernel module configuration
   become: true
   ansible.builtin.slurp:
@@ -33,7 +77,7 @@
 - name: Assert only the configured kernel modules are blocked
   ansible.builtin.assert:
     that:
-      - (kernel_modules_blocked.content | b64decode).splitlines() == kernel_modules_expected
+      - (kernel_modules_blocked.content | b64decode).splitlines() | reject("match", "#") | list == kernel_modules_expected
   vars:
     kernel_modules_expected: >-
       {{ (fs_modules_blocklist + net_modules_blocklist
