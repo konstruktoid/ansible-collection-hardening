@@ -21,8 +21,8 @@ Defined in `roles/kernel_modules/defaults/main.yml`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `fs_modules_blocklist` | `["cramfs", "freevxfs", "hfs", "hfsplus", "jffs2", "squashfs", "udf"]` | Filesystem kernel modules to block and blacklist. |
-| `misc_modules_blocklist` | `["act_pedit", "af_alg", "ah4", "ah6", "algif_aead", "algif_hash", "algif_rng", "algif_skcipher", "bluetooth", "bnep", "btusb", "can", "cpia2", "esp4", "esp6", "firewire-core", "floppy", "ksmbd", "n_hdlc", "net-pf-31", "nlmon", "pcspkr", "rxrpc", "soundcore", "thunderbolt", "usb-midi", "usb-storage", "uvcvideo", "v4l2_common"]` | Misc kernel modules to block and blacklist. |
-| `net_modules_blocklist` | `["atm", "dccp", "ebt_snat", "pppoe", "sctp", "rds", "tipc", "tls"]` | Network kernel modules to block and blacklist. |
+| `misc_modules_blocklist` | `["act_gate", "act_pedit", "af_alg", "ah4", "ah6", "algif_aead", "algif_hash", "algif_rng", "algif_skcipher", "bluetooth", "bnep", "btusb", "can", "cpia2", "esp4", "esp6", "firewire-core", "floppy", "ksmbd", "memstick", "n_hdlc", "net-pf-31", "nlmon", "pcspkr", "rxrpc", "soundcore", "thunderbolt", "usb-midi", "usb-storage", "uvcvideo", "v4l2_common", "videodev"]` | Misc kernel modules to block and blacklist. |
+| `net_modules_blocklist` | `["6lowpan", "amt", "atm", "dccp", "ebt_snat", "gtp", "ieee802154", "l2tp_core", "pppoe", "sctp", "rds", "tipc", "tls", "x25"]` | Network kernel modules to block and blacklist. |
 
 ## Notes
 
@@ -38,6 +38,23 @@ public ZDI-CAN-33367 root exploit depends on them; `ah6` and `pppoe` because of 
 CVE-2026-31431 (Copy Fail) and CVE-2025-39964; `ebt_snat` because of CVE-2026-53266; and `tls`
 because of CVE-2025-39682. CVE-2025-39964, CVE-2025-39682 and CVE-2026-53266 are in the CISA Known
 Exploited Vulnerabilities catalog.
+
+The following are blocked because of flaws published on 2026-12-22 and because few servers need them, not because of a
+known exploit.
+
+| Module | Disables | Reason |
+| --- | --- | --- |
+| `6lowpan`, `ieee802154` | IEEE 802.15.4 and 6LoWPAN networking | CVE-2026-146392, CVE-2026-146393, CVE-2026-146394, CVE-2026-156709, CVE-2026-156717 |
+| `act_gate` | The `tc` gate action, used for time-sensitive networking | CVE-2026-146375 |
+| `amt` | Automatic Multicast Tunneling | CVE-2026-157527, CVE-2026-157528, CVE-2026-157529, CVE-2026-157530 |
+| `gtp` | GTP tunnels, used in mobile core networks | CVE-2026-157640 |
+| `l2tp_core` | All L2TP tunnels, including L2TP/IPsec VPNs | CVE-2026-157461 |
+| `memstick` | Memory Stick card readers | CVE-2026-146336, CVE-2026-146337, CVE-2026-146338, CVE-2026-146339, CVE-2026-146340 |
+| `videodev` | All Video4Linux devices, and some touchpads and touchscreens, such as those that use `hid-rmi` | CVE-2026-146341, CVE-2026-146342, CVE-2026-146343, CVE-2026-157611, CVE-2026-157612 |
+| `x25` | X.25 networking | CVE-2026-146374 |
+
+Modules that depend on a blocked module cannot load either, for example `mac802154`, `l2tp_ppp` and `uvcvideo`. Newer
+kernels have `v4l2_common` built into `videodev`, so the first name has no effect there.
 
 To keep a module available, set the list that contains it to a complete list that omits it.
 Lists replace the defaults rather than merging with them.

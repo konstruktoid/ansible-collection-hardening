@@ -40,3 +40,72 @@
           + (misc_modules_blocklist | reject('match', '^usb-') | list
              if 'usbguard' in ansible_facts.packages else misc_modules_blocklist))
          | sort | unique | map('regex_replace', '^(.*)$', 'install \1 /bin/true') | list }}
+
+- name: Verify that the modules are blocked in the configuration modprobe uses
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Get the modprobe configuration
+      ansible.builtin.command:
+        cmd: modprobe --showconfig
+      register: kernel_modules_showconfig
+      changed_when: false
+
+    - name: Verify the install and blacklist commands
+      ansible.builtin.assert:
+        that:
+          - ("install " ~ item ~ " /bin/true") in kernel_modules_showconfig.stdout_lines
+          - ("blacklist " ~ item) in kernel_modules_showconfig.stdout_lines
+      loop:
+        - 6lowpan
+        - act_gate
+        - amt
+        - gtp
+        - ieee802154
+        - l2tp_core
+        - memstick
+        - videodev
+        - x25
+
+    # Some of these need a blocked module and have no install command of their own. A host does not have all of them.
+    - name: Load the modules and modules that depend on them
+      ansible.builtin.command:
+        cmd: "modprobe {{ item }}"
+      register: kernel_modules_load
+      changed_when: false
+      failed_when: false
+      loop:
+        - 6lowpan
+        - act_gate
+        - amt
+        - gtp
+        - ieee802154
+        - ieee802154_socket
+        - l2tp_ip
+        - l2tp_ppp
+        - mac802154
+        - memstick
+        - ms_block
+        - net-pf-9
+        - rtnl-link-amt
+        - videobuf2_v4l2
+        - videodev
+        - x25
+
+    - name: Get the loaded modules
+      ansible.builtin.slurp:
+        src: /proc/modules
+      register: kernel_modules_loaded
+
+    - name: Verify that none of the modules are loaded
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_loaded_blocked | length == 0
+        fail_msg: "Loaded: {{ kernel_modules_loaded_blocked }}"
+      vars:
+        kernel_modules_loaded_blocked: >-
+          {{ (kernel_modules_loaded.content | b64decode).splitlines() | map("split") | map("first")
+             | select("in", ["6lowpan", "act_gate", "amt", "gtp", "ieee802154", "ieee802154_socket", "l2tp_core",
+                             "l2tp_ip", "l2tp_ppp", "mac802154", "memstick", "ms_block", "videobuf2_v4l2",
+                             "videodev", "x25"]) }}
