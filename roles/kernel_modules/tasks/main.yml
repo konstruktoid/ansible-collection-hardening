@@ -78,3 +78,60 @@
         group: root
       notify:
         - Rebuild initramfs
+
+# A rebuild that failed, or that another run never got to, would otherwise not be repeated when the files are unchanged.
+- name: Find initramfs images that are older than the kernel module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the kernel module configuration
+      ansible.builtin.find:
+        paths: "/etc/modprobe.d"
+        patterns:
+          - "blacklist-blocked.conf"
+          - "disablefs.conf"
+          - "disablemod.conf"
+          - "disablenet.conf"
+      register: kernel_modules_conf_files
+
+    - name: Find the installed kernel modules
+      ansible.builtin.find:
+        paths: "/lib/modules"
+        patterns:
+          - "modules.dep"
+        recurse: true
+        depth: 2
+      register: kernel_modules_dep_files
+
+    - name: Find the kernels and initramfs images
+      ansible.builtin.find:
+        paths: "/boot"
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+          - "vmlinuz-*"
+      register: kernel_modules_boot_files
+
+    # The images of kernels that are no longer installed are left out, because the handlers do not rebuild them.
+    - name: Rebuild the outdated initramfs images
+      ansible.builtin.debug:
+        msg: "Outdated: {{ kernel_modules_outdated_images }}"
+      changed_when: true
+      when:
+        - kernel_modules_conf_files.files | length > 0
+        - kernel_modules_outdated_images | length > 0
+      vars:
+        kernel_modules_kernels: >-
+          {{ kernel_modules_dep_files.files | map(attribute="path") | map("dirname") | map("basename")
+             | intersect(kernel_modules_boot_files.files | map(attribute="path") | map("basename")
+                         | select("match", "vmlinuz-") | map("regex_replace", "^vmlinuz-", "")) }}
+        kernel_modules_images: >-
+          {{ (kernel_modules_kernels | map("regex_replace", "^(.+)$", "/boot/initramfs-\\1.img") | list)
+             + (kernel_modules_kernels | map("regex_replace", "^(.+)$", "/boot/initrd.img-\\1") | list) }}
+        kernel_modules_outdated_images: >-
+          {{ kernel_modules_boot_files.files | selectattr("path", "in", kernel_modules_images)
+             | selectattr("mtime", "lt", kernel_modules_conf_files.files | map(attribute="mtime") | max)
+             | map(attribute="path") | list }}
+      notify:
+        - Rebuild initramfs

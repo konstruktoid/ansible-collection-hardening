@@ -24,16 +24,6 @@
     (misc_modules_usbguard | default([]) if usbguard_installed | default(false)
     else misc_modules_blocklist | default([]))) | sort | unique }}
 
-- name: Verify that the role accepts empty lists
-  ansible.builtin.include_role:
-    name: konstruktoid.hardening.kernel_modules
-    apply:
-      check_mode: true
-  vars:
-    fs_modules_blocklist: []
-    misc_modules_blocklist: []
-    net_modules_blocklist: []
-
 - name: Verify that every initramfs is newer than the kernel module configuration
   become: true
   when:
@@ -67,6 +57,50 @@
         kernel_modules_initramfs_old: >-
           {{ kernel_modules_initramfs.files | selectattr("mtime", "lt", kernel_modules_blocked_stat.stat.mtime)
              | map(attribute="path") | list }}
+
+- name: Verify that a missed initramfs rebuild is repeated
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Make an initramfs older than the configuration
+      become: true
+      ansible.builtin.file:
+        path: "{{ kernel_modules_initramfs.files[0].path }}"
+        modification_time: "202001010000.00"
+        state: file
+      changed_when: false
+
+    - name: Run the role with an unchanged configuration
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.kernel_modules
+
+- name: Run the handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify that the initramfs was rebuilt
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the initramfs
+      ansible.builtin.stat:
+        path: "{{ kernel_modules_initramfs.files[0].path }}"
+      register: kernel_modules_initramfs_repeated
+
+    - name: Verify the age of the initramfs
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_initramfs_repeated.stat.mtime > kernel_modules_initramfs.files[0].mtime
+
+- name: Verify that the role accepts empty lists
+  ansible.builtin.include_role:
+    name: konstruktoid.hardening.kernel_modules
+    apply:
+      check_mode: true
+  vars:
+    fs_modules_blocklist: []
+    misc_modules_blocklist: []
+    net_modules_blocklist: []
 
 - name: Read the blocked kernel module configuration
   become: true

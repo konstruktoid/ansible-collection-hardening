@@ -51,7 +51,8 @@
   the old behaviour.
 - Security: the `kernel_modules` role now rebuilds the initramfs of every installed kernel. Before this change it
   rebuilt one, so a host that booted another kernel could load a blocked module early in the boot. The files that the
-  role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts.
+  role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts. A rebuild
+  that failed is now repeated by the next run.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
 
