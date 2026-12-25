@@ -62,20 +62,41 @@
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
   block:
+    - name: Find the installed kernels
+      become: true
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "vmlinuz-*"
+        excludes:
+          - "*rescue*"
+      register: kernel_modules_vmlinuz
+
+    # Another kernel than the running one, if there is one, because the role must not only look at the running kernel.
+    - name: Select the initramfs of one kernel
+      ansible.builtin.set_fact:
+        kernel_modules_initramfs_target: >-
+          {{ "/boot/initramfs-" ~ kernel_modules_target_kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+             else "/boot/initrd.img-" ~ kernel_modules_target_kernel }}
+      vars:
+        kernel_modules_target_kernel: >-
+          {{ kernel_modules_vmlinuz.files | map(attribute="path") | map("regex_replace", "^/boot/vmlinuz-", "")
+             | reject("equalto", ansible_facts.kernel) | sort | first | default(ansible_facts.kernel) }}
+
     # dracut removes the image when it fails to write it, update-initramfs keeps the old one.
-    - name: Remove the initramfs of the running kernel
+    - name: Remove the initramfs
       become: true
       ansible.builtin.file:
-        path: "/boot/initramfs-{{ ansible_facts.kernel }}.img"
+        path: "{{ kernel_modules_initramfs_target }}"
         state: absent
       changed_when: false
       when:
         - ansible_facts.os_family == "RedHat"
 
-    - name: Make the initramfs of the running kernel older than the configuration
+    - name: Make the initramfs older than the configuration
       become: true
       ansible.builtin.file:
-        path: "/boot/initrd.img-{{ ansible_facts.kernel }}"
+        path: "{{ kernel_modules_initramfs_target }}"
         modification_time: "202001010000.00"
         state: file
       changed_when: false
@@ -93,14 +114,10 @@
   become: true
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
-  vars:
-    kernel_modules_initramfs_running: >-
-      {{ "/boot/initramfs-" ~ ansible_facts.kernel ~ ".img" if ansible_facts.os_family == "RedHat"
-         else "/boot/initrd.img-" ~ ansible_facts.kernel }}
   block:
     - name: Stat the initramfs
       ansible.builtin.stat:
-        path: "{{ kernel_modules_initramfs_running }}"
+        path: "{{ kernel_modules_initramfs_target }}"
       register: kernel_modules_initramfs_repeated
 
     - name: Verify that the initramfs exists and is newer than the configuration
@@ -108,16 +125,38 @@
         that:
           - kernel_modules_initramfs_repeated.stat.exists
           - kernel_modules_initramfs_repeated.stat.mtime >= kernel_modules_blocked_stat.stat.mtime
+        success_msg: "Rebuilt: {{ kernel_modules_initramfs_target }}"
 
-- name: Verify that the role accepts empty lists
+- name: Run the role with empty lists
   ansible.builtin.include_role:
     name: konstruktoid.hardening.kernel_modules
-    apply:
-      check_mode: true
   vars:
     fs_modules_blocklist: []
     misc_modules_blocklist: []
     net_modules_blocklist: []
+
+- name: Read the configuration that the empty lists give
+  become: true
+  ansible.builtin.slurp:
+    src: "/etc/modprobe.d/{{ item }}"
+  register: kernel_modules_empty
+  loop:
+    - blacklist-blocked.conf
+    - disablefs.conf
+    - disablemod.conf
+    - disablenet.conf
+
+- name: Verify that empty lists block nothing
+  ansible.builtin.assert:
+    that:
+      - (item.content | b64decode).splitlines() | reject("match", "#") | list == []
+  loop: "{{ kernel_modules_empty.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Run the role with the default lists again
+  ansible.builtin.include_role:
+    name: konstruktoid.hardening.kernel_modules
 
 - name: Read the blocked kernel module configuration
   become: true

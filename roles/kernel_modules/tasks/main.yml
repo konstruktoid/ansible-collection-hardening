@@ -108,8 +108,7 @@
       ansible.builtin.find:
         paths: "/boot"
         patterns:
-          - "initramfs-*.img"
-          - "initrd.img-*"
+          - "{{ 'initramfs-*.img' if ansible_facts.os_family == 'RedHat' else 'initrd.img-*' }}"
           - "vmlinuz-*"
       register: kernel_modules_boot_files
 
@@ -123,7 +122,7 @@
         - kernel_modules_conf_files.files | length > 0
         - kernel_modules_outdated_kernels | length > 0
       vars:
-        kernel_modules_image_name: "^(initrd[.]img-|initramfs-)|[.]img$"
+        kernel_modules_image_name: "{{ '^initramfs-|[.]img$' if ansible_facts.os_family == 'RedHat' else '^initrd[.]img-' }}"
         kernel_modules_images: >-
           {{ kernel_modules_boot_files.files | rejectattr("path", "search", "/vmlinuz-") | list }}
         kernel_modules_kernels: >-
