@@ -47,8 +47,7 @@
       ansible.builtin.find:
         paths: "/boot"
         patterns:
-          - "initramfs-*.img"
-          - "initrd.img-*"
+          - "{{ 'initramfs-*.img' if ansible_facts.os_family == 'RedHat' else 'initrd.img-*' }}"
           - "vmlinuz-*"
       register: disable_wireless_boot_files
 
@@ -62,7 +61,7 @@
         - disable_wireless_conf_files.files | length > 0
         - disable_wireless_outdated_kernels | length > 0
       vars:
-        disable_wireless_image_name: "^(initrd[.]img-|initramfs-)|[.]img$"
+        disable_wireless_image_name: "{{ '^initramfs-|[.]img$' if ansible_facts.os_family == 'RedHat' else '^initrd[.]img-' }}"
         disable_wireless_images: >-
           {{ disable_wireless_boot_files.files | rejectattr("path", "search", "/vmlinuz-") | list }}
         disable_wireless_kernels: >-
