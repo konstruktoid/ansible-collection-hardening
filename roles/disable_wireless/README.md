@@ -33,8 +33,12 @@ The modules are blacklisted and blocked in `/etc/modprobe.d/disablewireless.conf
 `cfg80211`, so its own name does not have to be listed.
 
 The initramfs of every installed kernel is rebuilt when that file changes, or when an image is older than the file or,
-on EL, missing. A rebuild that failed is repeated by the next run. A host that never updates its images, for example
-because of `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
+on EL, missing. A rebuild that failed is repeated by the next run.
+
+With `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, the images are not rebuilt and stay without
+the new blocks. The role then reports a change and lists the kernels on every run, until the images are rebuilt by hand.
+On Debian and Ubuntu a missing image is not recreated, because the kernel may be meant to boot without one. Use
+`update-initramfs -c -k <version>` to create it.
 
 Reboot the host after the first run. `cfg80211` can already be loaded, also on hosts without Wi-Fi hardware, and until
 the reboot a Wi-Fi driver can then still load. On hosts with NetworkManager, the role also turns off the Wi-Fi and WWAN

@@ -51,8 +51,8 @@
           - "vmlinuz-*"
       register: disable_wireless_boot_files
 
-    # The handlers only rebuild installed kernels, and on the Debian family only those that have an image. dracut removes
-    # the image when it fails to write it, so on the RedHat family a kernel without an image counts as well.
+    # The handlers only rebuild installed kernels, and on the Debian family only those that have an image. dracut can remove
+    # the image when a build fails, so on the RedHat family a kernel without an image counts as well.
     - name: Rebuild the outdated initramfs images
       ansible.builtin.debug:
         msg: "Kernels with an outdated or missing initramfs: {{ disable_wireless_outdated_kernels }}"
