@@ -83,7 +83,7 @@
           {{ kernel_modules_vmlinuz.files | map(attribute="path") | map("regex_replace", "^/boot/vmlinuz-", "")
              | reject("equalto", ansible_facts.kernel) | sort | first | default(ansible_facts.kernel) }}
 
-    # dracut removes the image when it fails to write it, update-initramfs keeps the old one.
+    # dracut can remove the image when a build fails, and the role only recreates it on the RedHat family.
     - name: Remove the initramfs
       become: true
       ansible.builtin.file:

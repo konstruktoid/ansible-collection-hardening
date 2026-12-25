@@ -50,8 +50,13 @@ by hand are removed.
 The initramfs of every installed kernel is rebuilt when the files change, or when an image is older
 than the files or, on EL, missing. A host that boots another kernel then does not load a blocked
 module before the root file system is mounted, and a rebuild that failed is repeated by the next run.
-This takes longer on hosts with many kernels. A host that never updates its images, for example because of
-`update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, reports a change on every run.
+This takes longer on hosts with many kernels.
+
+With `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, the images are not rebuilt
+and stay without the new blocks. The role then reports a change and lists the kernels on every run,
+until the images are rebuilt by hand. On Debian and Ubuntu a missing image is not recreated, because
+the kernel may be meant to boot without one. Use `update-initramfs -c -k <version>` to create it.
+
 The rescue and kdump images, and images of removed kernels, are not rebuilt. dracut only copies
 `/etc/modprobe.d` into host-only images, so in a generic image the blocks do not apply until the
 root file system is mounted.
