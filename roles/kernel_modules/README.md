@@ -63,12 +63,26 @@ The `sysctl` role turns user namespaces off by default. The blocks also protect 
 rootless containers.
 
 To keep a module available, set the list that contains it to a complete list that omits it.
-Lists replace the defaults rather than merging with them.
+Lists replace the defaults rather than merging with them. An empty list, `[]`, blocks nothing.
 
 The `blacklist` files in `/etc/modprobe.d/` and the `install <module> /bin/true` lines in
-`/etc/modprobe.d/blacklist-blocked.conf` are rewritten from the current lists on every run, and the
-initramfs is rebuilt when they change. A module omitted from the lists can load again after the
-role has run. Lines added to `blacklist-blocked.conf` by hand are removed.
+`/etc/modprobe.d/blacklist-blocked.conf` are rewritten from the current lists on every run. A module
+omitted from the lists can load again after the role has run. Lines added to `blacklist-blocked.conf`
+by hand are removed.
+
+The initramfs of every installed kernel is rebuilt when the files change, or when an image is older
+than the files or, on EL, missing. A host that boots another kernel then does not load a blocked
+module before the root file system is mounted, and a rebuild that failed is repeated by the next run.
+This takes longer on hosts with many kernels.
+
+With `update_initramfs=no` in `/etc/initramfs-tools/update-initramfs.conf`, the images are not rebuilt
+and stay without the new blocks. The role then reports a change and lists the kernels on every run,
+until the images are rebuilt by hand. On Debian and Ubuntu a missing image is not recreated, because
+the kernel may be meant to boot without one. Use `update-initramfs -c -k <version>` to create it.
+
+The rescue and kdump images, and images of removed kernels, are not rebuilt. dracut only copies
+`/etc/modprobe.d` into host-only images, so in a generic image the blocks do not apply until the
+root file system is mounted.
 
 ## Tasks
 
@@ -83,6 +97,8 @@ role has run. Lines added to `blacklist-blocked.conf` by hand are removed.
 7. Allow USB-prefixed kernel modules if USBGuard is used
 8. Blacklist misc kernel modules
 9. Block blacklisted kernel modules
+10. Find kernels without an initramfs that is newer than the kernel module configuration
+11. Rebuild the outdated initramfs images
 
 ## Handlers
 

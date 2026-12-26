@@ -24,6 +24,140 @@
     (misc_modules_usbguard | default([]) if usbguard_installed | default(false)
     else misc_modules_blocklist | default([]))) | sort | unique }}
 
+- name: Verify that every initramfs is newer than the kernel module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the blocked kernel module configuration
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/blacklist-blocked.conf
+      register: kernel_modules_blocked_stat
+
+    - name: Find the initramfs images
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+        # The rescue and kdump images are not made by the commands that the role runs.
+        excludes:
+          - "*kdump*"
+          - "*rescue*"
+      register: kernel_modules_initramfs
+
+    - name: Verify the age of the initramfs images
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_initramfs.files | length > 0
+          - kernel_modules_initramfs_old | length == 0
+        fail_msg: "Not rebuilt: {{ kernel_modules_initramfs_old }}"
+        success_msg: "Rebuilt: {{ kernel_modules_initramfs.files | map(attribute='path') | list }}"
+      vars:
+        kernel_modules_initramfs_old: >-
+          {{ kernel_modules_initramfs.files | selectattr("mtime", "lt", kernel_modules_blocked_stat.stat.mtime)
+             | map(attribute="path") | list }}
+
+- name: Verify that a missed initramfs rebuild is repeated
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the installed kernels
+      become: true
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "vmlinuz-*"
+        excludes:
+          - "*rescue*"
+      register: kernel_modules_vmlinuz
+
+    # Another kernel than the running one, if there is one, because the role must not only look at the running kernel.
+    - name: Select the initramfs of one kernel
+      ansible.builtin.set_fact:
+        kernel_modules_initramfs_target: >-
+          {{ "/boot/initramfs-" ~ kernel_modules_target_kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+             else "/boot/initrd.img-" ~ kernel_modules_target_kernel }}
+      vars:
+        kernel_modules_target_kernel: >-
+          {{ kernel_modules_vmlinuz.files | map(attribute="path") | map("regex_replace", "^/boot/vmlinuz-", "")
+             | reject("equalto", ansible_facts.kernel) | sort | first | default(ansible_facts.kernel) }}
+
+    # dracut can remove the image when a build fails, and the role only recreates it on the RedHat family.
+    - name: Remove the initramfs
+      become: true
+      ansible.builtin.file:
+        path: "{{ kernel_modules_initramfs_target }}"
+        state: absent
+      changed_when: false
+      when:
+        - ansible_facts.os_family == "RedHat"
+
+    - name: Make the initramfs older than the configuration
+      become: true
+      ansible.builtin.file:
+        path: "{{ kernel_modules_initramfs_target }}"
+        modification_time: "202001010000.00"
+        state: file
+      changed_when: false
+      when:
+        - ansible_facts.os_family == "Debian"
+
+    - name: Run the role with an unchanged configuration
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.kernel_modules
+
+- name: Run the handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify that the initramfs was rebuilt
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the initramfs
+      ansible.builtin.stat:
+        path: "{{ kernel_modules_initramfs_target }}"
+      register: kernel_modules_initramfs_repeated
+
+    - name: Verify that the initramfs exists and is newer than the configuration
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_initramfs_repeated.stat.exists
+          - kernel_modules_initramfs_repeated.stat.mtime >= kernel_modules_blocked_stat.stat.mtime
+        success_msg: "Rebuilt: {{ kernel_modules_initramfs_target }}"
+
+- name: Run the role with empty lists
+  ansible.builtin.include_role:
+    name: konstruktoid.hardening.kernel_modules
+  vars:
+    fs_modules_blocklist: []
+    misc_modules_blocklist: []
+    net_modules_blocklist: []
+
+- name: Read the configuration that the empty lists give
+  become: true
+  ansible.builtin.slurp:
+    src: "/etc/modprobe.d/{{ item }}"
+  register: kernel_modules_empty
+  loop:
+    - blacklist-blocked.conf
+    - disablefs.conf
+    - disablemod.conf
+    - disablenet.conf
+
+- name: Verify that empty lists block nothing
+  ansible.builtin.assert:
+    that:
+      - (item.content | b64decode).splitlines() | reject("match", "#") | list == []
+  loop: "{{ kernel_modules_empty.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Run the role with the default lists again
+  ansible.builtin.include_role:
+    name: konstruktoid.hardening.kernel_modules
+
 - name: Read the blocked kernel module configuration
   become: true
   ansible.builtin.slurp:
@@ -33,7 +167,7 @@
 - name: Assert only the configured kernel modules are blocked
   ansible.builtin.assert:
     that:
-      - (kernel_modules_blocked.content | b64decode).splitlines() == kernel_modules_expected
+      - (kernel_modules_blocked.content | b64decode).splitlines() | reject("match", "#") | list == kernel_modules_expected
   vars:
     kernel_modules_expected: >-
       {{ (fs_modules_blocklist + net_modules_blocklist
