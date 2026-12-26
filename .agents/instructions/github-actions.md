@@ -1,5 +1,11 @@
 ---
-applyTo: ".github/workflows/**/*.yml,.github/workflows/**/*.yaml,action.yml,action.yaml,.github/actions/**/*.yml,.github/actions/**/*.yaml"
+paths:
+  - ".github/workflows/**/*.yml"
+  - ".github/workflows/**/*.yaml"
+  - "action.yml"
+  - "action.yaml"
+  - ".github/actions/**/*.yml"
+  - ".github/actions/**/*.yaml"
 ---
 
 # Enterprise GitHub Actions Security Instructions

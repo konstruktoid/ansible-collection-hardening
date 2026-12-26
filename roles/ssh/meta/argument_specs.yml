@@ -77,7 +77,7 @@ argument_specs:
         default: false
       sshd_ciphers:
         description:
-          - "Specifies the ciphers allowed. Multiple ciphers must be comma-separated."
+          - "Specifies the ciphers allowed."
           - "Written to the sshd and ssh client configuration when C(use_crypto_policies) is false, and always on the Debian OS family."
         type: "list"
         elements: "str"
@@ -90,7 +90,7 @@ argument_specs:
         type: "int"
         default: 1
       sshd_client_alive_interval:
-        description: "Sets a timeout interval in seconds after which if no data has been received from the client, sshd will send a message channel to request a response
+        description: "Sets a timeout interval in seconds after which if no data has been received from the client, sshd will send a message requesting a response
           from the client."
         type: "int"
         default: 200
@@ -371,7 +371,7 @@ argument_specs:
         type: "bool"
         default: false
       sshd_rekey_limit:
-        description: "Specifies the maximum amount of data that may be transmitted before the session key is renegotiated, optionally followed a maximum amount of
+        description: "Specifies the maximum amount of data that may be transmitted before the session key is renegotiated, optionally followed by a maximum amount of
           time that may pass before the session key is renegotiated."
         type: "str"
         default: "512M 1h"
@@ -442,7 +442,7 @@ argument_specs:
         type: "path"
         default: "usr/lib/tmpfiles.d/ssh.conf.j2"
       sshd_trusted_user_ca_keys_base64:
-        description: "Public keys of trusted certificate authoritites in base64 format."
+        description: "Public keys of trusted certificate authorities in base64 format."
         type: "str"
         default: ""
       sshd_trusted_user_ca_keys_file:
@@ -474,7 +474,9 @@ argument_specs:
         type: "bool"
         default: true
       sshd_use_privilege_separation:
-        description: "Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic."
+        description:
+          - "Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic."
+          - "Only written for OpenSSH before 7.5."
         type: "str"
         default: "sandbox"
         choices:

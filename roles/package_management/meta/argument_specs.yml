@@ -1,9 +1,9 @@
 ---
 argument_specs:
   main:
-    short_description: "Configure the APT and DNF and optionally upgrade the installed packages to the latest version."
+    short_description: "Configure APT and DNF, and optionally upgrade the installed packages to the latest version."
     description:
-      - "Configure the APT and DNF and optionally upgrade the installed packages to the latest version."
+      - "Configure APT and DNF, and optionally upgrade the installed packages to the latest version."
       - >-
         On the Debian family, APT download retries are disabled by default to mitigate CVE-2026-109518,
         and the official archive sources are changed to HTTPS. Upgrading C(apt) is still required.
