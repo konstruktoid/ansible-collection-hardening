@@ -1,1 +1,5 @@
 ---
+# Wireless kernel modules to block and blacklist. Every Wi-Fi driver needs cfg80211.
+disable_wireless_modules_blocklist:
+  - "cfg80211"
+  - "mac80211"
