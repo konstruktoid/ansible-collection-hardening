@@ -28,7 +28,7 @@ argument_specs:
         type: "int"
         default: 99999
       login_defs_pass_min_days:
-        description: "The minimum number of days allowed between password changes. If a user tries to change their password before this time."
+        description: "The minimum number of days allowed between password changes."
         type: "int"
         default: 0
       login_defs_pass_min_length:
@@ -76,7 +76,7 @@ argument_specs:
             description: "The maximum number of days a password may be used. If the password is older than this, a password change will be forced."
             type: "int"
           pass_min_days:
-            description: "The minimum number of days allowed between password changes. If a user tries to change their password before this time."
+            description: "The minimum number of days allowed between password changes."
             type: "int"
           pass_min_length:
             description: "The minimum acceptable size for a new password."

@@ -152,9 +152,10 @@ role. See each role's `README.md` for its variables and example usage.
   Ubuntu containers, checks idempotence, and runs the verifiers in
   `extensions/molecule/tests/`.
 - `tox -e docker` runs `ansible-lint` followed by `molecule test -s docker`.
-- `tox -e devel` and `tox -e upstream` run the same suite against the
-  `default` scenario and against unpinned upstream
-  `ansible-core`/`ansible-lint`, respectively.
+- `tox -e qemu` and `tox -e devel` run the same suite against the `default`
+  scenario.
+- `tox -e upstream` and `tox -e docker-upstream` run the `default` and `docker`
+  scenarios against upstream `ansible-core`, `ansible-lint`, and `molecule`.
 - The `default` scenario (`extensions/molecule/default`) boots the same three
   platforms as genericcloud qcow2 images directly under
   `qemu-system-x86_64`, instead of containers. It requires

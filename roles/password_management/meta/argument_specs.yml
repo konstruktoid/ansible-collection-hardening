@@ -286,6 +286,7 @@ argument_specs:
         description:
           - "If True, reject new passwords that are in a list of compromised passwords."
           - "Requires C(manage_pam: true), and on EL a selected C(authselect) profile. On EL C(passwdqc) is installed from EPEL."
+          - "Only warns if C(pwquality_enforcing) is false, or for root if C(pwquality_enforce_for_root) is false."
         type: "bool"
         default: true
       password_filter_file:
