@@ -1,0 +1,19 @@
+---
+argument_specs:
+  main:
+    short_description: "Disable wireless interfaces and kernel modules"
+    description:
+      - "Block the wireless kernel modules, and turn off the wireless interfaces on hosts with NetworkManager."
+      - "The initramfs of every installed kernel is rebuilt when the blocks change or an image is outdated."
+    author:
+      - "Thomas Sjögren (@konstruktoid)"
+    options:
+      disable_wireless_modules_blocklist:
+        description:
+          - "Wireless kernel modules to block and blacklist. Every Wi-Fi driver needs C(cfg80211)."
+          - "Set it to an empty list to block no modules. The role still turns off the radios with NetworkManager."
+        type: "list"
+        elements: "str"
+        default:
+          - "cfg80211"
+          - "mac80211"

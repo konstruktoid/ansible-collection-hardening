@@ -1,4 +1,87 @@
 ---
+- name: Ensure kmod is installed
+  become: true
+  ansible.builtin.package:
+    name: "kmod"
+    state: present
+
+- name: Block wireless kernel modules
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/disablewireless.conf"
+    content: |
+      # Managed by Ansible role {{ ansible_role_name }}
+      {% for module in disable_wireless_modules_blocklist | unique %}
+      blacklist {{ module }}
+      install {{ module }} /bin/true
+      {% endfor %}
+    mode: "0644"
+    owner: "root"
+    group: "root"
+  notify:
+    - Rebuild initramfs for the wireless blocks
+
+# A rebuild that failed, or that another run never got to, would otherwise not be repeated when the files are unchanged.
+- name: Find kernels without an initramfs that is newer than the wireless module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the wireless module configuration
+      ansible.builtin.find:
+        paths: "/etc/modprobe.d"
+        patterns:
+          - "disablewireless.conf"
+      register: disable_wireless_conf_files
+
+    - name: Find the installed kernel modules
+      ansible.builtin.find:
+        paths: "/lib/modules"
+        patterns:
+          - "modules.dep"
+        recurse: true
+        depth: 2
+      register: disable_wireless_dep_files
+
+    - name: Find the kernels and initramfs images
+      ansible.builtin.find:
+        paths: "/boot"
+        patterns:
+          - "{{ 'initramfs-*.img' if ansible_facts.os_family == 'RedHat' else 'initrd.img-*' }}"
+          - "vmlinuz-*"
+      register: disable_wireless_boot_files
+
+    # The handlers only rebuild installed kernels, and on the Debian family only those that have an image. dracut can remove
+    # the image when a build fails, so on the RedHat family a kernel without an image counts as well.
+    - name: Rebuild the outdated initramfs images
+      ansible.builtin.debug:
+        msg: "Kernels with an outdated or missing initramfs: {{ disable_wireless_outdated_kernels }}"
+      changed_when: true
+      when:
+        - disable_wireless_conf_files.files | length > 0
+        - disable_wireless_outdated_kernels | length > 0
+      vars:
+        disable_wireless_image_name: "{{ '^initramfs-|[.]img$' if ansible_facts.os_family == 'RedHat' else '^initrd[.]img-' }}"
+        disable_wireless_images: >-
+          {{ disable_wireless_boot_files.files | rejectattr("path", "search", "/vmlinuz-") | list }}
+        disable_wireless_kernels: >-
+          {{ disable_wireless_dep_files.files | map(attribute="path") | map("dirname") | map("basename") | list
+             | intersect(disable_wireless_boot_files.files | map(attribute="path") | select("search", "/vmlinuz-")
+                         | map("basename") | map("regex_replace", "^vmlinuz-", "") | list) }}
+        disable_wireless_kernels_with_image: >-
+          {{ disable_wireless_images | map(attribute="path") | map("basename")
+             | map("regex_replace", disable_wireless_image_name, "") | list }}
+        disable_wireless_kernels_up_to_date: >-
+          {{ disable_wireless_images
+             | selectattr("mtime", "ge", disable_wireless_conf_files.files | map(attribute="mtime") | max)
+             | map(attribute="path") | map("basename") | map("regex_replace", disable_wireless_image_name, "") | list }}
+        disable_wireless_outdated_kernels: >-
+          {{ (disable_wireless_kernels if ansible_facts.os_family == "RedHat"
+              else disable_wireless_kernels | intersect(disable_wireless_kernels_with_image))
+             | difference(disable_wireless_kernels_up_to_date) }}
+      notify:
+        - Rebuild initramfs for the wireless blocks
+
 - name: Disable wireless interfaces
   environment:
     PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -49,7 +132,7 @@
           changed_when: false
           failed_when: false
 
-        - name: Disable wireless kernel modules
+        - name: Unload wireless kernel modules
           become: true
           community.general.modprobe:
             name: "{{ item }}"

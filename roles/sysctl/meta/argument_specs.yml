@@ -159,7 +159,7 @@ argument_specs:
           kernel.kptr_restrict: 2
           kernel.panic: 60
           kernel.panic_on_oops: 1
-          kernel.perf_event_paranoid: 2
+          kernel.perf_event_paranoid: "{{ 2 if ansible_facts.os_family == 'RedHat' else 4 }}"
           kernel.randomize_va_space: 2
           kernel.sysrq: 0
           kernel.unprivileged_bpf_disabled: 1
@@ -235,14 +235,19 @@ argument_specs:
             description: "If 1, Panic immediately. If the panic sysctl is also non-zero then the machine will be rebooted."
             type: "int"
           kernel.perf_event_paranoid:
-            description: "Controls use of the performance events system by unprivileged users."
+            description:
+              - "Controls use of the performance events system by unprivileged users."
+              - "V(2) lets users open events for their own processes only."
+              - "V(4) denies all use on Debian and Ubuntu, V(3) only on Debian. Elsewhere they are the same as V(2)."
+              - "The default is V(2) on the RedHat OS family and V(4) elsewhere."
             type: "int"
-            default: 2
             choices:
               - -1
               - 0
               - 1
               - 2
+              - 3
+              - 4
           kernel.randomize_va_space:
             description: "Select the type of process address space randomization that is used in the system."
             type: "int"

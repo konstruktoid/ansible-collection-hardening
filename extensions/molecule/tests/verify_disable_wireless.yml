@@ -29,3 +29,137 @@
   when:
     - nmcli_check.rc == 0
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+
+- name: Get the modprobe configuration
+  become: true
+  ansible.builtin.command:
+    cmd: modprobe --showconfig
+  register: disable_wireless_showconfig
+  changed_when: false
+
+- name: Verify that the wireless modules are blocked
+  ansible.builtin.assert:
+    that:
+      - ("install " ~ item ~ " /bin/true") in disable_wireless_showconfig.stdout_lines
+      - ("blacklist " ~ item) in disable_wireless_showconfig.stdout_lines
+  loop:
+    - cfg80211
+    - mac80211
+
+- name: Verify that wireless modules cannot be loaded
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the wireless module configuration
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/disablewireless.conf
+      register: disable_wireless_conf
+
+    - name: Find the initramfs images
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "initramfs-*.img"
+          - "initrd.img-*"
+        # The rescue and kdump images are not made by the commands that the role runs.
+        excludes:
+          - "*kdump*"
+          - "*rescue*"
+      register: disable_wireless_initramfs
+
+    - name: Verify that every initramfs is newer than the wireless module configuration
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_initramfs.files | length > 0
+          - disable_wireless_initramfs_old | length == 0
+        fail_msg: "Not rebuilt: {{ disable_wireless_initramfs_old }}"
+        success_msg: "Rebuilt: {{ disable_wireless_initramfs.files | map(attribute='path') | list }}"
+      vars:
+        disable_wireless_initramfs_old: >-
+          {{ disable_wireless_initramfs.files | selectattr("mtime", "lt", disable_wireless_conf.stat.mtime)
+             | map(attribute="path") | list }}
+
+    # iwlwifi has no install command of its own, but needs cfg80211. A host does not have all of the modules.
+    - name: Load the wireless modules and a driver
+      ansible.builtin.command:
+        cmd: "modprobe {{ item }}"
+      register: disable_wireless_load
+      changed_when: false
+      failed_when: false
+      loop:
+        - cfg80211
+        - mac80211
+        - iwlwifi
+
+    - name: Get the loaded modules
+      ansible.builtin.slurp:
+        src: /proc/modules
+      register: disable_wireless_loaded
+
+    - name: Verify that no wireless module is loaded
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_loaded_modules | length == 0
+        fail_msg: "Loaded: {{ disable_wireless_loaded_modules }}"
+      vars:
+        disable_wireless_loaded_modules: >-
+          {{ (disable_wireless_loaded.content | b64decode).splitlines() | map("split") | map("first")
+             | select("in", ["cfg80211", "iwlwifi", "mac80211"]) }}
+
+- name: Verify that a missed initramfs rebuild is repeated
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the installed kernels
+      become: true
+      ansible.builtin.find:
+        paths: /boot
+        patterns:
+          - "vmlinuz-*"
+        excludes:
+          - "*rescue*"
+      register: disable_wireless_vmlinuz
+
+    # Another kernel than the running one, if there is one, because the role must not only look at the running kernel.
+    - name: Select the initramfs of one kernel
+      ansible.builtin.set_fact:
+        disable_wireless_initramfs_target: >-
+          {{ "/boot/initramfs-" ~ disable_wireless_target_kernel ~ ".img" if ansible_facts.os_family == "RedHat"
+             else "/boot/initrd.img-" ~ disable_wireless_target_kernel }}
+      vars:
+        disable_wireless_target_kernel: >-
+          {{ disable_wireless_vmlinuz.files | map(attribute="path") | map("regex_replace", "^/boot/vmlinuz-", "")
+             | reject("equalto", ansible_facts.kernel) | sort | first | default(ansible_facts.kernel) }}
+
+    - name: Make the initramfs older than the configuration
+      become: true
+      ansible.builtin.file:
+        path: "{{ disable_wireless_initramfs_target }}"
+        modification_time: "202001010000.00"
+        state: file
+      changed_when: false
+
+    - name: Run the role with an unchanged configuration
+      ansible.builtin.include_role:
+        name: konstruktoid.hardening.disable_wireless
+
+- name: Run the handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify that the initramfs was rebuilt
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Stat the initramfs
+      ansible.builtin.stat:
+        path: "{{ disable_wireless_initramfs_target }}"
+      register: disable_wireless_initramfs_repeated
+
+    - name: Verify that the initramfs exists and is newer than the configuration
+      ansible.builtin.assert:
+        that:
+          - disable_wireless_initramfs_repeated.stat.exists
+          - disable_wireless_initramfs_repeated.stat.mtime >= disable_wireless_conf.stat.mtime
+        success_msg: "Rebuilt: {{ disable_wireless_initramfs_target }}"
