@@ -12,6 +12,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablefs.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in fs_modules_blocklist | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -25,6 +26,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablenet.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in net_modules_blocklist | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -52,6 +54,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/disablemod.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist) | unique %}
           blacklist {{ module }}
           {% endfor %}
@@ -65,6 +68,7 @@
       ansible.builtin.copy:
         dest: /etc/modprobe.d/blacklist-blocked.conf
         content: |
+          # Managed by Ansible role {{ ansible_role_name }}
           {% for module in (fs_modules_blocklist + net_modules_blocklist
              + (misc_modules_usbguard if usbguard_installed else misc_modules_blocklist)) | sort | unique %}
           install {{ module }} /bin/true
@@ -72,5 +76,69 @@
         mode: "0644"
         owner: root
         group: root
+      notify:
+        - Rebuild initramfs
+
+# A rebuild that failed, or that another run never got to, would otherwise not be repeated when the files are unchanged.
+- name: Find kernels without an initramfs that is newer than the kernel module configuration
+  become: true
+  when:
+    - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
+  block:
+    - name: Find the kernel module configuration
+      ansible.builtin.find:
+        paths: "/etc/modprobe.d"
+        patterns:
+          - "blacklist-blocked.conf"
+          - "disablefs.conf"
+          - "disablemod.conf"
+          - "disablenet.conf"
+      register: kernel_modules_conf_files
+
+    - name: Find the installed kernel modules
+      ansible.builtin.find:
+        paths: "/lib/modules"
+        patterns:
+          - "modules.dep"
+        recurse: true
+        depth: 2
+      register: kernel_modules_dep_files
+
+    - name: Find the kernels and initramfs images
+      ansible.builtin.find:
+        paths: "/boot"
+        patterns:
+          - "{{ 'initramfs-*.img' if ansible_facts.os_family == 'RedHat' else 'initrd.img-*' }}"
+          - "vmlinuz-*"
+      register: kernel_modules_boot_files
+
+    # The handlers only rebuild installed kernels, and on the Debian family only those that have an image. dracut can remove
+    # the image when a build fails, so on the RedHat family a kernel without an image counts as well.
+    - name: Rebuild the outdated initramfs images
+      ansible.builtin.debug:
+        msg: "Kernels with an outdated or missing initramfs: {{ kernel_modules_outdated_kernels }}"
+      changed_when: true
+      when:
+        - kernel_modules_conf_files.files | length > 0
+        - kernel_modules_outdated_kernels | length > 0
+      vars:
+        kernel_modules_image_name: "{{ '^initramfs-|[.]img$' if ansible_facts.os_family == 'RedHat' else '^initrd[.]img-' }}"
+        kernel_modules_images: >-
+          {{ kernel_modules_boot_files.files | rejectattr("path", "search", "/vmlinuz-") | list }}
+        kernel_modules_kernels: >-
+          {{ kernel_modules_dep_files.files | map(attribute="path") | map("dirname") | map("basename") | list
+             | intersect(kernel_modules_boot_files.files | map(attribute="path") | select("search", "/vmlinuz-")
+                         | map("basename") | map("regex_replace", "^vmlinuz-", "") | list) }}
+        kernel_modules_kernels_with_image: >-
+          {{ kernel_modules_images | map(attribute="path") | map("basename")
+             | map("regex_replace", kernel_modules_image_name, "") | list }}
+        kernel_modules_kernels_up_to_date: >-
+          {{ kernel_modules_images
+             | selectattr("mtime", "ge", kernel_modules_conf_files.files | map(attribute="mtime") | max)
+             | map(attribute="path") | map("basename") | map("regex_replace", kernel_modules_image_name, "") | list }}
+        kernel_modules_outdated_kernels: >-
+          {{ (kernel_modules_kernels if ansible_facts.os_family == "RedHat"
+              else kernel_modules_kernels | intersect(kernel_modules_kernels_with_image))
+             | difference(kernel_modules_kernels_up_to_date) }}
       notify:
         - Rebuild initramfs

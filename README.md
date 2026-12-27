@@ -110,7 +110,7 @@ role. See each role's `README.md` for its variables and example usage.
 | [`ctrlaltdel`](roles/ctrlaltdel/README.md) | Disable Ctrl+Alt+Del key sequence to prevent reboots. | Debian, AlmaLinux/EL, Ubuntu |
 | [`delete_users`](roles/delete_users/README.md) | Delete listed users. | Debian, AlmaLinux/EL, Ubuntu |
 | [`disable_ipv6`](roles/disable_ipv6/README.md) | Disable IPv6 by configuring the `net.ipv6.conf.*.disable_ipv6` sysctl keys and the GRUB kernel command line. | Debian, AlmaLinux/EL, Ubuntu |
-| [`disable_wireless`](roles/disable_wireless/README.md) | Disable wireless interfaces and wireless kernel modules on AlmaLinux, Debian, and Ubuntu systems. | Debian, AlmaLinux/EL, Ubuntu |
+| [`disable_wireless`](roles/disable_wireless/README.md) | Block wireless kernel modules and disable wireless interfaces on AlmaLinux, Debian, and Ubuntu systems. | Debian, AlmaLinux/EL, Ubuntu |
 | [`file_permissions`](roles/file_permissions/README.md) | Restrict the ownership and permissions of the account databases and of the bootloader configuration files. | Debian, AlmaLinux/EL, Ubuntu |
 | [`firewalld`](roles/firewalld/README.md) | An Ansible role to manage firewalld default-deny zone rules. | AlmaLinux/EL |
 | [`issue`](roles/issue/README.md) | Role to update /etc/issue and /etc/motd files using Jinja2 templates. | Debian, AlmaLinux/EL, Ubuntu |

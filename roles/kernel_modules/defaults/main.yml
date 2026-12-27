@@ -11,6 +11,7 @@ fs_modules_blocklist:
 
 # Misc kernel modules to block and blacklist.
 misc_modules_blocklist:
+  - "act_gate"
   - "act_pedit"
   - "af_alg"
   - "ah4"
@@ -29,6 +30,7 @@ misc_modules_blocklist:
   - "firewire-core"
   - "floppy"
   - "ksmbd"
+  - "memstick"
   - "n_hdlc"
   - "net-pf-31"
   - "nlmon"
@@ -40,14 +42,21 @@ misc_modules_blocklist:
   - "usb-storage"
   - "uvcvideo"
   - "v4l2_common"
+  - "videodev"
 
 # Network kernel modules to block and blacklist.
 net_modules_blocklist:
+  - "6lowpan"
+  - "amt"
   - "atm"
   - "dccp"
   - "ebt_snat"
+  - "gtp"
+  - "ieee802154"
+  - "l2tp_core"
   - "pppoe"
   - "sctp"
   - "rds"
   - "tipc"
   - "tls"
+  - "x25"

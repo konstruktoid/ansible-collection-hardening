@@ -16,7 +16,7 @@ generic_sysctl_settings:
   kernel.kptr_restrict: 2 # Whether restrictions are placed on exposing kernel addresses via /proc and other interfaces.
   kernel.panic: 60 # The value in this file determines the behaviour of the kernel on a panic.
   kernel.panic_on_oops: 1 # If 1, Panic immediately. If the panic sysctl is also non-zero then the machine will be rebooted.
-  kernel.perf_event_paranoid: 2 # Controls use of the performance events system by unprivileged users.
+  kernel.perf_event_paranoid: "{{ 2 if ansible_facts.os_family == 'RedHat' else 4 }}" # Controls use of the performance events system by unprivileged users.
   kernel.randomize_va_space: 2 # Select the type of process address space randomization that is used in the system.
   kernel.sysrq: 0 # If 1, the magic SysRq key is enabled.
   kernel.unprivileged_bpf_disabled: 1 # Controls whether BPF programs are disabled for unprivileged users.

@@ -3,12 +3,13 @@ argument_specs:
   main:
     short_description: "Kernel module blocklist and blacklist"
     description:
-      - "This module provides a blocklist and blacklist for kernel modules."
+      - "This role blocks and blacklists kernel modules."
+      - "It rebuilds the initramfs of every installed kernel when the blocks change or an image is outdated."
     author:
       - "Thomas Sjögren (@konstruktoid)"
     options:
       fs_modules_blocklist:
-        description: "Filesystem kernel modules to block and blacklist."
+        description: "Filesystem kernel modules to block and blacklist. An empty list blocks none."
         type: "list"
         elements: "str"
         default:
@@ -20,10 +21,11 @@ argument_specs:
           - "squashfs"
           - "udf"
       misc_modules_blocklist:
-        description: "Misc kernel modules to block and blacklist."
+        description: "Misc kernel modules to block and blacklist. An empty list blocks none."
         type: "list"
         elements: "str"
         default:
+          - "act_gate"
           - "act_pedit"
           - "af_alg"
           - "ah4"
@@ -42,6 +44,7 @@ argument_specs:
           - "firewire-core"
           - "floppy"
           - "ksmbd"
+          - "memstick"
           - "n_hdlc"
           - "net-pf-31"
           - "nlmon"
@@ -53,16 +56,23 @@ argument_specs:
           - "usb-storage"
           - "uvcvideo"
           - "v4l2_common"
+          - "videodev"
       net_modules_blocklist:
-        description: "Network kernel modules to block and blacklist."
+        description: "Network kernel modules to block and blacklist. An empty list blocks none."
         type: "list"
         elements: "str"
         default:
+          - "6lowpan"
+          - "amt"
           - "atm"
           - "dccp"
           - "ebt_snat"
+          - "gtp"
+          - "ieee802154"
+          - "l2tp_core"
           - "pppoe"
           - "sctp"
           - "rds"
           - "tipc"
           - "tls"
+          - "x25"

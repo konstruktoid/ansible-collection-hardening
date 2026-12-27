@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: disable_wireless
   author: konstruktoid
-  description: Disable wireless interfaces and wireless kernel modules on AlmaLinux, Debian, and Ubuntu systems.
+  description: Block wireless kernel modules and disable wireless interfaces on AlmaLinux, Debian, and Ubuntu systems.
   license: apache
   min_ansible_version: "2.18"
   platforms:
