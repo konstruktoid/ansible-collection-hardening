@@ -1,5 +1,7 @@
 ---
-applyTo: "**/{roles,tasks,handlers,defaults,vars,meta,playbooks}/**/*.{yml,yaml},**/*.j2"
+paths:
+  - "**/{roles,tasks,handlers,defaults,vars,meta,playbooks}/**/*.{yml,yaml}"
+  - "**/*.j2"
 ---
 
 # Enterprise Ansible Hardening Instructions

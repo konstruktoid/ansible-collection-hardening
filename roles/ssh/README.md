@@ -33,7 +33,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_authorized_principals_file` | `"/etc/ssh/auth_principals/%u"` | Specifies a file that lists principal names that are accepted for certificate authentication. |
 | `sshd_banner` | `"/etc/issue.net"` | The contents of the specified file are sent to the remote user before authentication. |
 | `sshd_ca_signature_algorithms` | `["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-ed25519", "rsa-sha2-512"]` | Specifies which algorithms are allowed for signing of certificates by certificate authorities. Written to the sshd configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
-| `sshd_ciphers` | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]` | Specifies the ciphers allowed. Multiple ciphers must be comma-separated. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
+| `sshd_ciphers` | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]` | Specifies the ciphers allowed. Written to the sshd and ssh client configuration when `use_crypto_policies` is false, and always on the Debian OS family. |
 | `sshd_client_alive_count_max` | `1` | Sets the number of client alive messages which may be sent without sshd receiving any messages back from the client. |
 | `sshd_client_alive_interval` | `200` | Sets a timeout interval in seconds after which if no data has been received from the client, sshd will send a message requesting a response from the client. |
 | `sshd_compression` | `false` | Specifies whether compression is enabled. |
@@ -81,7 +81,7 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_print_last_log` | `true` | Specifies whether sshd should print the last user login when a user logs in interactively. |
 | `sshd_print_motd` | `false` | Specifies whether sshd should print /etc/motd when a user logs in interactively. |
 | `sshd_print_pam_motd` | `false` | Specifies whether pam_motd should be enabled for sshd. |
-| `sshd_rekey_limit` | `"512M 1h"` | Specifies the maximum amount of data that may be transmitted before the session key is renegotiated. |
+| `sshd_rekey_limit` | `"512M 1h"` | Specifies the maximum amount of data that may be transmitted before the session key is renegotiated, optionally followed by a maximum amount of time. |
 | `sshd_required_ecdsa_size` | `521` | Required ECDSA key size when generating new host keys. |
 | `sshd_required_rsa_size` | `4096` | Required RSA key size when generating new host keys, and the default for `sshd_required_rsa_size_auth`. |
 | `sshd_required_rsa_size_auth` | `"{{ sshd_required_rsa_size }}"` | Minimum RSA key size sshd and the ssh client accept, written as `RequiredRSASize` on OpenSSH 9.1 and later, whatever `use_crypto_policies` is set to. Applies to user keys, host keys and certificates, so users with smaller RSA keys can no longer log in. The client also rejects servers with smaller RSA keys, but a user's own ssh configuration can override this. OpenSSH defaults to 1024 bits when this is not set. Overrides a system crypto policy, so set it at least as high as any stricter minimum configured there. Must be at least 4096 and no larger than `sshd_required_rsa_size`, which is its default. |
@@ -94,14 +94,14 @@ Defined in `roles/ssh/defaults/main.yml`.
 | `sshd_syslog_facility` | `"auth"` | Gives the facility code that is used when logging messages from sshd. |
 | `sshd_tcp_keep_alive` | `false` | Specifies whether the system should send TCP keepalive messages to the other side. |
 | `sshd_tmpfiles_template` | `"usr/lib/tmpfiles.d/ssh.conf.j2"` | OpenSSH tmpfiles template location. |
-| `sshd_trusted_user_ca_keys_base64` | `""` | Public keys of trusted certificate authoritites in base64 format. |
+| `sshd_trusted_user_ca_keys_base64` | `""` | Public keys of trusted certificate authorities in base64 format. |
 | `sshd_trusted_user_ca_keys_file` | `"/etc/ssh/trusted-user-ca-keys.pem"` | Specifies a file containing public keys of certificate authorities that are trusted to sign user certificates for authentication. |
 | `sshd_update_moduli` | `false` | Specifies whether the moduli file should be updated. |
 | `sshd_update_moduli_url` | `"https://raw.githubusercontent.com/konstruktoid/ssh-moduli/main/moduli"` | Specifies the URL to download the moduli file from. |
 | `sshd_update_moduli_checksum` | `""` | Checksum of the moduli file, as "<algorithm>:<hash>". If set, a downloaded file that does not match is rejected. |
 | `sshd_use_dns` | `false` | Specifies whether sshd should look up the remote host name, and to check that the resolved host name for the remote IP address maps back to the very same IP address. |
 | `sshd_use_pam` | `true` | If true, this will enable PAM authentication. |
-| `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. |
+| `sshd_use_privilege_separation` | `"sandbox"` | Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic. Only written for OpenSSH before 7.5. |
 | `sshd_x11_forwarding` | `false` | Specifies whether X11 forwarding is permitted. |
 | `use_crypto_policies` | `true` | If true, the role will use the system's crypto policy to determine which algorithms to use for ssh and sshd configuration. Ignored on the Debian OS family, which has no system crypto policy for sshd, so the role's algorithm lists are always written there. |
 

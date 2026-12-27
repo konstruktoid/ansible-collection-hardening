@@ -40,8 +40,8 @@ Ansible change progress:
 **Step 1: Read before changing.** Read the role's `defaults/main.yml`, `tasks/main.yml`, and
 `meta/main.yml`, plus any dependencies (`galaxy.yml`, `meta/runtime.yml`) or requirements.
 
-**Step 2: Apply the change.** Follow `.github/copilot-instructions.md` and
-`.github/instructions/*.instructions.md` — the authoritative security/quality rules for this repo
+**Step 2: Apply the change.** Follow `AGENTS.md` and
+`.agents/instructions/*.md` — the authoritative security/quality rules for this repo
 (FQCN only, double-quoted strings, quoted octal `mode` with explicit `owner`/`group`,
 role-prefixed variable names, treat SSH/sudo/PAM/audit/SELinux/AppArmor/firewall/mounts/sysctl/
 services/auth as high-sensitivity). Follow existing naming, file structure, and style conventions.

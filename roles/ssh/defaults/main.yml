@@ -35,7 +35,7 @@ sshd_banner: "/etc/issue.net"
 # Specifies which algorithms are allowed for signing of certificates by certificate authorities.
 sshd_ca_signature_algorithms: ["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-ed25519", "rsa-sha2-512"]
 
-# Specifies the ciphers allowed. Multiple ciphers must be comma-separated.
+# Specifies the ciphers allowed.
 sshd_ciphers: ["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes256-ctr"]
 
 # Sets the number of client alive messages which may be sent without sshd receiving any messages back from the client.
@@ -215,7 +215,8 @@ sshd_print_motd: false
 # Specifies whether pam_motd should be enabled for sshd.
 sshd_print_pam_motd: false
 
-# Specifies the maximum amount of data that may be transmitted before the session key is renegotiated.
+# Specifies the maximum amount of data that may be transmitted before the session key is renegotiated,
+# optionally followed by a maximum amount of time.
 sshd_rekey_limit: "512M 1h"
 
 # Required ECDSA key size when generating new host keys.
@@ -254,7 +255,7 @@ sshd_tcp_keep_alive: false
 # OpenSSH tmpfiles template location.
 sshd_tmpfiles_template: "usr/lib/tmpfiles.d/ssh.conf.j2"
 
-# Public keys of trusted certificate authoritites in base64 format.
+# Public keys of trusted certificate authorities in base64 format.
 sshd_trusted_user_ca_keys_base64: ""
 
 # Specifies a file containing public keys of certificate authorities that are trusted to sign user certificates for authentication.
@@ -277,6 +278,7 @@ sshd_use_dns: false
 sshd_use_pam: true
 
 # Specifies whether sshd separates privileges by creating an unprivileged child process to deal with incoming network traffic.
+# Only written for OpenSSH before 7.5.
 sshd_use_privilege_separation: "sandbox"
 
 # Specifies whether X11 forwarding is permitted.

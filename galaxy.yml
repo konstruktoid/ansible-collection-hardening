@@ -42,6 +42,7 @@ build_ignore:
   - .tox
   - .venv
   - .yamllint
+  - AGENTS.md
   - CLAUDE.md
   - OVERVIEW.md
   - PRESCRYB.md
