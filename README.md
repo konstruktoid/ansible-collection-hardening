@@ -30,8 +30,8 @@ Some roles require the following additional collections:
 | `community.crypto` | 3.2.1 | ssh |
 | `community.general` | 13.0.1 | automatic_updates, disable_wireless, firewalld, ssh, ufw |
 
-`ansible-galaxy` installs them automatically with the collection. In a source
-checkout, install them with:
+[requirements.yml](requirements.yml) pins them, and their own dependencies, to tags in their GitHub
+repositories. In a source checkout, install them with:
 
 ```console
 ansible-galaxy collection install -r requirements.yml
@@ -52,21 +52,8 @@ virtual machines (`extensions/molecule/default/molecule.yml`).
 
 ## Installation
 
-```console
-ansible-galaxy collection install konstruktoid.hardening
-```
-
-Or add it to `requirements.yml`:
-
-```yaml
-collections:
-  - name: konstruktoid.hardening
-```
-
-### Installing without Galaxy
-
-From 0.7.0 the collection can be installed from GitHub alone. Install the pinned dependencies first,
-then the release archive:
+Install the pinned dependencies first, then the collection archive from its GitHub release. Releases from
+0.7.0 carry the archive:
 
 ```console
 curl -fL -o hardening-requirements.yml https://github.com/konstruktoid/ansible-collection-hardening/raw/vX.Y.Z/requirements.yml
@@ -85,8 +72,8 @@ To install it from a `requirements.yml` of your own, copy every entry from
     type: git
 ```
 
-A Git source for this collection alone is not enough: `ansible-galaxy` looks up each dependency that is
-not listed, including dependencies of dependencies, on Galaxy.
+List all of them: `ansible-galaxy` looks up every dependency that is missing from the file, including
+dependencies of dependencies, on galaxy.ansible.com.
 
 ### Verifying a release
 
@@ -104,9 +91,7 @@ slsa-verifier verify-artifact konstruktoid-hardening-X.Y.Z.tar.gz \
   --source-tag vX.Y.Z
 ```
 
-To check the copy on Galaxy, download it with
-`ansible-galaxy collection download --no-deps konstruktoid.hardening:X.Y.Z` and verify
-`collections/konstruktoid-hardening-X.Y.Z.tar.gz` in the same way.
+The same check works for an archive downloaded from Ansible Galaxy.
 
 ## Usage
 

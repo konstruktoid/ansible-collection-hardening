@@ -30,8 +30,8 @@ repeat after a rebuild. This collection exists to make that hardening
 automatable, composable, and auditable.
 
 For existing users of `ansible-role-hardening`, the collection also offers a
-migration path: equivalent or more granular coverage in the Galaxy
-distributable collection format, without requiring users to perform the
+migration path: equivalent or more granular coverage in the Ansible
+collection format, without requiring users to perform the
 role split themselves.
 
 ## Major Components
