@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Deprecated: Ansible Galaxy support, because of the
+  [security incident at galaxy.ansible.com](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041). Install the
+  collection from GitHub instead. The Galaxy metadata in `galaxy.yml` is still updated.
 - Security, breaking: new password defaults, in the direction of NIST SP 800-63B-4. Passwords no longer
   expire and character classes are no longer required. Benchmarks that require either will report findings
   until the old values are set:

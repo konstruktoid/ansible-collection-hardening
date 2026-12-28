@@ -9,6 +9,12 @@ domains.
 Conversion of [ansible-role-hardening](https://github.com/konstruktoid/ansible-role-hardening)
 to collection format.
 
+> **Note**
+> Ansible Galaxy support is deprecated because of the
+> [security incident at galaxy.ansible.com](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041).
+> Install the collection from GitHub instead, see [Installation](#installation).
+> The Galaxy metadata in `galaxy.yml` is still updated.
+
 See [OVERVIEW.md](https://github.com/konstruktoid/ansible-collection-hardening/blob/main/OVERVIEW.md) for a high-level overview of the repository's
 purpose, components, and scope.
 
