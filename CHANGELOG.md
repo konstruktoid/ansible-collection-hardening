@@ -67,6 +67,7 @@
   that failed is now repeated by the next run.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
+- The documentation now installs and verifies the collection from GitHub instead of Ansible Galaxy.
 
 ## 0.7.0 (2026-12-17)
 

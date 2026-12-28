@@ -53,7 +53,7 @@ jobs:
           LC_ALL=C find roles/ -type f -print0 | sort -z | xargs -0 sha256sum > "${REPOSITORY_NAME}.sha256"
           echo "COLLECTION_ARCHIVE=$(basename "${archives[0]}")" >> "$GITHUB_ENV"
 
-      # The collection archive is the file published to Galaxy, so it is the subject consumers verify.
+      # The collection archive is the file consumers install, so it is the subject they verify.
       - name: Generate hashes
         shell: bash
         id: hash
