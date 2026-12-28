@@ -36,8 +36,8 @@ Some roles require the following additional collections:
 | `community.crypto` | 3.2.1 | ssh |
 | `community.general` | 13.0.1 | automatic_updates, disable_wireless, firewalld, ssh, ufw |
 
-`ansible-galaxy` installs them automatically with the collection. In a source
-checkout, install them with:
+[requirements.yml](requirements.yml) pins them, and their own dependencies, to tags in their GitHub
+repositories. In a source checkout, install them with:
 
 ```console
 ansible-galaxy collection install -r requirements.yml
@@ -58,32 +58,46 @@ virtual machines (`extensions/molecule/default/molecule.yml`).
 
 ## Installation
 
+Install the pinned dependencies first, then the collection archive from its GitHub release. Releases from
+0.7.0 carry the archive:
+
 ```console
-ansible-galaxy collection install konstruktoid.hardening
+curl -fL -o hardening-requirements.yml https://github.com/konstruktoid/ansible-collection-hardening/raw/vX.Y.Z/requirements.yml
+ansible-galaxy collection install -r hardening-requirements.yml
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/konstruktoid-hardening-X.Y.Z.tar.gz
+ansible-galaxy collection install --no-deps konstruktoid-hardening-X.Y.Z.tar.gz
 ```
 
-Or add it to `requirements.yml`:
+To install it from a `requirements.yml` of your own, copy every entry from
+`hardening-requirements.yml` and add:
 
 ```yaml
-collections:
   - name: konstruktoid.hardening
+    version: vX.Y.Z
+    source: https://github.com/konstruktoid/ansible-collection-hardening.git
+    type: git
 ```
+
+List all of them: `ansible-galaxy` looks up every dependency that is missing from the file, including
+dependencies of dependencies, on galaxy.ansible.com.
 
 ### Verifying a release
 
 GitHub releases from 0.7.0 carry the collection archive, a SHA-256 list of the files under `roles/`
-and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the release's archive from
-Galaxy and the provenance from GitHub, then check the archive with
+and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the archive and the provenance,
+then check the archive with
 [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
 
 ```console
-ansible-galaxy collection download konstruktoid.hardening:X.Y.Z
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/konstruktoid-hardening-X.Y.Z.tar.gz
 curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/multiple.intoto.jsonl
-slsa-verifier verify-artifact collections/konstruktoid-hardening-X.Y.Z.tar.gz \
+slsa-verifier verify-artifact konstruktoid-hardening-X.Y.Z.tar.gz \
   --provenance-path multiple.intoto.jsonl \
   --source-uri github.com/konstruktoid/ansible-collection-hardening \
   --source-tag vX.Y.Z
 ```
+
+The same check works for an archive downloaded from Ansible Galaxy.
 
 ## Usage
 
