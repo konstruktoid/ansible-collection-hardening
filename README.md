@@ -69,13 +69,14 @@ From 0.7.0 the collection can be installed from GitHub alone. Install the pinned
 then the release archive:
 
 ```console
-curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/raw/vX.Y.Z/requirements.yml
-ansible-galaxy collection install -r requirements.yml
+curl -fL -o hardening-requirements.yml https://github.com/konstruktoid/ansible-collection-hardening/raw/vX.Y.Z/requirements.yml
+ansible-galaxy collection install -r hardening-requirements.yml
 curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/konstruktoid-hardening-X.Y.Z.tar.gz
 ansible-galaxy collection install --no-deps konstruktoid-hardening-X.Y.Z.tar.gz
 ```
 
-To install it from a `requirements.yml` of your own, copy every entry from that file and add:
+To install it from a `requirements.yml` of your own, copy every entry from
+`hardening-requirements.yml` and add:
 
 ```yaml
   - name: konstruktoid.hardening
