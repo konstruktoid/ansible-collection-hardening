@@ -63,21 +63,49 @@ collections:
   - name: konstruktoid.hardening
 ```
 
+### Installing without Galaxy
+
+From 0.7.0 the collection can be installed from GitHub alone. Install the pinned dependencies first,
+then the release archive:
+
+```console
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/raw/vX.Y.Z/requirements.yml
+ansible-galaxy collection install -r requirements.yml
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/konstruktoid-hardening-X.Y.Z.tar.gz
+ansible-galaxy collection install --no-deps konstruktoid-hardening-X.Y.Z.tar.gz
+```
+
+To install it from a `requirements.yml` of your own, copy every entry from that file and add:
+
+```yaml
+  - name: konstruktoid.hardening
+    version: vX.Y.Z
+    source: https://github.com/konstruktoid/ansible-collection-hardening.git
+    type: git
+```
+
+A Git source for this collection alone is not enough: `ansible-galaxy` looks up each dependency that is
+not listed, including dependencies of dependencies, on Galaxy.
+
 ### Verifying a release
 
 GitHub releases from 0.7.0 carry the collection archive, a SHA-256 list of the files under `roles/`
-and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the release's archive from
-Galaxy and the provenance from GitHub, then check the archive with
+and SLSA provenance (`multiple.intoto.jsonl`) covering both. Download the archive and the provenance,
+then check the archive with
 [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
 
 ```console
-ansible-galaxy collection download konstruktoid.hardening:X.Y.Z
+curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/konstruktoid-hardening-X.Y.Z.tar.gz
 curl -fLO https://github.com/konstruktoid/ansible-collection-hardening/releases/download/vX.Y.Z/multiple.intoto.jsonl
-slsa-verifier verify-artifact collections/konstruktoid-hardening-X.Y.Z.tar.gz \
+slsa-verifier verify-artifact konstruktoid-hardening-X.Y.Z.tar.gz \
   --provenance-path multiple.intoto.jsonl \
   --source-uri github.com/konstruktoid/ansible-collection-hardening \
   --source-tag vX.Y.Z
 ```
+
+To check the copy on Galaxy, download it with
+`ansible-galaxy collection download --no-deps konstruktoid.hardening:X.Y.Z` and verify
+`collections/konstruktoid-hardening-X.Y.Z.tar.gz` in the same way.
 
 ## Usage
 
