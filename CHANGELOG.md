@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Deprecated: Ansible Galaxy support, because of the
+  [security incident at galaxy.ansible.com](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041). Install the
+  collection from GitHub instead. The Galaxy metadata in `galaxy.yml` is still updated.
 - Security, breaking: new password defaults, in the direction of NIST SP 800-63B-4. Passwords no longer
   expire and character classes are no longer required. Benchmarks that require either will report findings
   until the old values are set:
@@ -71,6 +74,7 @@
   default. Mirrors set in the user data still apply.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
+- The documentation now installs and verifies the collection from GitHub instead of Ansible Galaxy.
 
 ## 0.7.0 (2026-12-17)
 
