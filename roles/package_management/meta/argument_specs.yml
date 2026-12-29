@@ -35,7 +35,8 @@ argument_specs:
         description: >-
           If True, official Debian and Ubuntu archive URIs in the APT sources are changed from
           HTTP to HTTPS and C(ca-certificates) is installed. Other mirrors and third-party
-          repositories are not changed. Setting it to False later does not restore HTTP.
+          repositories are not changed. On Ubuntu, the default APT mirrors of cloud-init, if it is
+          installed, are changed too. Setting it to False later does not revert either change.
         type: "bool"
         default: true
       apt_seccomp_broken_releases:

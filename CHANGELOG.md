@@ -68,6 +68,10 @@
   rebuilt one, so a host that booted another kernel could load a blocked module early in the boot. The files that the
   role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts. A rebuild
   that failed is now repeated by the next run.
+- Security: on Ubuntu, the `package_management` role now also changes the default APT mirrors of cloud-init to
+  HTTPS when `package_management_https_sources` is enabled. The first boot of an instance deployed from a hardened
+  image changed the APT sources back to HTTP. cloud-init no longer selects a regional or cloud provider mirror by
+  default. Mirrors set in the user data still apply.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
 - The documentation now installs and verifies the collection from GitHub instead of Ansible Galaxy.
