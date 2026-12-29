@@ -63,6 +63,20 @@
       when:
         - ansible_facts.distribution_release in package_management_seccomp_broken
 
+    - name: Stat cloud-init
+      ansible.builtin.stat:
+        path: /usr/bin/cloud-init
+      register: package_management_cloud_init
+
+    # Repeats the APT step of a first boot for the URI checks below, which only Ubuntu fails without the role.
+    - name: Run the cloud-init APT module
+      become: true
+      ansible.builtin.command:
+        cmd: cloud-init single --name cc_apt_configure --frequency always
+      changed_when: false
+      when:
+        - package_management_cloud_init.stat.exists
+
     - name: Find official APT archive URIs still using HTTP
       become: true
       ansible.builtin.command:

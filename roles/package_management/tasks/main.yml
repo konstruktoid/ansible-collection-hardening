@@ -71,6 +71,33 @@
           notify:
             - Update apt cache
 
+        - name: Stat cloud-init configuration directory
+          ansible.builtin.stat:
+            path: /etc/cloud/cloud.cfg.d
+          register: package_management_cloud_init_dir
+
+        # The Ubuntu defaults use HTTP, and cloud-init writes them to the sources on the first boot of a new instance.
+        - name: Use HTTPS for the default APT mirrors of cloud-init
+          ansible.builtin.copy:
+            dest: /etc/cloud/cloud.cfg.d/99-hardening-apt.cfg
+            content: |
+              system_info:
+                package_mirrors:
+                  - arches: [amd64, i386]
+                    failsafe:
+                      primary: https://archive.ubuntu.com/ubuntu
+                      security: https://security.ubuntu.com/ubuntu
+                  - arches: [default]
+                    failsafe:
+                      primary: https://ports.ubuntu.com/ubuntu-ports
+                      security: https://ports.ubuntu.com/ubuntu-ports
+            owner: root
+            group: root
+            mode: "0644"
+          when:
+            - ansible_facts.distribution == "Ubuntu"
+            - package_management_cloud_init_dir.stat.isdir | default(false)
+
         # The package lists are stored per URI, so refresh them before anything installs a package.
         - name: Flush handlers
           ansible.builtin.meta: flush_handlers
