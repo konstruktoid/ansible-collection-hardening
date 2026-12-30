@@ -1,7 +1,11 @@
 ---
+# Netfilter connection tracking sysctl settings, written in the order they are listed.
+# The low IPv6 fragment threshold has to come before the high one, since the kernel rejects a low value above the high one.
 firewalld_conntrack_sysctl_settings:
   net.netfilter.nf_conntrack_max: 2000000 # The maximum number of connections that the system’s connection tracking table can hold at any time.
   net.netfilter.nf_conntrack_tcp_loose: 0 # If 0, the system will not allow TCP connections to be established without a SYN packet.
+  net.netfilter.nf_conntrack_frag6_low_thresh: 0 # Lower memory limit for IPv6 fragments in connection tracking. Must not be above the high threshold.
+  net.netfilter.nf_conntrack_frag6_high_thresh: 0 # If 0, all IPv6 fragments are dropped instead of reassembled, which mitigates CVE-2026-157642.
 
 # The firewalld zone to set as default-deny and apply firewalld_admin_net/firewalld_ports to.
 firewalld_zone: "public"

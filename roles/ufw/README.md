@@ -22,7 +22,7 @@ Defined in `roles/ufw/defaults/main.yml`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `conntrack_sysctl_settings` | mapping, see below | Netfilter connection tracking sysctl settings. |
+| `conntrack_sysctl_settings` | mapping, see below | Netfilter connection tracking sysctl settings, written in the order they are listed. The low IPv6 fragment threshold has to come before the high one, since the kernel rejects a low value above the high one. |
 | `disable_ipv6` | `false` | If True, IPv6 support is disabled. |
 | `ufw_admin_net` | `[]` | Only the network(s) defined in `ufw_admin_net` are allowed to connect to `ufw_ports`. Must be set when `ufw_ports` is not empty, the role fails otherwise. Managed rules for removed networks or ports are deleted. |
 | `ufw_ports` | `[22]` | The ports that hosts in `ufw_admin_net` may connect to, typically SSH. |
@@ -34,6 +34,8 @@ Defined in `roles/ufw/defaults/main.yml`.
 ```yaml
 net.netfilter.nf_conntrack_max: 2000000
 net.netfilter.nf_conntrack_tcp_loose: 0
+net.netfilter.nf_conntrack_frag6_low_thresh: 0
+net.netfilter.nf_conntrack_frag6_high_thresh: 0
 ```
 
 `ufw_outgoing_traffic` default value:
@@ -52,6 +54,42 @@ net.netfilter.nf_conntrack_tcp_loose: 0
 - port: 4460
   proto: tcp
 ```
+
+## IPv6 fragments
+
+The role sets `net.netfilter.nf_conntrack_frag6_low_thresh` and
+`net.netfilter.nf_conntrack_frag6_high_thresh` to `0`. Connection tracking then drops every IPv6
+fragment instead of reassembling it.
+
+The reason is [CVE-2026-157642](https://www.cve.org/CVERecord?id=CVE-2026-157642), also known as
+BunkerBuster. When an IPv6 extension header precedes the fragment header, a kernel without the fix can
+store the wrong transport header position for the reassembled packet. The firewall and the TCP stack then
+read different destination ports, and a remote host can reach a port that the firewall blocks. With the
+high threshold at `0` the kernel drops the fragment before it gets to that code. The flaw is fixed in
+Linux 6.6.166, 6.12.123, 6.18.69, 7.3.10 and 7.4. Distributions can backport the fix to other versions.
+
+What to expect:
+
+- Incoming and forwarded IPv6 packets that arrive in fragments are lost, for example large DNS replies
+  over UDP and some VPN or tunnel traffic. TCP normally avoids fragments. IPv4 is not affected.
+- The fragments are dropped before the firewall rules are evaluated, so they are not in the firewall log.
+- The values only apply to the network namespace of the host. A container with its own network namespace
+  keeps the kernel defaults for the rules inside it.
+
+If a host needs fragmented IPv6 traffic, install a kernel with the fix and set only the high threshold to
+the kernel default. Keep the low threshold at `0`: the kernel rejects a low value above the current high
+one.
+
+```yaml
+conntrack_sysctl_settings:
+  net.netfilter.nf_conntrack_max: 2000000
+  net.netfilter.nf_conntrack_tcp_loose: 0
+  net.netfilter.nf_conntrack_frag6_low_thresh: 0
+  net.netfilter.nf_conntrack_frag6_high_thresh: 4194304
+```
+
+A playbook that already overrides `conntrack_sysctl_settings` replaces the whole
+mapping, so add both keys to it, with the low threshold first.
 
 ## Tasks
 
