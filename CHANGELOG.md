@@ -44,6 +44,11 @@
   keeps the crypto policy of the host and only replaces `LEGACY` by `DEFAULT`. The old default, `DEFAULT`, also
   replaced stricter policies such as `FUTURE`, `FIPS` and `DEFAULT:NO-SHA1`. Set `crypto_policy: DEFAULT` to keep
   the old behaviour.
+- Security, breaking: on Ubuntu, the `package_management` role now also changes the default APT mirrors of cloud-init to
+  HTTPS when `package_management_https_sources` is enabled. The first boot of an instance deployed from a hardened
+  image changed the APT sources back to HTTP. cloud-init no longer selects a regional or cloud provider mirror by
+  default. New instances that cannot reach `archive.ubuntu.com` and `security.ubuntu.com`, or `ports.ubuntu.com` on
+  other architectures than `amd64` and `i386`, over HTTPS need a mirror in the user data. Mirrors set there still apply.
 - Security, breaking: the `ufw` and `firewalld` roles now set `net.netfilter.nf_conntrack_frag6_low_thresh` and
   `net.netfilter.nf_conntrack_frag6_high_thresh` to `0`, so connection tracking drops all IPv6 fragments. This mitigates
   CVE-2026-157642 (BunkerBuster), which lets a remote host reach ports that the IPv6 firewall blocks, on kernels without
@@ -61,10 +66,6 @@
   rebuilt one, so a host that booted another kernel could load a blocked module early in the boot. The files that the
   role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts. A rebuild
   that failed is now repeated by the next run.
-- Security: on Ubuntu, the `package_management` role now also changes the default APT mirrors of cloud-init to
-  HTTPS when `package_management_https_sources` is enabled. The first boot of an instance deployed from a hardened
-  image changed the APT sources back to HTTP. cloud-init no longer selects a regional or cloud provider mirror by
-  default. Mirrors set in the user data still apply.
 - Every option in the `login_defs` and `pwquality` mappings now has a variable of its own, for example
   `login_defs_pass_max_days` and `pwquality_minlen`, so one value can be changed without repeating the
   mapping. Playbooks that override a whole mapping keep working.
