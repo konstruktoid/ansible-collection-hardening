@@ -1,6 +1,6 @@
 # Change Log
 
-## Unreleased
+## 0.8.0 (2026-12-30)
 
 - Deprecated: Ansible Galaxy support, because of the
   [security incident at galaxy.ansible.com](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041). Install the
@@ -18,17 +18,6 @@
   compromised passwords, using `pam_passwdqc`. The default list is the one shipped with the role. Set
   `password_filter_file` to use a larger one, or `manage_password_filter` to `false` to turn the check off.
   On EL the role now installs `epel-release` and `passwdqc` from EPEL, and fails if it cannot.
-- Security: added 84 294 leaked passwords of at least 15 characters to the password list. Only 5 823 of the
-  old entries were long enough to be chosen with the default minimum length. Nothing was removed.
-- Every option in the `login_defs` and `pwquality` mappings now has a variable of its own, for example
-  `login_defs_pass_max_days` and `pwquality_minlen`, so one value can be changed without repeating the
-  mapping. Playbooks that override a whole mapping keep working.
-- The password hashing rounds, `INACTIVE` in `/etc/default/useradd` and `enforce_for_root` for the password
-  history are now variables: `password_sha512_rounds`, `password_yescrypt_cost_factor`,
-  `login_defs_sha_crypt_min_rounds`, `login_defs_sha_crypt_max_rounds`, `login_defs_yescrypt_cost_factor`,
-  `useradd_inactive` and `password_remember_enforce_for_root`. The defaults are unchanged.
-- Documented that the default yescrypt cost factor, 11, needs 1 GiB of free memory for each password that is
-  set or checked. Password changes and logins can fail on hosts with less than 2 GiB of memory.
 - Security, breaking: the `kernel` role now sets `init_on_free=1`, with the new `kernel_init_on_free` variable, and
   `enable_page_poisoning` and `slub_debugger_poisoning` default to `false`. `slub_debug=P` made the kernel print
   unhashed addresses, and `page_poison=1` makes the kernel ignore `init_on_free`. The role removes `slub_debug=P`
@@ -37,17 +26,6 @@
 - Security, breaking: the `sysctl` role now sets `kernel.kexec_load_disabled` to `1`. kdump and `systemctl kexec`
   can no longer load a kernel image, and the value cannot be changed back without a reboot. An image that is
   already loaded stays usable until then. If you override `generic_sysctl_settings`, add the key to your mapping.
-- Security: the `sysctl` role now also writes the redirect settings for interfaces that already exist. Before this
-  change they kept the kernel default, so a host accepted IPv4 redirects until it was rebooted, and IPv6 redirects
-  after a reboot too, although `accept_redirects` was set to `0`. `net.ipv4.ip_forward` is now written first,
-  because a change of it resets `net.ipv4.conf.all.accept_redirects`.
-- The `sysctl` role now also sets `net.ipv4.conf.all.forwarding`, `net.ipv4.conf.default.forwarding`,
-  `net.ipv4.conf.all.route_localnet` and `net.ipv6.conf.default.forwarding` to `0`, as the CIS Benchmarks
-  require (`route_localnet` only on Debian and Ubuntu). These are the kernel defaults. If you copied the
-  `ipv4_sysctl_settings` mapping to set `net.ipv4.ip_forward` to `1`, set both new IPv4 forwarding keys to `1` if
-  you add them. `0` turns forwarding off again, for all interfaces or for those created later.
-- `net.ipv4.conf.all.secure_redirects` and `net.ipv4.conf.default.secure_redirects` now default to `0`, as in the
-  CIS Benchmarks. The values have no effect while `shared_media` is `1`, which is the default.
 - Security, breaking: the `sysctl` role now sets `kernel.perf_event_paranoid` to `4` on Debian and Ubuntu, and accepts
   the values `3` and `4`. Unprivileged users can then not use `perf_event_open()`. The old value, `2`, was lower than
   the default of those kernels and exposed flaws such as CVE-2026-89791 and CVE-2026-146294. EL keeps `2`, as
@@ -64,6 +42,19 @@
   keeps the crypto policy of the host and only replaces `LEGACY` by `DEFAULT`. The old default, `DEFAULT`, also
   replaced stricter policies such as `FUTURE`, `FIPS` and `DEFAULT:NO-SHA1`. Set `crypto_policy: DEFAULT` to keep
   the old behaviour.
+- Security, breaking: the `ufw` and `firewalld` roles now set `net.netfilter.nf_conntrack_frag6_low_thresh` and
+  `net.netfilter.nf_conntrack_frag6_high_thresh` to `0`, so connection tracking drops all IPv6 fragments. This mitigates
+  CVE-2026-157642 (BunkerBuster), which lets a remote host reach ports that the IPv6 firewall blocks, on kernels without
+  the fix. Incoming and forwarded fragmented IPv6 traffic, such as large DNS replies over UDP and some VPN traffic, is
+  lost. Containers with their own network namespace keep the kernel defaults and are not covered. If you override
+  `conntrack_sysctl_settings` or `firewalld_conntrack_sysctl_settings`, add both keys to your mapping, with the low
+  threshold first. The role READMEs describe how to allow fragments again.
+- Security: added 84 294 leaked passwords of at least 15 characters to the password list. Only 5 823 of the
+  old entries were long enough to be chosen with the default minimum length. Nothing was removed.
+- Security: the `sysctl` role now also writes the redirect settings for interfaces that already exist. Before this
+  change they kept the kernel default, so a host accepted IPv4 redirects until it was rebooted, and IPv6 redirects
+  after a reboot too, although `accept_redirects` was set to `0`. `net.ipv4.ip_forward` is now written first,
+  because a change of it resets `net.ipv4.conf.all.accept_redirects`.
 - Security: the `kernel_modules` role now rebuilds the initramfs of every installed kernel. Before this change it
   rebuilt one, so a host that booted another kernel could load a blocked module early in the boot. The files that the
   role writes have a new comment, so the first run after the upgrade rebuilds the images of existing hosts. A rebuild
@@ -72,13 +63,22 @@
   HTTPS when `package_management_https_sources` is enabled. The first boot of an instance deployed from a hardened
   image changed the APT sources back to HTTP. cloud-init no longer selects a regional or cloud provider mirror by
   default. Mirrors set in the user data still apply.
-- Security, breaking: the `ufw` and `firewalld` roles now set `net.netfilter.nf_conntrack_frag6_low_thresh` and
-  `net.netfilter.nf_conntrack_frag6_high_thresh` to `0`, so connection tracking drops all IPv6 fragments. This mitigates
-  CVE-2026-157642 (BunkerBuster), which lets a remote host reach ports that the IPv6 firewall blocks, on kernels without
-  the fix. Incoming and forwarded fragmented IPv6 traffic, such as large DNS replies over UDP and some VPN traffic, is
-  lost. Containers with their own network namespace keep the kernel defaults and are not covered. If you override
-  `conntrack_sysctl_settings` or `firewalld_conntrack_sysctl_settings`, add both keys to your mapping, with the low
-  threshold first. The role READMEs describe how to allow fragments again.
+- Every option in the `login_defs` and `pwquality` mappings now has a variable of its own, for example
+  `login_defs_pass_max_days` and `pwquality_minlen`, so one value can be changed without repeating the
+  mapping. Playbooks that override a whole mapping keep working.
+- The password hashing rounds, `INACTIVE` in `/etc/default/useradd` and `enforce_for_root` for the password
+  history are now variables: `password_sha512_rounds`, `password_yescrypt_cost_factor`,
+  `login_defs_sha_crypt_min_rounds`, `login_defs_sha_crypt_max_rounds`, `login_defs_yescrypt_cost_factor`,
+  `useradd_inactive` and `password_remember_enforce_for_root`. The defaults are unchanged.
+- Documented that the default yescrypt cost factor, 11, needs 1 GiB of free memory for each password that is
+  set or checked. Password changes and logins can fail on hosts with less than 2 GiB of memory.
+- The `sysctl` role now also sets `net.ipv4.conf.all.forwarding`, `net.ipv4.conf.default.forwarding`,
+  `net.ipv4.conf.all.route_localnet` and `net.ipv6.conf.default.forwarding` to `0`, as the CIS Benchmarks
+  require (`route_localnet` only on Debian and Ubuntu). These are the kernel defaults. If you copied the
+  `ipv4_sysctl_settings` mapping to set `net.ipv4.ip_forward` to `1`, set both new IPv4 forwarding keys to `1` if
+  you add them. `0` turns forwarding off again, for all interfaces or for those created later.
+- `net.ipv4.conf.all.secure_redirects` and `net.ipv4.conf.default.secure_redirects` now default to `0`, as in the
+  CIS Benchmarks. The values have no effect while `shared_media` is `1`, which is the default.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
 - The documentation now installs and verifies the collection from GitHub instead of Ansible Galaxy.
