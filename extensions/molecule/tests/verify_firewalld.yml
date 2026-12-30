@@ -99,6 +99,25 @@
       loop_control:
         label: "{{ item.item.key }}"
 
+    - name: Get the conntrack IPv6 fragment thresholds
+      ansible.builtin.command:
+        cmd: "sysctl -n {{ item }}"
+      changed_when: false
+      loop:
+        - net.netfilter.nf_conntrack_frag6_low_thresh
+        - net.netfilter.nf_conntrack_frag6_high_thresh
+      register: firewalld_frag6_thresholds
+
+    # verify.yml has rebooted the host, so this also covers a value that is only set at runtime.
+    - name: Assert that connection tracking drops IPv6 fragments after a reboot
+      ansible.builtin.assert:
+        that:
+          - item.stdout == "0"
+        fail_msg: "Expected {{ item.item }} to be 0, got {{ item.stdout }}."
+      loop: "{{ firewalld_frag6_thresholds.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
 - name: Verify that a revoked administrator network loses access
   when:
     - ansible_facts.virtualization_type not in ["container", "docker", "podman"]
