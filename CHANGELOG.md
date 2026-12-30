@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security, breaking: the `kernel_modules` role now also blocks `sch_drr`, which the public exploit for the `tc` qdisc
+  re-grafting flaw disclosed on 2026-12-26 needs. The flaw had no CVE and no merged fix on 2026-12-30. The block stops
+  that exploit but is not a fix. Hosts that use the DRR queueing discipline must remove the module from
+  `misc_modules_blocklist`.
 - Security, breaking: the `packages` role now removes `accountsservice`, which unprivileged users can use to exploit
   CVE-2026-150246 in shadow-utils. Desktop environments depend on it and are removed with it. Override
   `packages_blocklist` without the entry on hosts that have a desktop. Update shadow-utils, `passwd` on the Debian

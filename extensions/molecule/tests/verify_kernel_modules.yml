@@ -199,6 +199,7 @@
         - ieee802154
         - l2tp_core
         - memstick
+        - sch_drr
         - videodev
         - x25
 
@@ -222,7 +223,9 @@
         - memstick
         - ms_block
         - net-pf-9
+        - net-sch-drr
         - rtnl-link-amt
+        - sch_drr
         - videobuf2_v4l2
         - videodev
         - x25
@@ -241,5 +244,5 @@
         kernel_modules_loaded_blocked: >-
           {{ (kernel_modules_loaded.content | b64decode).splitlines() | map("split") | map("first")
              | select("in", ["6lowpan", "act_gate", "amt", "gtp", "ieee802154", "ieee802154_socket", "l2tp_core",
-                             "l2tp_ip", "l2tp_ppp", "mac802154", "memstick", "ms_block", "videobuf2_v4l2",
-                             "videodev", "x25"]) }}
+                             "l2tp_ip", "l2tp_ppp", "mac802154", "memstick", "ms_block", "sch_drr",
+                             "videobuf2_v4l2", "videodev", "x25"]) }}

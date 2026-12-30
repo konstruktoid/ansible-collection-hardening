@@ -50,6 +50,7 @@ argument_specs:
           - "nlmon"
           - "pcspkr"
           - "rxrpc"
+          - "sch_drr"
           - "soundcore"
           - "thunderbolt"
           - "usb-midi"
