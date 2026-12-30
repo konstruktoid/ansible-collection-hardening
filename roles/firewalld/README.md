@@ -26,14 +26,52 @@ Defined in `roles/firewalld/defaults/main.yml`.
 | `firewalld_log_denied` | `unicast` | `firewall-cmd --set-log-denied` value. One of `all`, `unicast`, `broadcast`, `multicast` or `off`. |
 | `firewalld_rate_limit` | `false` | If True, rate limiting is enabled for incoming administrator connections. |
 | `firewalld_rate_limit_value` | `6/m` | The firewalld rich rule `limit value` applied when `firewalld_rate_limit` is True. |
-| `firewalld_conntrack_sysctl_settings` | mapping, see below | Netfilter connection tracking sysctl settings. |
+| `firewalld_conntrack_sysctl_settings` | mapping, see below | Netfilter connection tracking sysctl settings, written in the order they are listed. The low IPv6 fragment threshold has to come before the high one, since the kernel rejects a low value above the high one. |
 
 `firewalld_conntrack_sysctl_settings` default value:
 
 ```yaml
 net.netfilter.nf_conntrack_max: 2000000
 net.netfilter.nf_conntrack_tcp_loose: 0
+net.netfilter.nf_conntrack_frag6_low_thresh: 0
+net.netfilter.nf_conntrack_frag6_high_thresh: 0
 ```
+
+## IPv6 fragments
+
+The role sets `net.netfilter.nf_conntrack_frag6_low_thresh` and
+`net.netfilter.nf_conntrack_frag6_high_thresh` to `0`. Connection tracking then drops every IPv6
+fragment instead of reassembling it.
+
+The reason is [CVE-2026-157642](https://www.cve.org/CVERecord?id=CVE-2026-157642), also known as
+BunkerBuster. When an IPv6 extension header precedes the fragment header, a kernel without the fix can
+store the wrong transport header position for the reassembled packet. The firewall and the TCP stack then
+read different destination ports, and a remote host can reach a port that the firewall blocks. With the
+high threshold at `0` the kernel drops the fragment before it gets to that code. The flaw is fixed in
+Linux 6.6.166, 6.12.123, 6.18.69, 7.3.10 and 7.4. Distributions can backport the fix to other versions.
+
+What to expect:
+
+- Incoming and forwarded IPv6 packets that arrive in fragments are lost, for example large DNS replies
+  over UDP and some VPN or tunnel traffic. TCP normally avoids fragments. IPv4 is not affected.
+- The fragments are dropped before the firewall rules are evaluated, so they are not in the firewall log.
+- The values only apply to the network namespace of the host. A container with its own network namespace
+  keeps the kernel defaults for the rules inside it.
+
+If a host needs fragmented IPv6 traffic, install a kernel with the fix and set only the high threshold to
+the kernel default. Keep the low threshold at `0`: the kernel rejects a low value above the current high
+one.
+
+```yaml
+firewalld_conntrack_sysctl_settings:
+  net.netfilter.nf_conntrack_max: 2000000
+  net.netfilter.nf_conntrack_tcp_loose: 0
+  net.netfilter.nf_conntrack_frag6_low_thresh: 0
+  net.netfilter.nf_conntrack_frag6_high_thresh: 4194304
+```
+
+A playbook that already overrides `firewalld_conntrack_sysctl_settings` replaces the whole
+mapping, so add both keys to it, with the low threshold first.
 
 ## Differences from the `ufw` role
 
