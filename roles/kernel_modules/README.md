@@ -21,7 +21,7 @@ Defined in `roles/kernel_modules/defaults/main.yml`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `fs_modules_blocklist` | `["cramfs", "freevxfs", "hfs", "hfsplus", "jffs2", "squashfs", "udf"]` | Filesystem kernel modules to block and blacklist. |
-| `misc_modules_blocklist` | `["act_gate", "act_pedit", "af_alg", "ah4", "ah6", "algif_aead", "algif_hash", "algif_rng", "algif_skcipher", "bluetooth", "bnep", "btusb", "can", "cpia2", "esp4", "esp6", "firewire-core", "floppy", "ksmbd", "memstick", "n_hdlc", "net-pf-31", "nlmon", "pcspkr", "rxrpc", "soundcore", "thunderbolt", "usb-midi", "usb-storage", "uvcvideo", "v4l2_common", "videodev"]` | Misc kernel modules to block and blacklist. |
+| `misc_modules_blocklist` | `["act_gate", "act_pedit", "af_alg", "ah4", "ah6", "algif_aead", "algif_hash", "algif_rng", "algif_skcipher", "bluetooth", "bnep", "btusb", "can", "cpia2", "esp4", "esp6", "firewire-core", "floppy", "ksmbd", "memstick", "n_hdlc", "net-pf-31", "nlmon", "pcspkr", "rxrpc", "sch_drr", "soundcore", "thunderbolt", "usb-midi", "usb-storage", "uvcvideo", "v4l2_common", "videodev"]` | Misc kernel modules to block and blacklist. |
 | `net_modules_blocklist` | `["6lowpan", "amt", "atm", "dccp", "ebt_snat", "gtp", "ieee802154", "l2tp_core", "pppoe", "sctp", "rds", "tipc", "tls", "x25"]` | Network kernel modules to block and blacklist. |
 
 ## Notes
@@ -38,6 +38,11 @@ public ZDI-CAN-33367 root exploit depends on them; `ah6` and `pppoe` because of 
 CVE-2026-31431 (Copy Fail) and CVE-2025-39964; `ebt_snat` because of CVE-2026-53266; and `tls`
 because of CVE-2025-39682. CVE-2025-39964, CVE-2025-39682 and CVE-2026-53266 are in the CISA Known
 Exploited Vulnerabilities catalog.
+
+`sch_drr` disables the Deficit Round Robin `tc` queueing discipline. It is blocked because the public exploit for the
+`tc` qdisc re-grafting flaw disclosed on 2026-12-26, which had no CVE on 2026-12-30, needs it. The flaw is in the
+shared qdisc code and not in `sch_drr`, so the block stops that exploit but is not a fix. The exploit also needs a user
+namespace, which the `sysctl` role turns off by default. Hosts that allow user namespaces depend on a fixed kernel.
 
 The following are blocked because of flaws published on 2026-12-22 and because few servers need them, not because of a
 known exploit.

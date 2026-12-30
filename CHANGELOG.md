@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+- Security, breaking: the `kernel_modules` role now also blocks `sch_drr`, which the public exploit for the `tc` qdisc
+  re-grafting flaw disclosed on 2026-12-26 needs. The flaw had no CVE and no merged fix on 2026-12-30. The block stops
+  that exploit but is not a fix. Hosts that use the DRR queueing discipline must remove the module from
+  `misc_modules_blocklist`.
+
 ## 0.8.0 (2026-12-30)
 
 - Deprecated: Ansible Galaxy support, because of the
