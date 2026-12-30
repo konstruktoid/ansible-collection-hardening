@@ -100,7 +100,8 @@ one deployed from an image that this role has hardened, and its default mirrors 
 `package_mirrors` under `system_info` with the official archives over HTTPS:
 
 - cloud-init no longer selects a regional or cloud provider mirror by default, because the ones in its
-  configuration use HTTP.
+  configuration use HTTP. An instance that can only reach such a mirror needs it in the user data,
+  otherwise it cannot install or upgrade packages.
 - Mirrors and other `apt` settings in the user data still apply. The role does not change their URIs,
   so use HTTPS there as well.
 - Other changes made to the APT sources in the image, such as the enabled components, are still

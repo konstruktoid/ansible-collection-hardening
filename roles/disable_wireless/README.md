@@ -62,15 +62,18 @@ Bluetooth.
 1. Ensure kmod is installed
 2. Block wireless kernel modules
 3. Find kernels without an initramfs that is newer than the wireless module configuration
-4. Rebuild the outdated initramfs images
-5. Disable wireless interfaces
-6. Ensure nmcli is available
-7. Turn off and disable wireless interfaces
-8. Check Wi-Fi radio state
-9. Check WWAN radio state
-10. Turn off wireless interfaces
-11. Get kernel modules
-12. Unload wireless kernel modules
+4. Find the wireless module configuration
+5. Find the installed kernel modules
+6. Find the kernels and initramfs images
+7. Rebuild the outdated initramfs images
+8. Disable wireless interfaces
+9. Ensure nmcli is available
+10. Turn off and disable wireless interfaces
+11. Check Wi-Fi radio state
+12. Check WWAN radio state
+13. Turn off wireless interfaces
+14. Get kernel modules
+15. Unload wireless kernel modules
 
 ## Handlers
 

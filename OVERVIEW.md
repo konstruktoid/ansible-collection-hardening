@@ -89,16 +89,22 @@ re-run against already-hardened hosts without unintended side effects.
 
 ## Out of Scope
 
-It does not invent novel security controls. It implements and automates
-existing, recognized guidance rather than bespoke hardening ideas.
+It does not aim to invent security controls. Most of them implement and
+automate existing, recognized guidance. Some defaults go further because of
+published flaws, for example blocked kernel modules and dropped IPv6
+fragments. The README of the role then gives the reason.
 
 It does not guarantee compliance certification. Applying the roles moves a
 host toward benchmark alignment, but does not by itself constitute a
-compliance audit, attestation, or certification.
+compliance audit, attestation, or certification. Some defaults also differ
+from the benchmarks on purpose, for example passwords that do not expire and
+kernel page poisoning that is turned off. The `password_management` and
+`kernel` READMEs describe these differences and how to change them. Take the
+values to set from the benchmark.
 
 It does not cover every operating system or every hardening domain
 universally. Platform coverage is declared per role; some roles, such as
-`apparmor`, `apport`, `ufw`, and `motd_news`, are specific to Debian and
+`apparmor`, `apport`, and `motd_news`, are specific to Debian and
 Ubuntu, while `firewalld` and `selinux` are specific to AlmaLinux and EL. The collection is scoped to
 systemd-based Linux and does not address non-systemd distributions, other
 operating systems, container or Kubernetes hardening, or cloud-provider-
