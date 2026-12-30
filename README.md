@@ -97,8 +97,6 @@ slsa-verifier verify-artifact konstruktoid-hardening-X.Y.Z.tar.gz \
   --source-tag vX.Y.Z
 ```
 
-The same check works for an archive downloaded from Ansible Galaxy.
-
 ## Usage
 
 Apply a single role:

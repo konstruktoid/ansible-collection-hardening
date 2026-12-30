@@ -98,7 +98,10 @@ root file system is mounted.
 8. Blacklist misc kernel modules
 9. Block blacklisted kernel modules
 10. Find kernels without an initramfs that is newer than the kernel module configuration
-11. Rebuild the outdated initramfs images
+11. Find the kernel module configuration
+12. Find the installed kernel modules
+13. Find the kernels and initramfs images
+14. Rebuild the outdated initramfs images
 
 ## Handlers
 

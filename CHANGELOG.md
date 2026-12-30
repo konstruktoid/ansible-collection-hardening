@@ -17,7 +17,8 @@
 - Security, breaking: the `password_management` role now rejects new passwords that are in a list of
   compromised passwords, using `pam_passwdqc`. The default list is the one shipped with the role. Set
   `password_filter_file` to use a larger one, or `manage_password_filter` to `false` to turn the check off.
-  On EL the role now installs `epel-release` and `passwdqc` from EPEL, and fails if it cannot.
+  On EL the role now installs `epel-release` and `passwdqc` from EPEL, unless `pam_passwdqc` and
+  `passwdqc-utils` are already installed, and fails if it cannot.
 - Security, breaking: the `kernel` role now sets `init_on_free=1`, with the new `kernel_init_on_free` variable, and
   `enable_page_poisoning` and `slub_debugger_poisoning` default to `false`. `slub_debug=P` made the kernel print
   unhashed addresses, and `page_poison=1` makes the kernel ignore `init_on_free`. The role removes `slub_debug=P`
@@ -33,7 +34,8 @@
   gives no more protection than `2`.
 - Security, breaking: the `disable_wireless` role now blocks the `cfg80211` and `mac80211` kernel modules, with the new
   `disable_wireless_modules_blocklist` variable. Before this change the role did nothing on hosts without
-  NetworkManager, and on the others a Wi-Fi driver could load again after a reboot. Reboot to apply the change.
+  NetworkManager, and on the others a Wi-Fi driver could load again after a reboot. Reboot to apply the change. A host
+  that is managed over Wi-Fi loses its network connection.
 - Security, breaking: the `kernel_modules` role now also blocks `6lowpan`, `act_gate`, `amt`, `gtp`, `ieee802154`,
   `l2tp_core`, `memstick`, `videodev` and `x25`, because of flaws published on 2026-12-22. Hosts that use L2TP, GTP or
   AMT tunnels, or any video capture device, must remove the module from the list that contains it. The role README
