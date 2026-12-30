@@ -76,7 +76,7 @@
   `net.netfilter.nf_conntrack_frag6_high_thresh` to `0`, so connection tracking drops all IPv6 fragments. This mitigates
   CVE-2026-157642 (BunkerBuster), which lets a remote host reach ports that the IPv6 firewall blocks, on kernels without
   the fix. Incoming and forwarded fragmented IPv6 traffic, such as large DNS replies over UDP and some VPN traffic, is
-  lost. If you override `conntrack_sysctl_settings` or `firewalld_conntrack_sysctl_settings`, add both keys to your
+  lost. Containers with their own network namespace keep the kernel defaults and are not covered. If you override `conntrack_sysctl_settings` or `firewalld_conntrack_sysctl_settings`, add both keys to your
   mapping, with the low threshold first. The role READMEs describe how to allow fragments again.
 - Fixed the `kernel_modules` role failing with `src (or content) is required` when `fs_modules_blocklist`,
   `misc_modules_blocklist` or `net_modules_blocklist` was empty.
