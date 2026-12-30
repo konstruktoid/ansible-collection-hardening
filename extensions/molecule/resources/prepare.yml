@@ -63,6 +63,12 @@
           - make
         state: present
 
+    - name: Install accountsservice for the packages role to remove
+      become: true
+      ansible.builtin.package:
+        name: accountsservice
+        state: present
+
     - name: Create the snapd directory for the compilers role snap fixture
       become: true
       ansible.builtin.file:
