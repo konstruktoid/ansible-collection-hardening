@@ -98,8 +98,9 @@ It does not guarantee compliance certification. Applying the roles moves a
 host toward benchmark alignment, but does not by itself constitute a
 compliance audit, attestation, or certification. Some defaults also differ
 from the benchmarks on purpose, for example passwords that do not expire and
-kernel page poisoning that is turned off. The role READMEs list the values to
-set when a benchmark has to be met.
+kernel page poisoning that is turned off. The `password_management` and
+`kernel` READMEs describe these differences and how to change them. Take the
+values to set from the benchmark.
 
 It does not cover every operating system or every hardening domain
 universally. Platform coverage is declared per role; some roles, such as
