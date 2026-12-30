@@ -36,6 +36,7 @@ misc_modules_blocklist:
   - "nlmon"
   - "pcspkr"
   - "rxrpc"
+  - "sch_drr"
   - "soundcore"
   - "thunderbolt"
   - "usb-midi"
