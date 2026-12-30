@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+- Security, breaking: the `packages` role now removes `accountsservice`, which unprivileged users can use to exploit
+  CVE-2026-150246 in shadow-utils. Desktop environments depend on it and are removed with it. Override
+  `packages_blocklist` without the entry on hosts that have a desktop. Update shadow-utils, `passwd` on the Debian
+  family, on all hosts.
+
 ## 0.8.0 (2026-12-30)
 
 - Deprecated: Ansible Galaxy support, because of the

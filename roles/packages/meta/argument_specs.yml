@@ -18,6 +18,7 @@ argument_specs:
         type: "list"
         elements: "str"
         default:
+          - "accountsservice"
           - "apport"
           - "autofs"
           - "avahi"

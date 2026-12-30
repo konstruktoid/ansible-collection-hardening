@@ -11,6 +11,7 @@
   ansible.builtin.assert:
     that:
       - blocked_installed_packages | length == 0
+      - "'accountsservice' not in ansible_facts.packages"
 
 - name: Verify needrestart interpreter scanners are disabled
   when:
